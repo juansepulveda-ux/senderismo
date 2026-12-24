@@ -271,7 +271,9 @@ function igualarNodo(viejo, nuevo, mapa) {
 
   for (const [nombre, valor] of ahora)
     if (antes.get(nombre) !== valor) viejo.setAttribute(nombre, valor);
-  for (const nombre of antes.keys()) if (!ahora.has(nombre)) viejo.removeAttribute(nombre);
+  for (const nombre of antes.keys())
+    if (!ahora.has(nombre) && !(nombre === 'aria-busy' && ocupados.has(viejo)))
+      viejo.removeAttribute(nombre);
   puestos.set(viejo, ahora);
 
   if (etiqueta === 'INPUT') {
@@ -318,6 +320,9 @@ function opcionPuesta(lista, directo = false) {
   );
   return (marcada ?? opciones[0])?.value ?? null;
 }
+
+// Botones con una acción en curso. Un redibujo no puede soltarlos: un segundo toque la repetiría.
+const ocupados = new WeakSet();
 
 function guardarFoco(contenedor) {
   const activo = document.activeElement;
@@ -420,7 +425,7 @@ export function escuchar(raiz, acciones, { alFallar } = {}) {
       return;
     }
     const ocupable = elemento.matches('button, a, form');
-    if (ocupable && elemento.getAttribute('aria-busy') === 'true') return;
+    if (ocupados.has(elemento)) return;
     let resultado;
     try {
       resultado = accion({ datos: { ...elemento.dataset }, elemento, evento, ...extra });
@@ -433,16 +438,21 @@ export function escuchar(raiz, acciones, { alFallar } = {}) {
     const boton = elemento.matches('form')
       ? (evento.submitter ?? elemento.querySelector('[type=submit]'))
       : null;
-    if (ocupable) elemento.setAttribute('aria-busy', 'true');
-    boton?.setAttribute('aria-busy', 'true');
+    const marcados = [ocupable && elemento, boton].filter(Boolean);
+    for (const m of marcados) {
+      ocupados.add(m);
+      m.setAttribute('aria-busy', 'true');
+    }
     resultado
       .catch(error => {
         if (!alFallar) throw error;
         alFallar(error, nombre);
       })
       .finally(() => {
-        elemento.removeAttribute('aria-busy');
-        boton?.removeAttribute('aria-busy');
+        for (const m of marcados) {
+          ocupados.delete(m);
+          m.removeAttribute('aria-busy');
+        }
       });
   }
 

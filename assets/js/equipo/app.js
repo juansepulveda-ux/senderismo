@@ -44,7 +44,9 @@ let yo = await guardado.leer('yo');
 let error = null;
 let anterior = null; // la pantalla que está puesta
 let sondeo = null; // consulta periódica; parte al final
-let servicio = null;
+// El service worker se registra al final: una pantalla puede pedir los protocolos antes.
+let anunciarServicio;
+const servicioListo = new Promise(bien => (anunciarServicio = bien));
 let semanaAvisos = null;
 
 const app = {
@@ -72,6 +74,8 @@ const app = {
   async hacer(accion, datos = {}, opciones = {}) {
     const hecho = await app.cola.encolar(accion, datos, opciones);
     dibujar();
+    // Con la conexión lenta no pasa nada más que avise: así «se envía después» aparece a tiempo.
+    setTimeout(dibujar, 5_000);
     return hecho;
   },
   /**
@@ -98,7 +102,7 @@ const app = {
   },
   /** Cierra la sesión en este teléfono. Lo que falta enviar queda guardado para cuando vuelva. */
   async salir() {
-    app.ubicacion.detener();
+    await app.ubicacion.detener();
     const suscripcion = await navigator.serviceWorker
       ?.getRegistration()
       .then(r => r?.pushManager?.getSubscription())
@@ -109,8 +113,7 @@ const app = {
     app.rutas.ir(INGRESO, { reemplazar: true });
   },
   /** Baja los protocolos para leerlos sin señal: { listos, total }. */
-  guardarDocumentos: alAvanzar =>
-    servicio?.guardarDocumentos(alAvanzar) ?? Promise.resolve({ listos: 0, total: 0 })
+  guardarDocumentos: async alAvanzar => (await servicioListo).guardarDocumentos(alAvanzar)
 };
 
 async function olvidar() {
@@ -155,7 +158,8 @@ function dibujar() {
 
   const oscuro = Boolean(definicion.oscuro);
   tema(oscuro);
-  if (!libre && !app.estado) {
+  // Emergencia y sus teléfonos tienen que abrir aunque nunca haya llegado ningún dato.
+  if (!libre && !app.estado && !definicion.sinDatos) {
     montar(
       raiz,
       error
@@ -263,7 +267,12 @@ app.cola = await crearCola({
   nombre: 'equipo',
   guardado,
   quien: () => yo?.id ?? null,
-  alEnviar: () => sondeo?.ya(),
+  alEnviar(item, respuesta) {
+    app.ubicacion?.alResponder(item, respuesta);
+    // Los puntos salen cada 15 segundos: el estado llega con la consulta normal.
+    if (item.accion !== 'gps') sondeo?.ya();
+  },
+  alRechazarPuntos: falla => app.ubicacion?.alRechazarPuntos(falla),
   alRechazar: item => avisar(item.motivo || 'Algo no se pudo enviar.', { tono: 'atencion' }),
   alSinSesion: pedirIngreso
 });
@@ -296,7 +305,7 @@ alCambiarConexion(dibujar);
 // Las horas del tipo «hace 3 min» y la fase del día avanzan aunque no llegue nada.
 setInterval(() => document.visibilityState === 'visible' && dibujar(), 30_000);
 
-servicio = await registrarServicio({
+const servicio = await registrarServicio({
   puedeActualizar: () => !enRuta(),
   alHaberVersion: aplicar =>
     avisar('Hay una versión nueva', {
@@ -305,4 +314,5 @@ servicio = await registrarServicio({
     }),
   alAbrir: hash => app.rutas.ir(hash)
 });
+anunciarServicio(servicio);
 if (yo) servicio.guardarDocumentos().catch(() => {});

@@ -77,6 +77,7 @@ const cierraRuta = ({ accion, datos }) =>
  * enviar       (accion, datos, { espera, senal }) → respuesta. Por defecto, api.enviar
  * alEnviar     (item, respuesta) después de cada envío bueno
  * alRechazar   (item) cuando algo pasa a rechazadas: hay que mostrarlo
+ * alRechazarPuntos (error) cuando el servidor no acepta los puntos: hay que apagar el GPS
  * alSinSesion  () cuando el servidor pide entrar de nuevo
  * comprobar    async () → true si el servidor funciona. Permite apartar una acción que siempre
  *              lo hace fallar, sin confundirla con una caída general
@@ -88,6 +89,7 @@ export async function crearCola({
   enviar = enviarAlServidor,
   alEnviar,
   alRechazar,
+  alRechazarPuntos,
   alSinSesion,
   comprobar,
   entorno: propio
@@ -380,6 +382,7 @@ export async function crearCola({
         // Este teléfono ya no transmite, o la ruta se cerró: esos puntos no sirven más.
         puntosRechazados += lote.puntos.length;
         ultimoError = { mensaje: mensajeDe(error), estado: error.estado, gps: true };
+        alRechazarPuntos?.(error);
       }
       await guardado.quitarDe('gps', lote.ids);
       await guardado.quitar(claveLote);

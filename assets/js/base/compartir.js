@@ -51,7 +51,8 @@ const nombreLimpio = nombre =>
     .replace(/\s+/g, ' ')
     .trim() + '.pdf';
 
-async function bajar(url, nombre) {
+/** Baja un PDF y lo devuelve como archivo, para compartirlo. */
+export async function bajar(url, nombre) {
   let respuesta;
   try {
     respuesta = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });

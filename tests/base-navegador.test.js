@@ -62,6 +62,9 @@ con('un doble toque no repite la acción y el botón se ve ocupado', async t => 
   const boton = pagina.locator('#lento');
   await boton.click();
   assert.equal(await boton.getAttribute('aria-busy'), 'true');
+  // Tampoco si la pantalla se dibuja de nuevo mientras tanto.
+  await pagina.evaluate(() => window.dispatchEvent(new Event('hashchange')));
+  assert.equal(await boton.getAttribute('aria-busy'), 'true');
   await boton.click({ force: true });
   await boton.dispatchEvent('click');
   await pagina.waitForFunction(() => !document.querySelector('#lento').ariaBusy);

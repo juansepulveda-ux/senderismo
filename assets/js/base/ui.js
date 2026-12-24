@@ -1095,7 +1095,8 @@ export const separadorFecha = texto =>
  *   propio            escrito por quien mira (equipo)
  *   privado-propio    pregunta de la familia, vista por ella («Solo tú y el equipo»)
  *   privado-recibido  la otra parte de la conversación privada
- * foto: { src, alt }. pendiente: todavía no sale del teléfono. privado: texto del candado.
+ * foto: { src, alt }, o un fragmento propio (por ejemplo, un botón para verla en grande).
+ * pendiente: todavía no sale del teléfono. privado: texto del candado.
  */
 export function burbuja({
   tipo,
@@ -1142,8 +1143,14 @@ export function burbuja({
     class="max-w-[88%] rounded-lg overflow-hidden ${estilos[tipo]}"
   >
     ${
-      foto &&
-      html`<img src="${foto.src}" alt="${foto.alt}" loading="lazy" class="w-full h-auto block" />`
+      foto?.src
+        ? html`<img
+            src="${foto.src}"
+            alt="${foto.alt}"
+            loading="lazy"
+            class="w-full h-auto block"
+          />`
+        : foto
     }
     <div class="p-gutter-md flex flex-col gap-gutter-xs">
       ${
@@ -1325,7 +1332,7 @@ export function barraConexion({ conectado = true, hora, cola = {} }) {
     puntos = 0,
     sinSesion = false,
     permanente = true
-  } = cola;
+  } = cola ?? {};
   const caja = (tono, nombreIcono, texto, extra) =>
     html`<div
       class="${tono} px-page-margin py-gutter-sm flex items-center gap-gutter-sm font-label text-label-md"
@@ -1365,7 +1372,9 @@ export function barraConexion({ conectado = true, hora, cola = {} }) {
       ${
         guardado
           ? `Por enviar: ${guardado}. Se manda todo al volver la señal.`
-          : 'Puedes seguir: todo se guarda.'
+          : cola
+            ? 'Puedes seguir: todo se guarda.'
+            : 'Ves lo último que llegó. Para enviar algo, espera la señal.'
       }`
     );
   else if (enviando && Date.now() - Date.parse(pendientes[0]?.cuando) > DEMORA)
@@ -1526,10 +1535,11 @@ export function avisar(
     anfitrion.append(regionAvisos);
   }
   const region = regionAvisos;
+  // Sin botón, los toques pasan: no puede tapar lo que queda debajo.
   const elemento = crear(
     html`<div
       ${atributos({ role: tono === 'atencion' && 'alert' })}
-      class="aviso-flotante bg-light-inverse-surface text-light-inverse-on-surface rounded-lg px-gutter-lg py-gutter-md flex items-center gap-gutter-md shadow-lg"
+      class="aviso-flotante ${accion ? '' : 'pointer-events-none'} bg-light-inverse-surface text-light-inverse-on-surface rounded-lg px-gutter-lg py-gutter-md flex items-center gap-gutter-md shadow-lg"
     >
       ${icono(nombreIcono ?? (tono === 'atencion' ? 'warning' : 'check_circle'), {
         tamano: 22,

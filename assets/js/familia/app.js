@@ -134,6 +134,8 @@ async function partir() {
     async hacer(accion, datos = {}, opciones = {}) {
       const hecho = await app.cola.encolar(accion, datos, opciones);
       dibujar();
+      // Con la conexión lenta no pasa nada más que avise: así «se envía después» aparece a tiempo.
+      setTimeout(dibujar, 5_000);
       return hecho;
     },
     /** Envía ahora y espera la respuesta: para firmar y para lo que necesita señal. */

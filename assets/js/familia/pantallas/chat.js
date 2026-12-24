@@ -109,7 +109,8 @@ function mezclar(estado) {
 
 function dibujarMensaje(app, m, varios) {
   const { estado, memoria } = app;
-  const pendiente = m.pendiente && app.ahora() - Date.parse(m.en) > DEMORA;
+  // La hora la puso el reloj del teléfono: se compara con ese mismo reloj.
+  const pendiente = m.pendiente && (!app.conectado || Date.now() - Date.parse(m.en) > DEMORA);
   const comunes = { clave: m.id, texto: m.texto, hora: horaDe(m.en), pendiente };
   if (m.nid) {
     const sobre = varios ? `, sobre ${hijoDe(app, m.nid)?.corto}` : '';

@@ -114,7 +114,13 @@ describe('la app de las familias', { skip: motivo }, () => {
     await pagina.getByText('Se envía al volver la señal').waitFor();
     await contexto.setOffline(false);
     await pagina.getByText('Se envía al volver la señal').waitFor({ state: 'detached' });
-    const suyo = await pedir(pagina, 'estado');
+    // El aviso desaparece al empezar a enviar: el servidor la tiene un momento después.
+    let suyo;
+    for (let i = 0; i < 40; i++) {
+      suyo = await pedir(pagina, 'estado');
+      if (suyo.privados[martina.nid].at(-1)?.texto.includes('agua')) break;
+      await pagina.waitForTimeout(100);
+    }
     assert.equal(suyo.privados[martina.nid].at(-1).texto, '¿Tomó agua? <b>gracias</b>');
     const otra = await fetch(`${s.url}/api/familia?s=${s.demo.semanas[2].enlace}&ver=estado`, {
       headers: { cookie: s.demo.cookies['vicente-2'] }

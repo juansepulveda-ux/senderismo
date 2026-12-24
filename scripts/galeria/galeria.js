@@ -627,7 +627,7 @@ escuchar(
   {
     async lento() {
       window.toques = (window.toques ?? 0) + 1;
-      await esperar(400);
+      await esperar(2500);
     },
     'enviar-formulario': ({ valores, formulario }) => {
       window.enviado = valores;
