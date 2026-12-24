@@ -21,14 +21,16 @@ import {
   barraConexion,
   barraPestanas,
   errorCarga,
+  franjaAviso,
   pantalla,
   pantallaCarga,
   tema
 } from '../base/ui.js';
-import { escuchar, montar } from '../base/vista.js';
-import { horaDe } from '../comun/fechas.js';
+import { escuchar, html, montar } from '../base/vista.js';
+import { fechaDe, fechaLarga, horaDe } from '../comun/fechas.js';
 import { locales as localesJornada, pantallas as pantallasJornada } from './pantallas/jornada.js';
 import { locales as localesResto, pantallas as pantallasResto } from './pantallas/resto.js';
+import { verEmergencia } from './pantallas/terreno-comun.js';
 import { locales as localesTerreno, pantallas as pantallasTerreno } from './pantallas/terreno.js';
 import { crearUbicacion } from './ubicacion.js';
 
@@ -66,7 +68,7 @@ const app = {
   },
   /** La hora corregida con la del servidor: el reloj de un teléfono puede estar malo. */
   ahora: () => new Date(Date.now() + (app.desfase ?? 0)),
-  desfase: 0,
+  desfase: (await guardado.leer('desfase')) ?? 0,
   dibujar,
   /** Pide el estado ahora. */
   recargar: () => sondeo?.ya(),
@@ -90,7 +92,10 @@ const app = {
   /** Después de entrar (I01). */
   async alEntrar(persona) {
     const previa = yo?.id ?? (await guardado.leer('previa'));
-    if (previa && previa !== persona.id) await guardado.borrarDatos();
+    if (previa && previa !== persona.id) {
+      await guardado.borrarDatos();
+      app.memoria = { despues: app.memoria.despues };
+    }
     if (yo?.id !== persona.id) servidor = null;
     yo = persona;
     await Promise.all(['previa', 'porSalir'].map(clave => guardado.quitar(clave)));
@@ -167,6 +172,16 @@ function pedirIngreso() {
   app.rutas?.ir(INGRESO, { reemplazar: true });
 }
 
+/** Al abrir sin señal al otro día, lo guardado es de ayer: tiene que decirlo. */
+function datosDeOtroDia() {
+  const { hoy } = app.estado ?? {};
+  if (!hoy || hoy === fechaDe(app.ahora())) return '';
+  return franjaAviso(
+    `Estos datos son del ${fechaLarga(hoy)}. Para ver los de hoy hace falta señal.`,
+    { icono: 'calendar_today' }
+  );
+}
+
 function calcular() {
   if (!servidor) return (app.estado = null);
   const pendientes = app.cola.porAplicar(servidor.rev);
@@ -219,11 +234,11 @@ function dibujar() {
           oscura: oscuro,
           aviso: libre
             ? null
-            : barraConexion({
+            : html`${barraConexion({
                 ...estadoConexion(),
                 hora: horaDe(estadoConexion().desde),
                 cola: cola.estado()
-              }),
+              })}${datosDeOtroDia()}`,
           pie: definicion.pestana
             ? barraPestanas({
                 app: 'equipo',
@@ -251,9 +266,12 @@ async function cargar() {
   });
   if (yo?.id !== de) return; // salió mientras llegaba
   error = null;
-  app.desfase = Date.parse(nuevo.ahora) - Date.now();
-  // Menos de un minuto es la demora de la red, no un reloj malo.
-  if (Math.abs(app.desfase) < 60_000) app.desfase = 0;
+  const desfase = Date.parse(nuevo.ahora) - Date.now();
+  // Menos de un minuto es la demora de la red, no un reloj malo. Queda guardado: al abrir sin señal,
+  // un reloj un día atrasado anotaría todo en el día de ayer.
+  const antes = app.desfase;
+  app.desfase = Math.abs(desfase) < 60_000 ? 0 : desfase;
+  if (Math.abs(app.desfase - antes) > 5_000) await guardado.guardar('desfase', app.desfase);
   if (!nuevo.igual) {
     const { desdeCero, mensajes, ...chat } = nuevo.chat;
     const previos = desdeCero ? [] : (servidor?.chat.mensajes ?? []);
@@ -286,6 +304,7 @@ async function suscribirAvisos() {
 }
 
 const comunes = {
+  'ver-emergencia': ({ datos }) => verEmergencia(app, datos),
   reintentar: () => app.recargar(),
   'ver-rechazadas': () => abrirRechazadas(app.cola)
 };
@@ -298,7 +317,12 @@ if (!yo && !(await guardado.leer('porSalir'))) {
   yo = await pedir({ ver: 'sesion' }, { sinSesion: true, espera: 8_000 })
     .then(r => r.yo)
     .catch(() => null);
-  if (yo) await guardado.guardar('yo', yo);
+  if (yo) {
+    const previa = await guardado.leer('previa');
+    if (previa && previa !== yo.id) await guardado.borrarDatos();
+    await guardado.quitar('previa');
+    await guardado.guardar('yo', yo);
+  }
 }
 if (yo && location.hash === '#' + INGRESO) history.replaceState(history.state, '', INICIO);
 app.cola = await crearCola({
@@ -309,6 +333,27 @@ app.cola = await crearCola({
     app.ubicacion?.alResponder(item, respuesta);
     // Los puntos salen cada 15 segundos: el estado llega con la consulta normal.
     if (item.accion !== 'gps') sondeo?.ya();
+    if (item.accion === 'tomar-jefatura' && respuesta?.tarde)
+      avisar('Otra persona tomó la jefatura después que tú: sigue a cargo ella.', {
+        tono: 'atencion',
+        duracion: 0
+      });
+    if (item.accion === 'emergencia' && respuesta?.yaEstaba !== undefined && !item.datos.cual)
+      avisar(
+        item.datos.tipo === 'fin'
+          ? 'Base y el equipo ya saben que terminó.'
+          : 'Base y el equipo ya recibieron el aviso.',
+        { icono: 'campaign', duracion: 8000 }
+      );
+    if (
+      item.accion === 'conteo' &&
+      respuesta?.completo === false &&
+      item.datos.n >= item.datos.total
+    )
+      avisar(
+        `El conteo quedó incompleto: contaste ${item.datos.n} y con el equipo hay ${respuesta.total}. Revisa la lista y cuenta de nuevo.`,
+        { tono: 'atencion', duracion: 0 }
+      );
   },
   alRechazarPuntos: falla => app.ubicacion?.alRechazarPuntos(falla),
   alRechazar: item => avisar(item.motivo || 'Algo no se pudo enviar.', { tono: 'atencion' }),

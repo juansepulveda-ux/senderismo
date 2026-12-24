@@ -6,7 +6,7 @@ import { nuevoOp } from '../../base/cola.js';
 import { icono } from '../../base/iconos.js';
 import { alertaSalud, avisar, boton, confirmar } from '../../base/ui.js';
 import { prepararSonido, sonar } from '../../base/sonido.js';
-import { horaDe } from '../../comun/fechas.js';
+import { fechaLarga, horaDe } from '../../comun/fechas.js';
 import { protocolo } from '../../comun/protocolos.js';
 import { enlaceLlamada, telefono } from '../../comun/telefonos.js';
 import { ahoraDe, copiarTexto, hace } from './vivo-comun.js';
@@ -59,8 +59,9 @@ async function irAEmergencia(app) {
 
 /** Franja roja de arriba, para las pantallas que no son «Hoy en vivo». */
 export function franjaEmergencia(app, ruta) {
-  const e = app.vivo?.emergencia;
-  if (!e || ruta.patron === '/inicio') return '';
+  const abiertas = app.vivo?.emergencias ?? [];
+  if (!abiertas.length || ruta.patron === '/inicio') return '';
+  const [e] = abiertas;
   return html`<a
     href="#/inicio"
     role="alert"
@@ -68,7 +69,11 @@ export function franjaEmergencia(app, ruta) {
   >
     ${icono('emergency', { tamano: 22, clase: 'shrink-0' })}
     <span class="flex-1 min-w-0 text-pretty"
-      >Emergencia activa: ${enMinuscula(tituloDe(e))}, desde las ${horaDe(e.en)}</span
+      >${
+        abiertas.length > 1
+          ? `Hay ${abiertas.length} emergencias activas: ${abiertas.map(x => enMinuscula(tituloDe(x))).join(' y ')}`
+          : `Emergencia activa: ${enMinuscula(tituloDe(e))}, desde las ${horaDe(e.en)}`
+      }</span
     >
     <span class="underline underline-offset-2 shrink-0">Ver ahora</span>
   </a>`;
@@ -112,10 +117,11 @@ function suFamilia(nino) {
   );
 }
 
-/** Tarjeta grande de «Hoy en vivo», antes que todo lo demás. */
-export function panelEmergencia(app) {
-  const { emergencia: e, resumen, ninos } = app.vivo;
-  if (!e) return '';
+/** Tarjetas grandes de «Hoy en vivo», una por emergencia, antes que todo lo demás. */
+export const panelEmergencia = app => app.vivo.emergencias.map(e => tarjetaEmergencia(app, e));
+
+function tarjetaEmergencia(app, e) {
+  const { resumen, ninos } = app.vivo;
   const jefe = resumen?.jefe;
   const nino = (ninos ?? []).find(n => n.id === e.nid);
   const plan = protocolo(e.tipo);
@@ -125,20 +131,20 @@ export function panelEmergencia(app) {
   const otros = (resumen?.equipo ?? []).filter(p => p.id !== jefe?.id && p.telefono);
   const punto = e.lat !== null && e.lon !== null ? `${e.lat}, ${e.lon}` : null;
   return html`<section
-    data-clave="emergencia"
+    data-clave="emergencia-${e.id}"
     role="alert"
-    aria-labelledby="emergencia-titulo"
+    aria-labelledby="titulo-${e.id}"
     class="bg-light-surface-container-lowest border-2 border-light-error rounded-lg overflow-hidden"
   >
     <div class="bg-light-error text-light-on-error p-gutter-lg flex items-start gap-gutter-md">
       ${icono('emergency', { tamano: 28, clase: 'shrink-0 mt-0.5' })}
       <div class="flex flex-col gap-gutter-xs min-w-0">
-        <h2 id="emergencia-titulo" class="font-headline text-headline-md text-balance">
+        <h2 id="titulo-${e.id}" class="font-headline text-headline-md text-balance">
           Emergencia: ${enMinuscula(tituloDe(e))}
         </h2>
         <p class="font-body text-body-md tabular-nums">
-          Activada a las ${horaDe(e.en)}${e.porNombre && ` por ${e.porNombre}`},
-          ${hace(e.en, ahoraDe(app))}
+          Activada ${e.fecha && e.fecha !== app.vivo.hoy && `el ${fechaLarga(e.fecha)}, `}a las
+          ${horaDe(e.en)}${e.porNombre && ` por ${e.porNombre}`}, ${hace(e.en, ahoraDe(app))}
         </p>
       </div>
     </div>
@@ -222,7 +228,8 @@ export function panelEmergencia(app) {
         texto: 'Cerrar la emergencia',
         tipo: 'secundario',
         icono: 'task_alt',
-        accion: 'cerrar-emergencia'
+        accion: 'cerrar-emergencia',
+        datos: { id: e.id }
       })}
     </div>
   </section>`;
@@ -230,8 +237,9 @@ export function panelEmergencia(app) {
 
 export const accionesEmergencia = app => ({
   copiar: ({ datos }) => copiarTexto(datos.texto, 'Ubicación copiada'),
-  async 'cerrar-emergencia'() {
-    const e = app.vivo.emergencia;
+  async 'cerrar-emergencia'({ datos }) {
+    const e = app.vivo.emergencias.find(x => x.id === datos.id);
+    if (!e) return;
     const jefe = app.vivo.resumen?.jefe?.corto;
     const seguro = await confirmar({
       titulo: '¿Cerrar la emergencia?',
@@ -243,7 +251,12 @@ export const accionesEmergencia = app => ({
     // La emergencia vive en la API del equipo, que también acepta la sesión de administración.
     await enviar(
       'emergencia',
-      { op: (e.opFin ??= nuevoOp()), tipo: 'fin' },
+      {
+        op: (e.opFin ??= nuevoOp()),
+        tipo: 'fin',
+        cual: e.id,
+        ...(e.fecha && { fecha: e.fecha })
+      },
       { ruta: '/api/equipo?como=admin' }
     );
     await app.recargar();

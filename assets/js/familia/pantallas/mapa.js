@@ -96,8 +96,9 @@ function vista(app) {
             nota({
               icono: 'wifi_off',
               titulo: `Última ubicación a las ${horaDe(vivo.ultimo.t)}`,
-              texto:
-                'En ese tramo el celular pierde señal, es normal. El equipo sigue con el grupo y el mapa se actualiza solo cuando vuelve la señal.'
+              texto: app.alDia
+                ? 'En ese tramo el celular pierde señal, es normal. El equipo sigue con el grupo y el mapa se actualiza solo cuando vuelve la señal.'
+                : 'Es lo último que nos llegó. El mapa se actualiza solo apenas volvamos a recibir datos.'
             })
           }
           ${nota({

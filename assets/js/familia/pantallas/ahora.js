@@ -190,8 +190,11 @@ function tarjetaMapa(app, dia) {
       html`<p
         class="px-gutter-lg pb-gutter-lg bg-light-surface-container-low font-body text-body-md text-light-on-surface-variant text-pretty"
       >
-        En ese tramo el celular pierde señal, es normal. El equipo sigue con el grupo y el mapa se
-        actualiza solo cuando vuelve la señal.
+        ${
+          app.alDia
+            ? 'En ese tramo el celular pierde señal, es normal. El equipo sigue con el grupo y el mapa se actualiza solo cuando vuelve la señal.'
+            : 'Es lo último que nos llegó. El mapa se actualiza solo apenas volvamos a recibir datos.'
+        }
       </p>`
     }
   </section>`;

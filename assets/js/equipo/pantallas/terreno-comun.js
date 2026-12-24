@@ -2,6 +2,7 @@
 import { abrirHoja, avisar, boton, nota } from '../../base/ui.js';
 import { icono } from '../../base/iconos.js';
 import { html } from '../../base/vista.js';
+import { buscarEmergencia, emergenciasAbiertas } from '../../comun/emergencias.js';
 import { fechaLarga, horaDe } from '../../comun/fechas.js';
 import { rutaAbierta } from '../../comun/jornada.js';
 import { protocolo } from '../../comun/protocolos.js';
@@ -48,53 +49,109 @@ export const sobreDia = (semana, fecha) =>
 // ---- Emergencia activa ---------------------------------------------------------------------------
 
 // Si la activó alguien que hoy no trabaja, o no hay jornada, el servidor avisa igual pero no la
-// devuelve en el estado: este teléfono recuerda la suya. También sirve si nunca llegó ningún dato.
-const CLAVE = 'emergencia';
+// devuelve en el estado: este teléfono recuerda las suyas. También sirve si nunca llegó ningún dato.
+const CLAVE = 'emergencias';
 const VIGENCIA = 12 * 60 * 60_000;
 
-export const recordarEmergencia = (app, emergencia) => {
-  app.memoria.emergencia = emergencia;
-  return emergencia ? app.guardado.guardar(CLAVE, emergencia) : app.guardado.quitar(CLAVE);
-};
+/** Guarda en este teléfono una emergencia que activó, o los cambios de una que ya recordaba. */
+export function recordarEmergencia(app, emergencia) {
+  const otras = (app.memoria.emergencias ?? []).filter(e => e.id !== emergencia.id);
+  return guardarPropias(app, [...otras, emergencia]);
+}
+/** cual: el id o el toque con que se activó. */
+export const olvidarEmergencia = (app, { id, ops = [] }) =>
+  guardarPropias(
+    app,
+    (app.memoria.emergencias ?? []).filter(e => e.id !== id && !ops.includes(e.id))
+  );
+function guardarPropias(app, lista) {
+  app.memoria.emergencias = lista;
+  return lista.length ? app.guardado.guardar(CLAVE, lista) : app.guardado.quitar(CLAVE);
+}
 /** Trae lo que este teléfono recordaba. Se llama al entrar a una pantalla que lo muestra. */
 export async function leerEmergencia(app) {
-  if (app.memoria.emergencia !== undefined) return;
-  app.memoria.emergencia = null;
-  const propia = await app.guardado.leer(CLAVE).catch(() => null);
-  if (!propia || app.memoria.emergencia) return;
-  app.memoria.emergencia = propia;
+  if (app.memoria.emergencias !== undefined) return;
+  app.memoria.emergencias = [];
+  const propias = await app.guardado.leer(CLAVE).catch(() => null);
+  if (!propias?.length || app.memoria.emergencias.length) return;
+  app.memoria.emergencias = propias;
   app.dibujar();
 }
-/** La emergencia que está en curso, o null. */
-export function emergenciaActiva(app) {
-  const oficial = app.estado?.dia?.emergencia;
-  if (oficial && !oficial.fin) return oficial;
-  const propia = app.memoria.emergencia;
-  if (!propia || app.ahora() - Date.parse(propia.en) > VIGENCIA) return null;
-  // Alguien ya la cerró, o se anotó después de esta.
-  return oficial && Date.parse(oficial.en) >= Date.parse(propia.en) - 60_000 ? null : propia;
+/** Las que están en curso, la más nueva primero. */
+export function emergenciasActivas(app) {
+  const oficiales = app.estado?.dia?.emergencias ?? [];
+  const propias = (app.memoria.emergencias ?? []).filter(
+    e => app.ahora() - Date.parse(e.en) < VIGENCIA && !buscarEmergencia(oficiales, e.id)
+  );
+  return emergenciasAbiertas([...oficiales, ...propias]);
+}
+/** La que se está mirando: la elegida o la más nueva, de ese tipo si se indica. O null. */
+export function emergenciaActiva(app, tipo) {
+  const activas = emergenciasActivas(app).filter(e => !tipo || e.tipo === tipo);
+  return buscarEmergencia(activas, app.memoria.emergenciaElegida) ?? activas[0] ?? null;
 }
 
-/** Franja roja que lleva al protocolo activo. Vacía si no hay ninguno. */
-export function franjaEmergencia(app) {
-  const activa = emergenciaActiva(app);
-  if (!activa) return '';
-  return html`<a
-    href="#/emergencia/${activa.tipo}"
-    data-clave="emergencia-activa"
-    class="boton bg-light-error text-light-on-error rounded-lg p-gutter-lg min-h-touch-route flex items-center gap-gutter-md"
-  >
-    ${icono('warning', { tamano: 24, clase: 'shrink-0' })}
-    <span class="flex-1 min-w-0 flex flex-col">
-      <span class="font-label text-label-lg"
-        >${protocolo(activa.tipo)?.titulo ?? 'Emergencia'} desde las ${horaDe(activa.en)}</span
-      >
-      <span class="font-body text-body-sm"
-        >${activa.porNombre ? `Avisó ${activa.porNombre}. ` : ''}Toca para ver los pasos.</span
-      >
-    </span>
-    ${icono('chevron_right', { tamano: 22, clase: 'shrink-0' })}
-  </a>`;
+/**
+ * Cómo va el aviso de una emergencia que activó este teléfono: 'enviando', 'sin-salir' o null si ya
+ * llegó. Solo cuenta lo que contestó el servidor: tener señal no quiere decir que haya salido.
+ */
+export function avisoDe(app, emergencia) {
+  const suyo = x => x.accion === 'emergencia' && buscarEmergencia([emergencia], x.op);
+  const { pendientes, rechazadas } = app.cola.estado();
+  if (rechazadas.some(suyo)) return 'sin-salir';
+  const pendiente = pendientes.find(suyo);
+  if (!pendiente) return null;
+  const espera = app.ahora() - Date.parse(pendiente.cuando);
+  return app.conectado && espera < ESPERA_AVISO ? 'enviando' : 'sin-salir';
+}
+export const ESPERA_AVISO = 6_000;
+
+const nombreDelNino = (app, { nid }) => nid && app.estado?.ninos.find(n => n.id === nid)?.corto;
+/** «Falta un niño: Lucas Vera» */
+export const tituloEmergencia = (app, e) =>
+  [protocolo(e.tipo)?.titulo ?? 'Emergencia', nombreDelNino(app, e)].filter(Boolean).join(': ');
+
+/** Franjas rojas, una por emergencia abierta. menos: la que ya se está mirando. */
+export function franjaEmergencia(app, menos) {
+  return emergenciasActivas(app)
+    .filter(e => e.id !== menos?.id)
+    .map(
+      e =>
+        html`<button
+          type="button"
+          data-accion="ver-emergencia"
+          data-id="${e.id}"
+          data-tipo="${e.tipo}"
+          data-clave="emergencia-${e.id}"
+          class="boton w-full text-left bg-light-error text-light-on-error rounded-lg p-gutter-lg min-h-touch-route flex items-center gap-gutter-md"
+        >
+          ${icono('warning', { tamano: 24, clase: 'shrink-0' })}
+          <span class="flex-1 min-w-0 flex flex-col">
+            <span class="font-label text-label-lg"
+              >${tituloEmergencia(app, e)}, desde las ${horaDe(e.en)}</span
+            >
+            <span class="font-body text-body-sm"
+              >${
+                avisoDe(app, e) === 'sin-salir'
+                  ? 'El aviso todavía no sale. Llama a Base. '
+                  : e.porNombre
+                    ? `Avisó ${e.porNombre}. `
+                    : ''
+              }Toca
+              para ver los pasos.</span
+            >
+          </span>
+          ${icono('chevron_right', { tamano: 22, clase: 'shrink-0' })}
+        </button>`
+    );
+}
+/** La acción que abre una franja. Va en las acciones comunes de la app. */
+export function verEmergencia(app, { id, tipo }) {
+  app.memoria.emergenciaElegida = id;
+  if (app.rutas.actual()?.camino === `/emergencia/${tipo}`) {
+    app.dibujar();
+    window.scrollTo(0, 0);
+  } else app.rutas.ir(`#/emergencia/${tipo}`);
 }
 
 /** Como vacio(), para las pantallas oscuras: qué falta y qué se puede hacer. */

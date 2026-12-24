@@ -11,6 +11,7 @@ import {
 } from '../base/api.js';
 import { apagarAvisos, renovarAvisos } from '../base/avisos.js';
 import { crearCola } from '../base/cola.js';
+import { sinSenal } from '../comun/jornada.js';
 import { abrirGuardado, borrarOtros, pedirPersistencia } from '../base/guardado.js';
 import { registrarServicio } from '../base/instalar.js';
 import { crearRutas } from '../base/rutas.js';
@@ -118,6 +119,11 @@ async function partir() {
     get conectado() {
       return estadoConexion().conectado;
     },
+    /** false si dejaron de llegar datos, por este teléfono o por el servidor. */
+    get alDia() {
+      const { conectado, falla } = estadoConexion();
+      return conectado && !falla;
+    },
     get whatsapp() {
       return app.estado?.semana.whatsapp ?? app.portada?.whatsapp ?? null;
     },
@@ -220,11 +226,18 @@ async function partir() {
     return cola;
   }
 
+  // Cuánto hace del último punto se calcula acá: si dejan de llegar datos, también tiene que notarse.
+  function conSenal(estado) {
+    const { dia } = estado;
+    if (!dia?.vivo?.activo) return estado;
+    return { ...estado, dia: { ...dia, sinSenal: sinSenal(dia.vivo.ultimo, app.ahora()) } };
+  }
+
   function calcular() {
     if (!servidor) return (app.estado = null);
     const pendientes = app.cola.porAplicar(servidor.rev);
-    if (!pendientes.length) return (app.estado = servidor);
-    const estado = structuredClone(servidor);
+    if (!pendientes.length) return (app.estado = conSenal(servidor));
+    const estado = structuredClone(conSenal(servidor));
     for (const item of pendientes) {
       try {
         localesChat[item.accion]?.(estado, item.datos, item);

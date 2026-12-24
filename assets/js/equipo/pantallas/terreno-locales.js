@@ -1,6 +1,7 @@
 // Lo que se ve al tiro cuando algo queda en la cola, antes de que el servidor conteste. Reciben
 // (estado, datos, item) y cambian una copia del estado. Repiten lo mínimo de lib/: las reglas son las
 // de comun/jornada.js, las mismas que usa el servidor.
+import { activarEmergencia, cerrarEmergencia } from '../../comun/emergencias.js';
 import {
   avisosBase,
   enGrupo,
@@ -102,28 +103,11 @@ export const locales = {
     else if (!activo && dia.ruta.transmite === id) transmite(estado, null);
   }),
 
-  emergencia: enElDia((estado, { tipo, nid = null, nota = '', lat = null, lon = null }, item) => {
-    const { dia, op, cuando } = item;
-    const { id: por, corto } = estado.yo;
-    const actual = dia.emergencia && !dia.emergencia.fin ? dia.emergencia : null;
-    if (tipo === 'fin') {
-      if (actual) actual.fin = { en: cuando, por, porNombre: corto };
-    } else if (actual?.tipo === tipo) {
-      actual.nid ||= nid;
-      actual.nota = nota || actual.nota;
-    } else
-      dia.emergencia = {
-        id: op,
-        tipo,
-        en: cuando,
-        nid,
-        nota,
-        por,
-        porNombre: corto,
-        lat,
-        lon,
-        fin: null
-      };
+  emergencia: enElDia((estado, datos, { dia, op, cuando }) => {
+    const lista = (dia.emergencias ??= []);
+    const de = { por: estado.yo.id, porNombre: estado.yo.corto };
+    if (datos.tipo === 'fin') cerrarEmergencia(lista, { cual: datos.cual, en: cuando, ...de });
+    else activarEmergencia(lista, { ...datos, ...de, id: op, op, en: cuando });
   }),
 
   funciones: enElDia((estado, { tid, funciones }, { plan }) => {

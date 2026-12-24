@@ -30,12 +30,16 @@ import {
 } from '../../comun/protocolos.js';
 import { EMERGENCIA, enlaceLlamada, telefono } from '../../comun/telefonos.js';
 import {
+  avisoDe,
   contexto,
   emergenciaActiva,
+  emergenciasActivas,
   franjaEmergencia,
   hacer,
   leerEmergencia,
-  recordarEmergencia
+  olvidarEmergencia,
+  recordarEmergencia,
+  tituloEmergencia
 } from './terreno-comun.js';
 import { cuidarMapa, escribirEvento, recorridoDe, soltarMapa } from './terreno-ruta.js';
 
@@ -232,7 +236,7 @@ function textoBase(app) {
   const activa = emergenciaActiva(app);
   const p = miUbicacion(app);
   return [
-    activa ? `${protocolo(activa.tipo).titulo}.` : 'Necesitamos ayuda.',
+    activa ? `${tituloEmergencia(app, activa)}.` : 'Necesitamos ayuda.',
     p && `Estamos en ${coordenadas(p)}.`
   ]
     .filter(Boolean)
@@ -252,9 +256,9 @@ export const pantallaEmergencia = {
 
 // ---- Pasos ---------------------------------------------------------------------------------------
 
-// Lo que va marcado queda en este teléfono y vale solo para la emergencia en curso.
-const marcados = (app, activa) =>
-  app.memoria.pasos && app.memoria.pasos.en === activa?.en ? app.memoria.pasos.hechos : [];
+// Lo que va marcado queda en este teléfono, por separado para cada emergencia.
+const claveDePasos = activa => activa.ops?.[0] ?? activa.id;
+const marcados = (app, activa) => app.memoria.pasos?.[claveDePasos(activa)] ?? [];
 
 /** Los pasos listos. Contar se da por hecho solo, si ya hay un conteo desde que empezó. */
 function hechosDe(app, activa) {
@@ -266,12 +270,12 @@ function hechosDe(app, activa) {
 }
 
 function marcarPaso(app, clave, i) {
-  const activa = emergenciaActiva(app);
-  if (activa?.tipo !== clave) return;
+  const activa = emergenciaActiva(app, clave);
+  if (!activa) return;
   const hechos = marcados(app, activa);
   app.memoria.pasos = {
-    en: activa.en,
-    hechos: hechos.includes(i) ? hechos.filter(x => x !== i) : [...hechos, i]
+    ...app.memoria.pasos,
+    [claveDePasos(activa)]: hechos.includes(i) ? hechos.filter(x => x !== i) : [...hechos, i]
   };
   app.guardado.guardar(PASOS, app.memoria.pasos).catch(() => {});
   app.dibujar();
@@ -490,12 +494,16 @@ function tarjetaNino(app, activa) {
   });
 }
 
-async function decirQuien(app) {
-  const activa = emergenciaActiva(app);
+/** Completa la búsqueda en curso. Con otro: true abre una segunda, por otro niño. */
+async function decirQuien(app, { otro = false } = {}) {
+  const activa = otro ? {} : emergenciaActiva(app, 'falta');
   if (!activa) return;
-  const ninos = enElGrupo(app.estado).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const buscados = emergenciasActivas(app).map(e => e.nid);
+  const ninos = enElGrupo(app.estado)
+    .filter(n => !buscados.includes(n.id))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const hoja = abrirHoja({
-    titulo: activa.nid ? 'Cómo iba vestido' : '¿A quién buscan?',
+    titulo: otro ? '¿Quién más falta?' : activa.nid ? 'Cómo iba vestido' : '¿A quién buscan?',
     contenido: html`<form data-accion="guardar" novalidate class="flex flex-col gap-gutter-lg">
       ${
         !activa.nid &&
@@ -531,8 +539,17 @@ async function decirQuien(app) {
           nid: activa.nid || valores.nid || null,
           ...(valores.nota && { nota: valores.nota })
         };
-        await recordarEmergencia(app, { ...activa, ...datos });
-        await hacer(app, 'emergencia', datos, { rotulo: 'Quién falta', urgente: true });
+        if (otro) await avisarEmergencia(app, { ...datos, nueva: true });
+        else {
+          await hacer(
+            app,
+            'emergencia',
+            { ...datos, cual: activa.id },
+            { rotulo: 'Quién falta', urgente: true }
+          );
+          if (app.memoria.emergencias?.some(e => e.id === activa.id))
+            await recordarEmergencia(app, { ...activa, ...datos });
+        }
         hoja.cerrar('listo');
       }
     }
@@ -581,7 +598,7 @@ function mensajeFamilias(app, p, activa) {
 }
 
 async function publicar(app, p) {
-  const activa = emergenciaActiva(app);
+  const activa = emergenciaActiva(app, p.clave);
   const si = await confirmar({
     titulo: '¿Publicar en el chat?',
     texto: `Lo van a leer todas las familias: «${p.mensajeFamilias.texto}» ${p.mensajeFamilias.condicion}`,
@@ -611,24 +628,21 @@ function vistaProtocolo(app, clave) {
       })}
       ${telefonos(app)}`
     };
-  const enCurso = emergenciaActiva(app);
-  const activa = enCurso?.tipo === clave ? enCurso : null;
+  const activa = emergenciaActiva(app, clave);
   const { plan } = contexto(app);
   const vias = ['incendio', 'sismo', 'inundacion'].includes(clave) && viasEvacuacion(plan?.lugarId);
   const falta = clave === 'falta';
-  const sinEnviar =
-    activa &&
-    app.cola.estado().pendientes.some(x => x.accion === 'emergencia' && x.datos.tipo === clave);
+  const aviso = activa && avisoDe(app, activa);
   return {
     encabezado: encabezado({
       emergencia: true,
       volver,
       titulo: p.titulo,
       bajada: activa
-        ? `Protocolo activo. ${activa.porNombre ? `Avisó ${activa.porNombre} a las ${horaDe(activa.en)}.` : `Desde las ${horaDe(activa.en)}.`}`
+        ? `Protocolo activo. ${activa.porNombre && !aviso ? `Avisó ${activa.porNombre} a las ${horaDe(activa.en)}.` : `Desde las ${horaDe(activa.en)}.`}`
         : 'Actívalo para avisar a Base y al equipo.'
     }),
-    contenido: html`${enCurso && !activa && franjaEmergencia(app)}
+    contenido: html`${franjaEmergencia(app, activa)}
       ${
         !activa &&
         html`<div class="flex flex-col gap-gutter-sm">
@@ -646,17 +660,33 @@ function vistaProtocolo(app, clave) {
         </div>`
       }
       ${
-        sinEnviar &&
-        !app.conectado &&
+        aviso === 'enviando' &&
+        nota({ icono: 'cloud_sync', texto: 'Enviando el aviso a Base y al equipo…' })
+      }
+      ${
+        aviso === 'sin-salir' &&
         nota({
           tono: 'atencion',
           icono: 'cloud_off',
           titulo: 'El aviso todavía no sale',
-          texto: 'Sin señal queda primero en la fila. Si puedes, avisa por teléfono o por radio.'
+          texto:
+            'Nadie más lo sabe todavía. Llama a Base o avisa por radio. Mientras, la app sigue intentando y el aviso sale primero.'
         })
       }
       ${activa && p.limite && cuentaRegresiva(app, activa, p)}
-      ${falta && activa && tarjetaNino(app, activa)} ${listaPasos(app, p, activa)}
+      ${falta && activa && tarjetaNino(app, activa)}
+      ${
+        falta &&
+        (activa?.nid || activa?.nota) &&
+        boton({
+          texto: 'Falta otro niño más',
+          icono: 'person_search',
+          tipo: 'secundario',
+          ancho: true,
+          accion: 'otro'
+        })
+      }
+      ${listaPasos(app, p, activa)}
       ${
         vias &&
         tarjeta({
@@ -723,38 +753,49 @@ function vistaProtocolo(app, clave) {
   };
 }
 
-async function activar(app, clave) {
+/** Avisa de una emergencia nueva y la deja recordada en este teléfono. */
+async function avisarEmergencia(app, datos) {
   const p = miUbicacion(app);
   const cerca = p && app.ahora() - Date.parse(p.t) < 10 * 60_000 ? p : null;
-  const datos = { tipo: clave, ...(cerca && { lat: cerca.lat, lon: cerca.lon }) };
-  const { cuando } = await hacer(app, 'emergencia', datos, {
-    rotulo: `Emergencia: ${protocolo(clave).titulo}`,
+  const completos = { ...datos, ...(cerca && { lat: cerca.lat, lon: cerca.lon }) };
+  const { op, cuando } = await hacer(app, 'emergencia', completos, {
+    rotulo: `Emergencia: ${protocolo(datos.tipo).titulo}`,
     urgente: true
   });
+  app.memoria.emergenciaElegida = op;
+  // Si el teléfono está lleno no se puede recordar, pero el aviso ya va en camino.
   await recordarEmergencia(app, {
-    ...datos,
-    en: cuando,
     nid: null,
     nota: '',
+    ...completos,
+    id: op,
+    en: cuando,
     porNombre: null,
     fin: null
-  });
+  }).catch(error => console.error('No se pudo recordar la emergencia:', error));
   app.dibujar();
+}
+
+async function activar(app, clave) {
+  await avisarEmergencia(app, { tipo: clave });
   window.scrollTo(0, 0);
-  avisar(
-    app.conectado
-      ? 'Base y el equipo quedan avisados.'
-      : 'Sin señal: el aviso sale primero apenas vuelva. Llama si puedes.',
-    { icono: 'campaign', duracion: 8000 }
-  );
-  if (clave === 'falta') await decirQuien(app);
+  if (!app.conectado)
+    avisar('Sin señal: el aviso sale primero apenas vuelva. Llama a Base si puedes.', {
+      icono: 'cloud_off',
+      tono: 'atencion',
+      duracion: 8000
+    });
+  if (clave === 'falta') decirQuien(app);
 }
 
 async function terminar(app, clave) {
   const p = protocolo(clave);
   const falta = clave === 'falta';
+  const activa = emergenciaActiva(app, clave);
+  if (!activa) return;
+  const nino = app.estado?.ninos.find(n => n.id === activa.nid)?.corto;
   const si = await confirmar({
-    titulo: falta ? '¿Apareció y está bien?' : '¿Terminó la emergencia?',
+    titulo: falta ? `¿Apareció${nino ? ` ${nino}` : ''} y está bien?` : '¿Terminó la emergencia?',
     texto: falta
       ? 'Se cierra la búsqueda y se avisa a Base y al equipo. Si está lesionado, sigue el protocolo de accidente.'
       : 'Se cierra el protocolo y se avisa a Base y al equipo.',
@@ -765,12 +806,13 @@ async function terminar(app, clave) {
   await hacer(
     app,
     'emergencia',
-    { tipo: 'fin' },
+    { tipo: 'fin', cual: activa.id },
     { rotulo: 'Fin de la emergencia', urgente: true }
   );
-  await recordarEmergencia(app, null);
-  app.memoria.pasos = null;
-  app.guardado.quitar(PASOS).catch(() => {});
+  await olvidarEmergencia(app, activa);
+  const { [claveDePasos(activa)]: _, ...pasos } = app.memoria.pasos ?? {};
+  app.memoria.pasos = pasos;
+  app.guardado.guardar(PASOS, pasos).catch(() => {});
   app.dibujar();
   const [salida] = deDonde(app);
   const hoja = abrirHoja({
@@ -814,11 +856,12 @@ export const pantallaProtocolo = {
   vista: (app, ruta) => vistaProtocolo(app, claveDe(ruta)),
   acciones: (app, ruta) => ({
     ...comunes(app),
-    activar: () => void activar(app, claveDe(ruta)),
+    activar: () => activar(app, claveDe(ruta)),
     quien: () => void decirQuien(app),
+    otro: () => void decirQuien(app, { otro: true }),
     paso: ({ datos }) => marcarPaso(app, claveDe(ruta), Number(datos.paso)),
     publicar: () => void publicar(app, protocolo(claveDe(ruta))),
-    terminar: () => void terminar(app, claveDe(ruta))
+    terminar: () => terminar(app, claveDe(ruta))
   }),
   async alEntrar(app, ruta) {
     leerEmergencia(app);
@@ -827,9 +870,9 @@ export const pantallaProtocolo = {
     clearInterval(app.memoria.relojEmergencia);
     if (limite)
       app.memoria.relojEmergencia = setInterval(() => {
-        const activa = emergenciaActiva(app);
+        const activa = emergenciaActiva(app, claveDe(ruta));
         const cifras = document.getElementById('cuenta-regresiva');
-        if (activa?.tipo !== claveDe(ruta) || !cifras) return;
+        if (!activa || !cifras) return;
         const { segundos, texto } = quedan(app, activa, limite);
         // Al llegar a cero cambia toda la tarjeta: ahí se vuelve a dibujar.
         if (!segundos && cifras.textContent !== texto) app.dibujar();

@@ -64,6 +64,9 @@ const entornoNavegador = nombre => ({
   }
 });
 
+// Un 409 que no va a cambiar por mucho que se repita: la persona tiene que decidir.
+const SIN_VUELTA = ['entregado', 'retirado', 'por-confirmar'];
+
 const abreRuta = ({ accion, datos }) =>
   (accion === 'ruta' && datos.hito === 'salida') || (accion === 'transmitir' && datos.activo);
 const cierraRuta = ({ accion, datos }) =>
@@ -110,12 +113,13 @@ export async function crearCola({
   let corriendo = null;
   let repetir = false;
   let cortar = null; // AbortController del envío en curso
+  const hechas = new Set(); // aceptadas que el teléfono, por estar lleno, no pudo sacar de la cola
   let recienEnviadas = []; // enviadas cuyo cambio quizás no llegó todavía en el estado
 
   const mias = () => {
     const yo = quien();
     if (!yo) return [];
-    const propias = cola.filter(i => i.valor.de === yo);
+    const propias = cola.filter(i => i.valor.de === yo && !hechas.has(i.valor.op));
     // Las urgentes van primero, en su orden; el resto, en el orden en que se tocó.
     return [...propias.filter(i => i.valor.urgente), ...propias.filter(i => !i.valor.urgente)];
   };
@@ -126,8 +130,8 @@ export async function crearCola({
     rechazadas: rechazadas.filter(i => i.valor.de === quien()).map(i => i.valor),
     puntos,
     puntosRechazados,
-    // Acciones de otra persona que usó este teléfono: esperan a que vuelva a entrar.
-    ajenas: cola.length - mias().length,
+    // Lo que otra persona dejó sin enviar en este teléfono: espera a que vuelva a entrar.
+    ajenas: cola.filter(i => i.valor.de !== quien() && !hechas.has(i.valor.op)).map(i => i.valor),
     sinSesion: pausa === 'sesion',
     ultimoError,
     permanente: guardado.permanente !== false
@@ -149,7 +153,7 @@ export async function crearCola({
   function priorizar() {
     if (!enviando || !mias()[0]?.valor.urgente) return;
     const actual = cola.find(i => i.valor.op === enviando);
-    if (actual && !actual.valor.urgente) cortar?.abort();
+    if (!actual?.valor.urgente) cortar?.abort();
   }
   const canal = entorno.canal(() =>
     recargar().then(
@@ -255,7 +259,7 @@ export async function crearCola({
 
   /** Envía una acción. Devuelve true si se puede seguir con la próxima. */
   async function enviarUna(item) {
-    const { op, accion, datos, cuando } = item.valor;
+    const { op, accion, datos, cuando, de } = item.valor;
     let cuerpo;
     try {
       cuerpo = (await resolver(datos)).valor;
@@ -272,7 +276,7 @@ export async function crearCola({
     try {
       respuesta = await enviar(
         accion,
-        { ...cuerpo, op, cuando },
+        { ...cuerpo, op, cuando, de },
         { espera: accion === 'foto' ? 90_000 : 25_000, senal: cortar.signal }
       );
     } catch (error) {
@@ -284,9 +288,18 @@ export async function crearCola({
     }
     // El resultado se guarda antes de quitar la acción: si la app se cierra entremedio, se vuelve a
     // enviar con el mismo op y el servidor contesta lo mismo.
-    if (JSON.stringify(respuesta ?? null).length < 2_000)
-      await guardado.guardar('resultado:' + op, { respuesta, en: entorno.ahora() });
-    await guardado.quitarDe('cola', item.id);
+    // Con el teléfono lleno puede fallar guardarlo; eso no puede trabar lo que viene atrás.
+    hechas.add(op);
+    try {
+      if (JSON.stringify(respuesta ?? null).length < 2_000)
+        await guardado.guardar('resultado:' + op, { respuesta, en: entorno.ahora() });
+    } catch (error) {
+      console.error('No se pudo guardar la respuesta:', error);
+    }
+    await guardado
+      .quitarDe('cola', item.id)
+      .then(() => hechas.delete(op))
+      .catch(error => console.error('No se pudo sacar de la cola:', error));
     fallas = 0;
     ultimoError = null;
     if (respuesta?.rev !== undefined)
@@ -322,7 +335,7 @@ export async function crearCola({
 
     // 409: alguien cambió lo mismo al mismo tiempo. Casi siempre pasa al segundo intento; si
     // insiste, es la persona quien debe decidir.
-    if (error?.estado === 409 && valor.intentos >= 4) {
+    if (error?.estado === 409 && (valor.intentos >= 4 || SIN_VUELTA.includes(error.codigo))) {
       await rechazar(item, motivo);
       return true;
     }
@@ -360,13 +373,23 @@ export async function crearCola({
         await guardado.guardar(claveLote, lote);
       }
       ultimoGps = entorno.ahora();
+      enviando = lote.op;
+      cortar = new AbortController();
       try {
         const cuando = new Date(entorno.ahora()).toISOString();
-        const respuesta = await enviar('gps', { puntos: lote.puntos, op: lote.op, cuando });
+        const respuesta = await enviar(
+          'gps',
+          { puntos: lote.puntos, op: lote.op, cuando, de },
+          { senal: cortar.signal }
+        );
         fallas = 0;
         ultimoError = null;
         alEnviar?.({ accion: 'gps', op: lote.op, datos: { n: lote.puntos.length } }, respuesta);
       } catch (error) {
+        if (error?.codigo === 'cancelada') {
+          repetir = true; // la cortó una urgente: el lote sale después, con su mismo op
+          return false;
+        }
         if (error?.estado === 401) {
           sesionTerminada();
           return false;
@@ -383,6 +406,9 @@ export async function crearCola({
         puntosRechazados += lote.puntos.length;
         ultimoError = { mensaje: mensajeDe(error), estado: error.estado, gps: true };
         alRechazarPuntos?.(error);
+      } finally {
+        enviando = null;
+        cortar = null;
       }
       await guardado.quitarDe('gps', lote.ids);
       await guardado.quitar(claveLote);
@@ -482,7 +508,19 @@ export async function crearCola({
         await guardado.agregar('cola', valor);
       } catch (error) {
         console.error(error);
-        throw Error('No queda espacio en el teléfono para guardar esto. Libera espacio y repite.');
+        if (!urgente)
+          throw Error(
+            'No queda espacio en el teléfono para guardar esto. Libera espacio y repite.'
+          );
+        // Una emergencia no espera a que haya espacio: sale ahora mismo o se dice que no salió.
+        try {
+          const respuesta = await enviar(accion, { ...datos, op, cuando: valor.cuando, de });
+          alEnviar?.(valor, respuesta);
+        } catch (falla) {
+          console.error(falla);
+          throw Error('El aviso NO salió y el teléfono está lleno. Llama a Base por teléfono.');
+        }
+        return { op, cuando: valor.cuando };
       }
       await cambio();
       if (urgente) priorizar();

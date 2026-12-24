@@ -501,17 +501,19 @@ export const PASOS = [
       );
       const { sid, iid, nids } = s;
       await cambiarDia(sid, MIERCOLES, s.jefa, (dia, _, { en }) => {
-        dia.emergencia = {
-          id: EMERGENCIA,
-          tipo: 'falta',
-          nid: nids.joaquin,
-          en,
-          por: s.jefa.id,
-          porNombre: 'Camila Rivas',
-          lat: -33.38888,
-          lon: -70.48888,
-          fin: null
-        };
+        dia.emergencias = [
+          {
+            id: EMERGENCIA,
+            tipo: 'falta',
+            nid: nids.joaquin,
+            en,
+            por: s.jefa.id,
+            porNombre: 'Camila Rivas',
+            lat: -33.38888,
+            lon: -70.48888,
+            fin: null
+          }
+        ];
       });
       const datos = {
         ocurrio: `${MIERCOLES}T13:05:00.000Z`,

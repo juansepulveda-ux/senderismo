@@ -101,8 +101,8 @@ test('emergencia: queda con hora, tipo y dónde; se cierra; nada llega al chat',
   const nota = 'Polera azul, mochila naranja';
   const otra = await bien(s.c.camila, 'emergencia', { tipo: 'falta', nota });
   assert.deepEqual([otra.yaEstaba, otra.emergencia.id], [true, r.emergencia.id]);
-  const e = (await ver(s.c.camila)).dia.emergencia;
-  assert.deepEqual([e.nota, (await estadoAdmin()).emergencia.nota], [nota, nota]);
+  const e = (await ver(s.c.camila)).dia.emergencias[0];
+  assert.deepEqual([e.nota, (await estadoAdmin()).emergencias[0].nota], [nota, nota]);
   assert.deepEqual([e.tipo, e.nid, e.porNombre, e.lat, e.fin], ['falta', martina, 'Pedro Salas', -33.37, null]); // prettier-ignore
 
   // Para la familia no cambió nada.
@@ -115,7 +115,13 @@ test('emergencia: queda con hora, tipo y dónde; se cierra; nada llega al chat',
   p.reloj(a('12:30'));
   await bien(s.c.camila, 'emergencia', { tipo: 'tormenta' });
   const d = await dia(s);
-  assert.deepEqual([d.emergencia.tipo, d.emergencias.length], ['tormenta', 1]);
+  assert.deepEqual(
+    d.emergencias.map(x => [x.tipo, Boolean(x.fin)]),
+    [
+      ['falta', true],
+      ['tormenta', false]
+    ]
+  );
   assert.deepEqual(await chat(s), antes);
   assert.equal((await privado(s, martina)).length, 0);
 });
@@ -124,9 +130,9 @@ test('una emergencia nunca se rechaza por la semana, el día o el reloj del tel�
   // Alguien del equipo que ese día no está asignado.
   const r = await bien(s.c.nicolas, 'emergencia', { tipo: 'lesion', lat: -33.37, lon: -70.5 });
   assert.deepEqual([r.emergencia.tipo, r.emergencia.en], ['lesion', a('08:00')]);
-  assert.equal((await dia(s))?.emergencia ?? null, null);
+  assert.equal((await dia(s))?.emergencias, undefined);
   // Administración la ve igual, y se cierra como cualquiera.
-  const enBase = async () => (await estadoAdmin()).emergencia;
+  const enBase = async () => (await estadoAdmin()).emergencias[0] ?? null;
   assert.deepEqual(
     [(await enBase()).tipo, (await enBase()).porNombre],
     ['lesion', 'Nicolás Ortiz']
@@ -135,7 +141,7 @@ test('una emergencia nunca se rechaza por la semana, el día o el reloj del tel�
   assert.equal(await enBase(), null);
   // El teléfono tiene la fecha mal puesta.
   await bien(s.c.pedro, 'emergencia', { tipo: 'sismo', cuando: '2019-01-01T10:00:00.000Z' });
-  assert.equal((await dia(s)).emergencia.en, a('08:00'));
+  assert.equal((await dia(s)).emergencias[0].en, a('08:00'));
   // Con el día ya cerrado.
   await bien(s.c.pedro, 'emergencia', { tipo: 'fin' });
   await entregados(p, s);
@@ -149,7 +155,7 @@ test('una emergencia nunca se rechaza por la semana, el día o el reloj del tel�
   assert.equal((await estadoAdmin({ rev: quieta.rev })).igual, true);
   await bien(s.c.pedro, 'emergencia', { tipo: 'incendio' });
   const base = await estadoAdmin({ rev: quieta.rev });
-  assert.deepEqual([base.semana, base.emergencia.tipo], [null, 'incendio']);
+  assert.deepEqual([base.semana, base.emergencias[0].tipo], [null, 'incendio']);
   assert.equal(base.alertas[0].tipo, 'emergencia');
   const { elementos } = await leerLista(k('auditoria'), -1);
   assert.deepEqual([elementos[0].accion, elementos[0].que], ['emergencia', 'incendio']);

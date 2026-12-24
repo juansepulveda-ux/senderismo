@@ -168,7 +168,7 @@ describe('administración en vivo', { skip: motivo }, () => {
       });
       assert.equal(activar.estado, 200);
       // Sin tocar nada: llega con la consulta periódica.
-      const panel = enInicio.locator('[data-clave=emergencia]');
+      const panel = enInicio.locator('[data-clave^=emergencia-]');
       await panel.waitFor({ timeout: 15_000 });
       await panel.getByText('Emergencia: falta un niño').waitFor();
       await panel.getByText('Polera azul').waitFor();
@@ -183,7 +183,7 @@ describe('administración en vivo', { skip: motivo }, () => {
         .getByRole('alert')
         .getByText(/Emergencia activa: falta un niño/)
         .click();
-      await otra.locator('[data-clave=emergencia]').waitFor();
+      await otra.locator('[data-clave^=emergencia-]').waitFor();
 
       const { enlace } = servidor.demo.semanas[2];
       const suya = await pedir(`/api/familia?ver=estado&s=${enlace}`, { quien: 'martina-2' });
@@ -194,7 +194,7 @@ describe('administración en vivo', { skip: motivo }, () => {
       await panel.getByRole('button', { name: 'Cerrar la emergencia' }).click();
       await enInicio.getByRole('button', { name: 'Sí, todos están a salvo' }).click();
       await panel.waitFor({ state: 'detached' });
-      assert.equal((await inicio()).emergencia, null);
+      assert.deepEqual((await inicio()).emergencias, []);
     });
 
     it('anota la llamada a la familia de un incidente', async t => {

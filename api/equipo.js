@@ -260,13 +260,19 @@ async function escribir(req, res) {
   const cuando = cuandoDe(cuerpo);
   if (tiene(DE_CUENTA, accion)) return DE_CUENTA[accion](cuerpo, req, res);
   const { actor } = await exigirSesion(req, res);
+  // Lo que quedó en la cola es de quien lo tocó. En un navegador con dos sesiones abiertas no puede
+  // quedar a nombre de la otra persona: tiene que volver a entrar quien lo hizo.
+  if (cuerpo.de !== undefined && cuerpo.de !== actor.id)
+    fallar(401, 'Tu sesión terminó. Entra de nuevo.', 'otra-persona');
   const grupo = [DEL_DIA, DE_LA_SEMANA, OTRAS].find(g => tiene(g, accion));
   if (!grupo) fallar(400, 'Acción desconocida.', 'accion');
 
   const op = opDe(actor, cuerpo.op);
   // Una repetida se contesta antes de revisar nada: la semana o el día pueden haber cambiado desde
   // entonces. Empezar la evaluación se responde completa, con sus preguntas.
-  const previa = op && accion !== 'evaluacion-empezar' ? await yaHecha(op) : null;
+  // Una emergencia sigue: hay que ver si alcanzó a sonar.
+  const sigue = ['evaluacion-empezar', 'emergencia'].includes(accion);
+  const previa = op && !sigue ? await yaHecha(op) : null;
   if (previa) return previa;
 
   const { semana, sid, fecha } = await dondeVa({ ...cuerpo, cuando }, actor);

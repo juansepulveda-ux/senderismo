@@ -4,7 +4,10 @@
 // Si el navegador no deja usar IndexedDB (modo privado, almacenamiento bloqueado), todo funciona en
 // memoria y `permanente` es false: la app avisa que al cerrar se pierde lo que no se envió.
 
-export const LISTAS = ['cola', 'gps', 'rechazadas'];
+export // Respuestas que usa una acción que sigue en la cola, y el lote de puntos a medio enviar: sin eso, lo
+// que otra persona dejó pendiente se rechazaría al volver.
+const DE_LA_COLA = /^(resultado|lote-gps):/;
+const LISTAS = ['cola', 'gps', 'rechazadas'];
 const VERSION = 1;
 
 /** Guardado en memoria con las mismas funciones. Sirve de respaldo y para las pruebas. */
@@ -44,7 +47,11 @@ export function guardadoEnMemoria() {
       return ultimo;
     },
     contar: async nombre => lista(nombre).size,
-    borrarDatos: async () => datos.clear(),
+    async borrarDatos() {
+      const quedan = lista('cola').size > 0;
+      for (const clave of [...datos.keys()])
+        if (!quedan || !DE_LA_COLA.test(clave)) datos.delete(clave);
+    },
     async borrarTodo() {
       datos.clear();
       for (const nombre of LISTAS) listas[nombre].clear();
@@ -168,7 +175,14 @@ export async function abrirGuardado(app) {
         return promesa(a(hacia).add(objeto));
       }),
     contar: lista => leerDe(lista, a => promesa(a.count())),
-    borrarDatos: () => escribirEn('datos', a => promesa(a.clear())),
+    async borrarDatos() {
+      const quedan = (await this.contar('cola')) > 0;
+      await escribirEn('datos', async a => {
+        const claves = await promesa(a.getAllKeys());
+        const van = claves.filter(c => !quedan || !DE_LA_COLA.test(c));
+        await Promise.all(van.map(c => promesa(a.delete(c))));
+      });
+    },
     borrarTodo: () =>
       operar(['datos', ...LISTAS], 'readwrite', a =>
         Promise.all(['datos', ...LISTAS].map(n => promesa(a(n).clear())))

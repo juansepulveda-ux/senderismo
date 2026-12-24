@@ -228,7 +228,7 @@ escuchar(
 );
 sondeo = consulta(cargarVivo, {
   ritmo: () =>
-    app.vivo?.emergencia || (app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen)
+    app.vivo?.emergencias?.length || (app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen)
       ? 'rapido'
       : 'lento',
   alFallar(falla) {

@@ -89,6 +89,15 @@ async function abrir(t, quien, hash = '') {
   });
   await pagina.goto(`${servidor.url}/equipo${hash}`);
   await pagina.waitForSelector('h1');
+  // Sin esto, una prueba podría cortar la señal antes de que llegue el primer estado.
+  if (quien)
+    await pagina.waitForFunction(async () => {
+      const { abrirGuardado } = await import('/assets/js/base/guardado.js');
+      const g = await abrirGuardado('equipo');
+      const listo = await g.leer('estado');
+      g.cerrar();
+      return Boolean(listo);
+    });
   return {
     pagina,
     contexto,
@@ -112,11 +121,11 @@ describe('lo que se adelanta en el teléfono', () => {
     const nid = e.ninos[0].id;
     locales.emergencia(e, { tipo: 'falta' }, item);
     locales.emergencia(e, { tipo: 'falta', nid, nota: 'Polera azul' }, item);
-    assert.equal(e.dia.emergencia.nid, nid);
-    assert.equal(e.dia.emergencia.nota, 'Polera azul');
-    assert.equal(e.dia.emergencia.fin, null);
+    assert.equal(e.dia.emergencias[0].nid, nid);
+    assert.equal(e.dia.emergencias[0].nota, 'Polera azul');
+    assert.equal(e.dia.emergencias[0].fin, null);
     locales.emergencia(e, { tipo: 'fin' }, item);
-    assert.equal(e.dia.emergencia.fin.en, e.ahora);
+    assert.equal(e.dia.emergencias[0].fin.en, e.ahora);
   });
 
   it('sirvePunto() cuida la batería y no deja pasar puntos malos', () => {
@@ -219,13 +228,81 @@ describe('las pantallas de terreno', { skip: motivo }, () => {
     assert.match(await pagina.textContent('#cuenta-regresiva'), /^(30:00|29:\d\d)$/);
     assert.ok((await pagina.locator('a[href="tel:133"]').count()) > 0);
     await contexto.setOffline(false);
-    const e = await hasta(x => x.dia.emergencia?.nid === nid, 'la emergencia');
-    assert.equal(e.dia.emergencia.nota, 'Polera azul');
+    const e = await hasta(x => x.dia.emergencias?.[0]?.nid === nid, 'la emergencia');
+    assert.equal(e.dia.emergencias[0].nota, 'Polera azul');
     assert.equal(e.chat.mensajes.length, mensajes);
     await boton('Apareció, está bien').click();
     await boton('Sí, está bien').click();
     await titulo('Quedó cerrada');
-    await hasta(x => x.dia.emergencia.fin, 'el cierre de la emergencia');
+    await hasta(x => x.dia.emergencias[0].fin, 'el cierre de la emergencia');
+  });
+
+  it('con el servidor caído no dice que avisó; al volver, sí', async t => {
+    const { pagina, boton } = await abrir(t, 'pedro', '#/emergencia/lesion');
+    await pagina.route('**/api/**', r =>
+      r.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: '{"error":"No disponible."}'
+      })
+    );
+    await boton('Activar y avisar ahora').click();
+    await pagina.getByText('El aviso todavía no sale').waitFor({ timeout: 12_000 });
+    assert.equal(await pagina.getByText('ya recibieron el aviso').count(), 0);
+    await pagina.unroute('**/api/**');
+    await pagina.getByText('Base y el equipo ya recibieron el aviso.').waitFor({ timeout: 20_000 });
+    assert.equal(await pagina.getByText('El aviso todavía no sale').count(), 0);
+    await boton('Terminó la emergencia').click();
+    await boton('Sí, terminó').click();
+    await hasta(x => x.dia.emergencias.every(e => e.fin), 'el cierre de la lesión');
+  });
+
+  it('dos niños que faltan se buscan por separado', async t => {
+    const { pagina, boton, dialogo } = await abrir(t, 'pedro', '#/emergencia/falta');
+    const { lucas, martina } = demo.ninos;
+    const elegir = async nid => {
+      await dialogo.locator('select').selectOption(nid);
+      await dialogo.locator('button[type=submit]').click();
+      await dialogo.waitFor({ state: 'detached' });
+    };
+    await boton('Activar y avisar ahora').click();
+    await elegir(lucas.nid);
+    await boton('Falta otro niño más').click();
+    await elegir(martina.nid);
+    await hasta(x => x.dia.emergencias.filter(e => !e.fin).length === 2, 'las dos búsquedas');
+    // Se está mirando la segunda; la franja lleva a la primera.
+    await boton(/^Falta un niño: Lucas/).click();
+    await boton('Apareció, está bien').click();
+    await boton('Sí, está bien').click();
+    const e = await hasta(x => x.dia.emergencias.filter(e => !e.fin).length === 1, 'un cierre');
+    assert.equal(e.dia.emergencias.find(x => !x.fin).nid, martina.nid);
+    await pagina.keyboard.press('Escape');
+    await pagina.evaluate(() => (location.hash = '#/emergencia/falta'));
+    await boton('Apareció, está bien').click();
+    await boton('Sí, está bien').click();
+    await hasta(x => x.dia.emergencias.every(e => e.fin), 'el segundo cierre');
+  });
+
+  it('lo que otra persona no alcanzó a enviar se ve al entrar', async t => {
+    const { pagina, contexto, boton } = await abrir(t, 'pedro', '#/emergencia/lesion');
+    await contexto.setOffline(true);
+    await boton('Activar y avisar ahora').click();
+    await pagina.getByText('El aviso todavía no sale').waitFor({ timeout: 12_000 });
+    // Como si la hubiera tocado otra persona, que después cerró su sesión.
+    await pagina.evaluate(async () => {
+      const { abrirGuardado } = await import('/assets/js/base/guardado.js');
+      const g = await abrirGuardado('equipo');
+      for (const { id, valor } of await g.listar('cola'))
+        await g.cambiarEn('cola', id, { ...valor, de: 'otra-persona' });
+      await g.quitar('emergencias');
+    });
+    await contexto.setOffline(false);
+    await pagina.goto('about:blank');
+    await pagina.goto(`${servidor.url}/equipo#/hoy`);
+    await pagina.getByText('Una emergencia que otra persona activó').waitFor();
+    await pagina.getByRole('link', { name: 'Ver', exact: true }).click();
+    await boton('Activar y avisar ahora').waitFor();
+    assert.ok((await estado()).dia.emergencias.every(e => e.fin));
   });
 
   it('toma la jefatura, comparte la ubicación y termina la ruta', async t => {

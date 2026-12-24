@@ -298,7 +298,7 @@ test('lo que dejó otra persona en el teléfono no se envía con tu nombre', asy
   yo = 't2';
   await cola.reanudar();
   assert.equal(servidor.aplicadas.length, 0);
-  assert.equal(cola.estado().ajenas, 1);
+  assert.equal(cola.estado().ajenas.length, 1);
   assert.equal(cola.estado().pendientes.length, 0);
   yo = 't1';
   await cola.reanudar();
@@ -430,6 +430,83 @@ test('una emergencia pasa adelante y corta la foto en curso, que después sale i
     ['emergencia', 'foto', 'conteo']
   );
   assert.equal(cola.estado().rechazadas.length, 0);
+});
+
+test('una emergencia corta el envío del GPS, y los puntos salen después con su mismo op', async () => {
+  const { servidor, cola } = await preparar();
+  let lento = true;
+  const ops = [];
+  servidor.antes = (accion, datos, senal) => {
+    if (accion !== 'gps') return;
+    ops.push(datos.op);
+    if (!lento) return;
+    lento = false;
+    return new Promise((_, mal) =>
+      senal.addEventListener('abort', () =>
+        mal(new ErrorApi('Se canceló.', { codigo: 'cancelada' }))
+      )
+    );
+  };
+  await cola.agregarPunto([1, -33, -70, 5, 900, 80]);
+  cola.procesar();
+  await respirar();
+  await cola.encolar('emergencia', { tipo: 'falta' }, { urgente: true });
+  await respirar();
+  assert.equal(servidor.aplicadas[0].accion, 'emergencia');
+  await cola.procesar();
+  assert.equal(ops.length, 2);
+  assert.equal(ops[0], ops[1]);
+});
+
+test('con el teléfono lleno, la emergencia sale igual o dice que no salió', async t => {
+  t.mock.method(console, 'error', () => {});
+  const guardado = guardadoEnMemoria();
+  const { servidor, cola } = await preparar({ guardado });
+  guardado.agregar = async () => {
+    throw new DOMException('lleno', 'QuotaExceededError');
+  };
+  await assert.rejects(cola.encolar('conteo', { n: 13 }), /No queda espacio/);
+  await cola.encolar('emergencia', { tipo: 'falta' }, { urgente: true });
+  assert.equal(servidor.aplicadas[0].accion, 'emergencia');
+  servidor.antes = () => {
+    throw responde(503);
+  };
+  await assert.rejects(
+    cola.encolar('emergencia', { tipo: 'lesion' }, { urgente: true }),
+    /NO salió.*Llama a Base/
+  );
+});
+
+test('si no se puede guardar la respuesta, lo que viene atrás sigue saliendo', async t => {
+  t.mock.method(console, 'error', () => {});
+  const guardado = guardadoEnMemoria();
+  const { servidor, cola } = await preparar({ guardado });
+  const guardar = guardado.guardar.bind(guardado);
+  guardado.guardar = async (clave, valor) => {
+    if (clave.startsWith('resultado:')) throw new DOMException('lleno', 'QuotaExceededError');
+    return guardar(clave, valor);
+  };
+  await cola.encolar('emergencia', { tipo: 'falta' }, { urgente: true });
+  await cola.encolar('conteo', { n: 13 });
+  await respirar();
+  assert.deepEqual(
+    servidor.aplicadas.map(x => x.accion),
+    ['emergencia', 'conteo']
+  );
+  assert.equal(cola.estado().pendientes.length, 0);
+});
+
+test('un rechazo que no va a cambiar se muestra al tiro y no frena lo demás', async () => {
+  const { servidor, cola } = await preparar();
+  servidor.antes = accion => {
+    if (accion === 'entregar')
+      throw responde(409, 'Ya se fue con su familia.', { codigo: 'entregado' });
+  };
+  await cola.encolar('entregar', { nid: 'n1' });
+  await cola.encolar('conteo', { n: 13 });
+  await respirar();
+  assert.equal(cola.estado().rechazadas.length, 1);
+  assert.equal(servidor.aplicadas[0].accion, 'conteo');
 });
 
 test('dos pestañas con la misma cola: un solo envío a la vez y nada repetido', async () => {

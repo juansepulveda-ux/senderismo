@@ -181,7 +181,7 @@ test('varios teléfonos a la vez: no se pierde ninguna marca ni se publica dos v
   ]);
   const { dia } = await ver(s.c.camila);
   assert.equal(dia.presentes, 3);
-  assert.equal(dia.emergencias, undefined);
+  assert.equal(dia.emergencias.length, 1);
   assert.equal((await chat(s)).length, 1);
 });
 

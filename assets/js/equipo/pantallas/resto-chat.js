@@ -22,6 +22,7 @@ import {
   vacio
 } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
+import { emergenciasAbiertas } from '../../comun/emergencias.js';
 import { fechaDe, haceCuanto, horaDe } from '../../comun/fechas.js';
 import { cuantos, enLista, nombrePila } from '../../comun/semana.js';
 import { fechaCercana, sinSemana, verFoto } from './resto-comun.js';
@@ -389,7 +390,7 @@ function vistaTodos(app) {
   });
   const falta = sinSemana(app, 'escribirles a las familias');
   if (falta) return { encabezado: cabeza, contenido: falta };
-  const emergencia = dia?.emergencia && !dia.emergencia.fin;
+  const emergencia = emergenciasAbiertas(dia?.emergencias).length > 0;
   return {
     encabezado: cabeza,
     abajo: 'compositor',

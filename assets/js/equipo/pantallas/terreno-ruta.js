@@ -813,7 +813,7 @@ const TEXTOS = {
     etiqueta: 'Mensaje',
     ayuda: 'Le llega a administración. Las familias no lo ven.',
     boton: 'Mandar el aviso',
-    listo: 'Aviso para Base listo.'
+    listo: 'El mensaje va en camino a Base.'
   }
 };
 

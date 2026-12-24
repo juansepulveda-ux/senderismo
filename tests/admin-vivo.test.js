@@ -148,7 +148,7 @@ test('conteo incompleto y emergencia van primero, y se apagan cuando se resuelve
   assert.match(alerta(r, 'emergencia').texto, /09:09 por Camila/);
   assert.equal(alerta(r, 'conteo').titulo, 'Conteo incompleto: 2 de 3');
   assert.match(alerta(r, 'conteo').texto, /faltó 1 niño al contar. El último completo.*09:02/);
-  assert.equal(r.emergencia.tipo, 'falta');
+  assert.equal(r.emergencias[0].tipo, 'falta');
 
   await poner(d => {
     d.eventos.push({
@@ -164,7 +164,7 @@ test('conteo incompleto y emergencia van primero, y se apagan cuando se resuelve
   const luego = await ver({ rev: r.rev });
   assert.equal(alerta(luego, 'conteo'), undefined);
   assert.equal(alerta(luego, 'emergencia'), undefined);
-  assert.equal(luego.emergencia, null);
+  assert.deepEqual(luego.emergencias, []);
 });
 
 test('fichas sin firmar: solo de quienes van a estar hoy', async () => {

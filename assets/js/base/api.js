@@ -43,7 +43,8 @@ export const mensajeDe = error =>
 // Señal: se sabe por lo que pasa con las llamadas. navigator.onLine solo dice si hay red, y en el
 // cerro suele haber «red» que no llega a ninguna parte.
 
-const conexion = { conectado: true, desde: null };
+// falla: desde cuándo el servidor contesta mal, aunque haya señal. ultima: la última respuesta buena.
+const conexion = { conectado: true, desde: null, falla: null, ultima: null };
 const oyentes = new Set();
 export const estadoConexion = () => ({ ...conexion });
 /** Avisa cada vez que se pierde o vuelve la señal. Devuelve cómo dejar de escuchar. */
@@ -51,10 +52,13 @@ export function alCambiarConexion(fn) {
   oyentes.add(fn);
   return () => oyentes.delete(fn);
 }
-export function anotarConexion(conectado) {
-  if (conexion.conectado === conectado) return;
+export function anotarConexion(conectado, { falla = false } = {}) {
+  const ahora = new Date().toISOString();
+  if (conectado && !falla) conexion.ultima = ahora;
+  if (conexion.conectado === conectado && Boolean(conexion.falla) === falla) return;
+  if (conexion.conectado !== conectado) conexion.desde = conectado ? null : ahora;
   conexion.conectado = conectado;
-  conexion.desde = conectado ? null : new Date().toISOString();
+  conexion.falla = falla ? (conexion.falla ?? ahora) : null;
   for (const fn of [...oyentes]) fn(estadoConexion());
 }
 // El modo avión se sabe al tiro. Lo contrario no: que vuelva la señal lo confirma una respuesta.
@@ -95,9 +99,10 @@ async function llamar(direccion, opciones, { espera = ajustes.espera, senal } = 
       const estado = respuesta.ok ? 502 : respuesta.status;
       if (estado === 413)
         throw new ErrorApi('Es demasiado pesado para enviarlo.', { estado, definitivo: true });
+      anotarConexion(true, { falla: true });
       throw new ErrorApi(TEXTO_RARO, { estado, codigo: 'respuesta-rara' });
     }
-    anotarConexion(true);
+    anotarConexion(true, { falla: respuesta.status >= 500 });
     const pausa = Number(respuesta.headers.get('retry-after'));
     throw new ErrorApi(datos.error || TEXTO_RARO, {
       estado: respuesta.status,

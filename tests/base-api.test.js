@@ -94,6 +94,22 @@ test('sin señal: mensaje claro, estado 0 y aviso a quien escucha', async () => 
   dejar();
 });
 
+test('si el servidor contesta mal hay señal, pero se sabe desde cuándo no llegan datos', async () => {
+  conFetch(() => json({ ok: true }));
+  await pedir({ ver: 'estado' });
+  const { ultima } = estadoConexion();
+  assert.ok(ultima);
+  conFetch(() => json({ error: 'No disponible.' }, 503));
+  await pedir({ ver: 'estado' }).catch(() => {});
+  const { conectado, falla } = estadoConexion();
+  assert.equal(conectado, true);
+  assert.ok(falla);
+  assert.equal(estadoConexion().ultima, ultima);
+  conFetch(() => json({ ok: true }));
+  await pedir({ ver: 'estado' });
+  assert.equal(estadoConexion().falla, null);
+});
+
 test('tiempo máximo y cancelación son cosas distintas', async () => {
   const colgado = (_, { signal }) =>
     new Promise((_bien, mal) =>

@@ -3,6 +3,7 @@
 // docs/COMPONENTES.md. Se ven todos en scripts/galeria/.
 import { atributos, crear, datosAtributos, escuchar, html, montar } from './vista.js';
 import { icono } from './iconos.js';
+import { horaDe } from '../comun/fechas.js';
 
 const unir = (...clases) => clases.filter(Boolean).join(' ');
 const BORDE = 'border border-light-outline-variant';
@@ -1321,30 +1322,67 @@ export const errorCarga = ({
 
 // Un envío normal demora menos que esto: mostrarlo haría saltar la pantalla con cada toque.
 const DEMORA = 2_500;
+const SIN_DATOS = 60_000;
 const cosas = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
+
+const caja = (tono, nombreIcono, texto, extra) =>
+  html`<div
+    class="${tono} px-page-margin py-gutter-sm flex items-center gap-gutter-sm font-label text-label-md"
+  >
+    ${icono(nombreIcono, { tamano: 20, clase: 'shrink-0' })}
+    <span class="flex-1 min-w-0 text-pretty">${texto}</span>${extra}
+  </div>`;
+const atencion = 'bg-attention-container text-on-attention-container';
+
+/** Franja de arriba, con el mismo aspecto que barraConexion(). */
+export const franjaAviso = (texto, { icono: nombre = 'warning' } = {}) =>
+  caja(atencion, nombre, texto);
+
+// Lo que otra persona dejó sin enviar en este teléfono. Una emergencia no puede esperar a que vuelva.
+function avisoAjenas(ajenas) {
+  if (!ajenas.length) return '';
+  const urgente = ajenas.findLast(
+    x =>
+      x.accion === 'emergencia' &&
+      x.datos.tipo !== 'fin' &&
+      Date.now() - Date.parse(x.cuando) < 12 * 3600_000
+  );
+  if (urgente)
+    return caja(
+      atencion,
+      'emergency',
+      `Una emergencia que otra persona activó a las ${horaDe(urgente.cuando)} en este teléfono no alcanzó a salir. Si sigue, actívala tú.`,
+      html`<a
+        href="#/emergencia/${urgente.datos.tipo}"
+        class="boton min-h-touch-min inline-flex items-center -my-gutter-sm px-gutter-sm -mr-gutter-sm rounded underline underline-offset-2 shrink-0"
+        >Ver</a
+      >`
+    );
+  return caja(
+    atencion,
+    'cloud_off',
+    `${cosas(ajenas.length, 'cosa', 'cosas')} de otra persona sin enviar en este teléfono. ${
+      ajenas.length === 1 ? 'Sale' : 'Salen'
+    } cuando vuelva a entrar.`
+  );
+}
 
 /**
  * Barra de arriba con lo que pasa con la señal y la cola. Vacía si todo está al día.
  * barraConexion({ ...estadoConexion(), hora: '10:31', cola: cola.estado() })
+ * falla: desde cuándo el servidor contesta mal; se avisa si dura, porque lo que se ve quedó viejo.
  * Con rechazadas muestra un botón con la acción `ver-rechazadas`.
  */
-export function barraConexion({ conectado = true, hora, cola = {} }) {
+export function barraConexion({ conectado = true, hora, falla, ultima, cola = {} }) {
   const {
     pendientes = [],
     enviando = false,
     rechazadas = [],
     puntos = 0,
+    ajenas = [],
     sinSesion = false,
     permanente = true
   } = cola ?? {};
-  const caja = (tono, nombreIcono, texto, extra) =>
-    html`<div
-      class="${tono} px-page-margin py-gutter-sm flex items-center gap-gutter-sm font-label text-label-md"
-    >
-      ${icono(nombreIcono, { tamano: 20, clase: 'shrink-0' })}
-      <span class="flex-1 min-w-0 text-pretty">${texto}</span>${extra}
-    </div>`;
-  const atencion = 'bg-attention-container text-on-attention-container';
   const guardado = [
     pendientes.length && cosas(pendientes.length, 'cosa', 'cosas'),
     puntos && cosas(puntos, 'punto', 'puntos')
@@ -1381,6 +1419,16 @@ export function barraConexion({ conectado = true, hora, cola = {} }) {
             : 'Ves lo último que llegó. Para enviar algo, espera la señal.'
       }`
     );
+  else if (falla && Date.now() - Date.parse(falla) > SIN_DATOS)
+    principal = caja(
+      atencion,
+      'cloud_off',
+      `No estamos recibiendo datos desde las ${horaDe(ultima ?? falla)}: lo que ves puede haber cambiado.${
+        guardado ? ` Por enviar: ${guardado}.` : ''
+      } Seguimos intentando.`
+    );
+  else if (falla && pendientes.length)
+    principal = caja(atencion, 'cloud_off', `El servidor no responde. Por enviar: ${guardado}.`);
   else if (enviando && Date.now() - Date.parse(pendientes[0]?.cuando) > DEMORA)
     principal = caja(
       'bg-light-surface-container text-light-on-surface',
@@ -1391,7 +1439,7 @@ export function barraConexion({ conectado = true, hora, cola = {} }) {
     !permanente &&
     pendientes.length > 0 &&
     caja(atencion, 'warning', 'No cierres la app: este teléfono no deja guardar lo pendiente.');
-  return html`${principal}${sinMemoria}${avisoRechazo}`;
+  return html`${principal}${sinMemoria}${avisoRechazo}${avisoAjenas(ajenas)}`;
 }
 
 /** Marca: icono de la app con los nombres en texto (no tenemos el logo del muro). */

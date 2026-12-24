@@ -520,7 +520,7 @@ function sinSemanaActiva(app) {
 
 function botonesArriba(app) {
   // En una emergencia no se le escribe a todos: se llama, y los teléfonos están en el panel.
-  if (app.vivo.emergencia) return '';
+  if (app.vivo.emergencias.length) return '';
   const jefe = app.vivo.resumen?.jefe;
   return html`${
     jefe?.telefono &&
