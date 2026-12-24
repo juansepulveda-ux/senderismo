@@ -227,8 +227,13 @@ test('corregir una ficha firmada: vale la anterior hasta firmar de nuevo', async
   v = await vista();
   assert.deepEqual([v.docId, v.fotos, v.correccionPendiente], [nueva.docId, true, null]);
   assert.deepEqual(
-    v.alertas.map(a => a.tipo),
-    ['medicamento', 'lesion']
+    v.alertas.map(a => [a.tipo, Boolean(a.quitada)]),
+    [
+      ['medicamento', false],
+      ['lesion', false],
+      ['alergia', true]
+    ],
+    'lo que se borró sigue a la vista hasta confirmarlo'
   );
   assert.deepEqual(
     v.autorizados.map(a => a.nombre),

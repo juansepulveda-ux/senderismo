@@ -722,9 +722,13 @@ export const insignia = ({
   >`;
 
 /** Alerta de salud corta para listas: «Alergia: maní». */
-export const alertaSalud = (texto, { sinFirmar = false } = {}) =>
+export const alertaSalud = (texto, { sinFirmar = false, quitada = false } = {}) =>
   insignia({
-    texto: sinFirmar ? `${texto} (sin firmar)` : texto,
+    texto: sinFirmar
+      ? `${texto} (sin firmar)`
+      : quitada
+        ? `${texto} (la quitaron de la ficha, por confirmar)`
+        : texto,
     tono: 'atencion',
     icono: 'warning',
     cuadrada: true,

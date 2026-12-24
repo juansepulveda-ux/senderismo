@@ -64,10 +64,15 @@ export const RIESGOS_OK = {
   apoderadoRut: rut(12000001)
 };
 
-export async function llenarFicha(sid, nid, actor, { datos = {}, salud = {}, riesgos = {} } = {}) {
+export async function llenarFicha(
+  sid,
+  nid,
+  actor,
+  { datos = {}, salud = {}, retiro = RETIRO, riesgos = {} } = {}
+) {
   await guardarPaso(sid, nid, 1, { ...DATOS, ...datos }, actor);
   await guardarPaso(sid, nid, 2, { ...SALUD, ...salud }, actor);
-  await guardarPaso(sid, nid, 3, RETIRO, actor);
+  await guardarPaso(sid, nid, 3, retiro, actor);
   return firmarFicha(sid, nid, { riesgos: { ...RIESGOS_OK, ...riesgos }, firma: firma() }, actor);
 }
 

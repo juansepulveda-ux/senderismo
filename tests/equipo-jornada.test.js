@@ -465,8 +465,14 @@ test('dos pasaportes distintos no se confunden en la entrega', async () => {
     },
     s.soto
   );
-  await firmarFicha(s.sid, s.nids.martina, { riesgos: RIESGOS_OK, firma: firma() }, s.soto);
+  const { docId } = await firmarFicha(
+    s.sid,
+    s.nids.martina,
+    { riesgos: RIESGOS_OK, firma: firma() },
+    s.soto
+  );
   await lista(p, s);
+  await bien(s.c.pedro, 'confirmar-ficha', { nid: s.nids.martina, did: docId, con: 'Paula' });
   await mal(
     s.c.pedro,
     'entregar',

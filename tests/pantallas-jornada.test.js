@@ -4,6 +4,8 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { cambiar } from '../lib/almacen.js';
+import { k } from '../lib/redis.js';
 import { crearServidor } from '../scripts/dev-server.js';
 import { sembrar } from './demo.js';
 
@@ -259,6 +261,75 @@ con('en ruta, quitar a un presente pide el motivo', async t => {
   await a.boton('Guardar').click();
   const e = await a.hasta(x => x.dia.asistencia[nid].estado !== 'presente', 'el cambio');
   assert.equal(e.dia.asistencia[nid].motivo, 'Se fue con su papá antes de subir');
+});
+
+con('alguien nuevo en la ficha no retira hasta confirmarlo con un apoderado', async t => {
+  const a = await abrir(t, 'cierre', 'pedro', '/entrega');
+  const { emilia } = a.demo.ninos;
+  const extrana = { id: 'a3', nombre: 'Persona Extraña', relacion: 'Tío', rut: '15000000-3' };
+  const sid = a.demo.semanas[2].id;
+  await cambiar(
+    k('ficha', sid, emilia.nid),
+    f => void f.retiro.autorizados.push({ ...extrana, telefono: '' }),
+    { rev: sid }
+  );
+  await a.pagina.reload();
+  await a.boton('Persona Extraña: llamar antes').click();
+  await a.hoja.getByText('nadie del equipo lo ha confirmado').waitFor();
+  assert.equal(await a.pagina.inputValue('dialog [name=rut]'), extrana.rut);
+  await a.pagina.keyboard.press('Escape');
+
+  await a.ir(`/ninos/${emilia.nid}`);
+  await a.pagina.getByText('Por confirmar: hay que llamar').waitFor();
+  await a.boton('Ya hablé con su familia').click();
+  await a.boton('Lo reconoce').click();
+  await a.hoja.getByText('Escribe con quién hablaste').waitFor();
+  await a.pagina.fill('dialog [name=con]', 'Andrea, su mamá');
+  await a.boton('Lo reconoce').click();
+  await a.pagina.getByText('Por confirmar: hay que llamar').waitFor({ state: 'detached' });
+  await a.ir('/entrega');
+  await a.pagina.locator('[data-accion=autorizado]', { hasText: 'Persona Extraña' }).waitFor();
+});
+
+/** Lo que quedó guardado en el teléfono, como texto. */
+const guardado = pagina =>
+  pagina.evaluate(async () => {
+    const { abrirGuardado } = await import('/assets/js/base/guardado.js');
+    const g = await abrirGuardado('equipo');
+    const claves = await g.claves();
+    return JSON.stringify(await Promise.all(claves.map(async c => [c, await g.leer(c)])));
+  });
+
+con('si le quitan el acceso, el teléfono olvida a los niños', async t => {
+  const a = await abrir(t, 'ruta', 'pedro', '/ninos');
+  const { emilia } = a.demo.ninos;
+  await a.pagina.getByText('Emilia Fuentes').waitFor();
+  assert.match(await guardado(a.pagina), /Emilia/);
+  await a.contexto.clearCookies();
+  await a.pagina.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await a.pagina.waitForURL(/entrar/);
+  await a.pagina.waitForTimeout(200);
+  assert.doesNotMatch(await guardado(a.pagina), /Emilia/);
+  await a.ir(`/ninos/${emilia.nid}`);
+  await a.pagina.reload();
+  await a.pagina.waitForURL(/entrar/);
+  assert.doesNotMatch(await a.pagina.evaluate(() => document.body.innerText), /Emilia/);
+});
+
+con('cerrar sesión sin señal borra todo, y la sesión se cierra al volver', async t => {
+  const a = await abrir(t, 'ruta', 'pedro', '/mas');
+  await a.boton('Cerrar sesión').waitFor();
+  await a.contexto.setOffline(true);
+  await a.boton('Cerrar sesión').click();
+  await a.hoja.getByRole('button', { name: /Cerrar sesión|Salir igual/ }).click();
+  await a.pagina.waitForURL(/entrar/);
+  assert.doesNotMatch(await guardado(a.pagina), /Emilia/);
+  const salida = a.pagina.waitForResponse(r => /api.equipo/.test(r.url()) && r.ok());
+  await a.contexto.setOffline(false);
+  await salida;
+  await a.pagina.reload();
+  await a.pagina.waitForSelector('h1');
+  assert.match(a.pagina.url(), /entrar/);
 });
 
 // De a uno: el servidor local guarda su reloj y su memoria para todo el proceso.

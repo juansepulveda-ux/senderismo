@@ -1,5 +1,6 @@
 // Lista de niños con su asistencia (I03) y ficha de cada uno (I04).
-import { referencia } from '../../base/cola.js';
+import { nuevoOp, referencia } from '../../base/cola.js';
+import { confirmarFicha, tarjetaPorConfirmar } from '../../base/confirmar-ficha.js';
 import { icono } from '../../base/iconos.js';
 import {
   abrirHoja,
@@ -351,7 +352,7 @@ function filaNino(app, nino) {
             >Se fue a las ${horaDe(entrega.en)}</span
           >`
         }
-        ${(nino.alertas ?? []).map(x => alertaSalud(textoAlerta(x), { sinFirmar: x.sinFirmar }))}
+        ${(nino.alertas ?? []).map(x => alertaSalud(textoAlerta(x), x))}
         ${
           nino.activo && nino.ficha !== 'firmada'
             ? insignia({
@@ -647,6 +648,7 @@ function tarjetaSalud(nino) {
                   <span class="font-label text-label-md">${TIPOS_ALERTA[a.tipo] ?? 'Salud'}</span>
                   <span class="font-body text-body-md">${a.texto}</span>
                   ${a.sinFirmar && html`<span class="font-body text-body-sm">Lo escribió su familia, pero todavía no lo firma.</span>`}
+                  ${a.quitada && html`<span class="font-body text-body-sm">Su última ficha ya no lo dice. Falta confirmarlo con su familia: mientras tanto, cuídalo igual.</span>`}
                 </span>
               </li>`
           )}
@@ -711,9 +713,11 @@ function tarjetaRetiro(nino) {
               titulo: a.nombre,
               detalle: [a.relacion, a.rut].filter(Boolean).join(' · '),
               extra:
-                a.sinFirmar &&
+                (a.sinFirmar || a.porConfirmar) &&
                 insignia({
-                  texto: 'Sin firmar: todavía no puede',
+                  texto: a.sinFirmar
+                    ? 'Sin firmar: todavía no puede'
+                    : 'Por confirmar: hay que llamar',
                   tono: 'atencion',
                   cuadrada: true,
                   clase: 'self-start'
@@ -814,7 +818,7 @@ function vistaFicha(app, ruta) {
     );
   return {
     encabezado: encabezado({ titulo: nino.nombre, bajada: estadoHoy(app, nino), volver: VOLVER }),
-    contenido: html`${tarjetaSalud(nino)}
+    contenido: html`${tarjetaPorConfirmar(nino)} ${tarjetaSalud(nino)}
     ${nino.nota && nota({ icono: 'info', titulo: 'Nota', texto: nino.nota })}
     ${
       nino.correccionPendiente &&
@@ -839,6 +843,12 @@ function vistaFicha(app, ruta) {
 }
 
 const accionesFicha = (app, ruta) => ({
+  'confirmar-ficha': () =>
+    void confirmarFicha({
+      nino: ninoDe(app, ruta.params.id),
+      llamar: botonLlamar,
+      enviar: datos => app.enviar('confirmar-ficha', { ...datos, op: nuevoOp() })
+    }),
   asistencia: ({ valor }) => cambiar(app, ruta.params.id, valor || null),
   async motivo() {
     const nino = ninoDe(app, ruta.params.id);

@@ -1,7 +1,9 @@
 // Los niños de una semana: la lista con el estado de su ficha, agregar, corregir, retirar, pegar una
 // lista y recordar a las familias. La ficha de salud la llena la familia: acá solo se ve cómo va.
 import { mensajeDe } from '../../base/api.js';
+import { nuevoOp } from '../../base/cola.js';
 import { abrirPdf } from '../../base/compartir.js';
+import { confirmarFicha, tarjetaPorConfirmar } from '../../base/confirmar-ficha.js';
 import {
   alertaSalud,
   avatar,
@@ -190,6 +192,9 @@ const camposNino = d =>
     extra: { maxlength: 400 }
   })}`;
 
+const porConfirmar = n =>
+  n.porConfirmar && insignia({ texto: 'Por confirmar', tono: 'atencion', icono: 'call' });
+
 function resumenDelNino(n) {
   const f = n.ficha;
   const entrada = n.acceso.ultima
@@ -198,6 +203,7 @@ function resumenDelNino(n) {
       ? 'Su familia ya entró.'
       : 'Su familia todavía no entra.';
   return html`<div class="flex flex-col gap-gutter-md">
+    ${tarjetaPorConfirmar(n)}
     <div class="flex flex-wrap items-center gap-gutter-sm">
       ${insignia({ ...FICHA[f.estado], texto: `Ficha: ${minuscula(FICHA[f.estado].texto)}` })}
       ${!n.activo && insignia({ texto: 'Retirado', tono: 'apagado' })}
@@ -206,9 +212,7 @@ function resumenDelNino(n) {
     ${
       n.alertas.length > 0 &&
       html`<div class="flex flex-col gap-gutter-xs">
-        ${n.alertas.map(a =>
-          alertaSalud(`${TIPOS[a.tipo] ?? 'Salud'}: ${a.texto}`, { sinFirmar: a.sinFirmar })
-        )}
+        ${n.alertas.map(a => alertaSalud(`${TIPOS[a.tipo] ?? 'Salud'}: ${a.texto}`, a))}
       </div>`
     }
     ${parrafo(
@@ -326,6 +330,13 @@ function abrirNino(app, sid, nino) {
       'quitar-apoderado'({ datos }) {
         b.datos.apoderados.splice(Number(datos.indice), 1);
         dibujar();
+      },
+      async 'confirmar-ficha'() {
+        await hoja.cerrar();
+        confirmarFicha({
+          nino,
+          enviar: datos => app.enviar('confirmar-ficha', { ...datos, id: sid, op: nuevoOp() })
+        });
       },
       'ver-ficha': () =>
         abrirPdf({
@@ -469,7 +480,9 @@ const listaNinos = ninos =>
                 >${telefonoLegible(n.apoderados[0].telefono) || 'Sin teléfono'}</span
               >`
           : html`<span class="text-attention">Sin apoderado</span>`,
-        insignia(FICHA[n.ficha.estado]),
+        html`<span class="flex flex-col items-start gap-gutter-xs"
+          >${insignia(FICHA[n.ficha.estado])}${porConfirmar(n)}</span
+        >`,
         html`<span class="${n.activo && n.acceso.puede ? 'whitespace-nowrap' : ''}"
           >${ingreso(n)}</span
         >`,
@@ -494,6 +507,7 @@ const listaNinos = ninos =>
           detalleTono: n.activo && !n.acceso.puede ? 'atencion' : 'normal',
           extra: html`<span class="flex flex-wrap gap-gutter-xs">
               ${n.activo && insignia({ ...FICHA[n.ficha.estado], texto: `Ficha: ${minuscula(FICHA[n.ficha.estado].texto)}` })}
+              ${porConfirmar(n)}
             </span>
             ${alertasCortas(n)}`,
           accion: 'abrir',

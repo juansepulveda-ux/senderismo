@@ -79,8 +79,9 @@ test('mil intentos desde muchas partes se frenan, pero quien ya había entrado p
   const casa = { ip: '10.1.1.1' };
   assert.equal((await probar(CLAVE_ADMIN, casa)).estado, 200);
   let frenados = 0;
-  for (let i = 0; i < 70; i++)
-    if ((await probar('mala-mala-mala', { ip: `10.2.0.${i}` })).estado === 429) frenados++;
+  const uno = i => probar('mala-mala-mala', { ip: `10.2.${i >> 8}.${i & 255}` });
+  const todos = await Promise.all(Array.from({ length: 610 }, (_, i) => uno(i)));
+  frenados = todos.filter(r => r.estado === 429).length;
   assert.equal(frenados, 10);
   assert.equal((await probar(CLAVE_ADMIN, { ip: '10.3.0.1' })).estado, 429);
   assert.equal((await probar(CLAVE_ADMIN, casa)).estado, 200);

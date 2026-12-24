@@ -180,6 +180,8 @@ RUT corresponde a hermanos de la misma semana, ve a todos.
   retiro: { autorizados: [{ id, nombre, relacion, rut, telefono }] },
   riesgos: { acepta, ubicacion, fotos, apoderado, apoderadoRut, firma },
   correccion: { paso, datos, salud, retiro } | null,   // cambios sobre una firmada, aún sin firmar
+  confirmados: [{ nombre, rut, con, por, en }],        // autorizados que el equipo confirmó
+  quitadas: [{ tipo, texto }],                         // alertas borradas al firmar de nuevo
   versiones: [{ docId, en }] }
 ```
 
@@ -187,6 +189,13 @@ Si la familia corrige algo después de firmar, los cambios quedan en `correccion
 hasta que firme otra vez: queda un documento nuevo y el anterior se conserva. También puede
 descartarlos. Las alertas de salud que ve el equipo salen de la última versión firmada; si hay solo
 borrador con datos de salud, se muestran marcadas «sin firmar».
+
+Para entrar basta el RUT del niño, y un RUT no es un secreto. Por eso la ficha sola no alcanza para
+llevarse a un niño: retira sin que se llame a nadie solo un apoderado inscrito por administración (se
+compara el RUT) o alguien que el equipo confirmó con uno de ellos (`confirmar-ficha`). Los demás
+aparecen `porConfirmar` y su entrega exige registrar la llamada. Si al firmar de nuevo se borra una
+alerta de salud, sigue a la vista como `quitada` hasta confirmarlo; y si cambia quién retira, la salud o
+el contacto de emergencia, la familia recibe un mensaje privado y administración, una alerta.
 
 ### 5.4 Día (la jornada)
 
@@ -330,8 +339,8 @@ administración. Otra persona del equipo recibe `semana: null` y `sinAsignar: tr
 
 `GET ?ver=portada&s=` (sin sesión) → `{ semana: {numero, nombre, desde, hasta, estado}, whatsapp }`. Nada más.
 
-`POST entrar {s, rut}` → `{ok}`. Mensaje único si no se encuentra. Límite: 8 fallas por IP cada 15
-minutos y 60 por enlace cada hora.
+`POST entrar {s, rut}` → `{ok}`. Mensaje único si no se encuentra. Límite: 15 fallas por IP cada 15
+minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entrar a las familias).
 
 `GET ?ver=estado&s=&rev=&chat=`:
 

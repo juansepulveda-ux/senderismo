@@ -25,6 +25,7 @@ import {
 import { html } from '../../base/vista.js';
 import { fechaDe } from '../../comun/fechas.js';
 import { formatearRut } from '../../comun/rut.js';
+import { enLista } from '../../comun/semana.js';
 import {
   CASILLAS_FIRMA,
   RESUMEN_RIESGOS,
@@ -507,6 +508,14 @@ function vistaFicha(app, { params }) {
       })
     }
     ${recien && avisoFichas(otras)}
+    ${
+      servidor.porConfirmar?.length > 0 &&
+      nota({
+        icono: 'call',
+        titulo: 'Te vamos a llamar',
+        texto: `Por seguridad, el equipo confirma contigo a ${enLista(servidor.porConfirmar)} antes de entregarle a ${hijo.corto}.`
+      })
+    }
     ${
       pendiente &&
       abierta &&

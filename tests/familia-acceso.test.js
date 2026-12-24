@@ -121,12 +121,12 @@ test('si no resulta, siempre dice lo mismo y hace el mismo trabajo', async () =>
   assert.ok(!/semana de|niñ|hijo|existe|venc/i.test(vistas[0].cuerpo.error), 'no da pistas');
 });
 
-test('ocho fallas por conexión: después ni el RUT correcto entra, hasta que pase el rato', async () => {
+test('quince fallas por conexión: después ni el RUT correcto entra, hasta que pase el rato', async () => {
   const ip = otraIp();
   const probar = (suRut, mas) => hacer(e.enlace, 'entrar', { rut: suRut }, '', { ip, ...mas });
   // Entrar bien no gasta intentos.
   for (let i = 0; i < 10; i++) assert.equal((await probar(RUT.paula)).estado, 200);
-  for (let i = 0; i < 8; i++) assert.equal((await probar(rut(23000000 + i))).estado, 401);
+  for (let i = 0; i < 15; i++) assert.equal((await probar(rut(23000000 + i))).estado, 401);
   const frenado = await probar(RUT.paula);
   assert.equal(frenado.estado, 429);
   assert.equal(frenado.cuerpo.codigo, 'demasiados');
@@ -136,13 +136,13 @@ test('ocho fallas por conexión: después ni el RUT correcto entra, hasta que pa
   assert.equal((await probar(RUT.paula, { ip: otraIp() })).estado, 200);
 });
 
-test('sesenta fallas por enlace, aunque vengan de muchas partes o todas a la vez', async () => {
+test('seiscientas fallas por enlace, aunque vengan de muchas partes o todas a la vez', async () => {
   const r = await Promise.all(
-    Array.from({ length: 75 }, (_, i) =>
+    Array.from({ length: 615 }, (_, i) =>
       hacer(e.enlace, 'entrar', { rut: rut(23000000 + i) }, '', { ip: otraIp() })
     )
   );
-  assert.equal(r.filter(x => x.estado === 401).length, 60);
+  assert.equal(r.filter(x => x.estado === 401).length, 600);
   assert.equal(r.filter(x => x.estado === 429).length, 15);
 });
 
@@ -223,7 +223,7 @@ test('sumar a otro hijo: mismo cuidado que al entrar', async () => {
   assert.deepEqual(lista, [e.nids.martina, e.nids.vicente].sort());
 
   const ip = otraIp();
-  for (let i = 0; i < 8; i++) await sumar(rut(23000000 + i), { ip });
+  for (let i = 0; i < 15; i++) await sumar(rut(23000000 + i), { ip });
   assert.equal((await sumar(RUT.emilia, { ip })).estado, 429);
   assert.equal((await hacer(e.enlace, 'agregar-hijo', { rut: RUT.emilia }, '')).estado, 401);
   // Entrar de nuevo parte de cero: en un teléfono prestado no se juntan dos familias.

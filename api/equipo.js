@@ -18,6 +18,7 @@ import { leerDocumento } from '../lib/documentos.js';
 import { equipamientoDe, firmarRevision, marcarItem } from '../lib/equipamiento.js';
 import { estadoEquipo, yoDe } from '../lib/estado-equipo.js';
 import { empezarEvaluacion, enviarEvaluacion } from '../lib/evaluaciones.js';
+import { confirmarFicha } from '../lib/fichas.js';
 import { fechaDePuntos, guardarPuntos, transmitir } from '../lib/gps.js';
 import { errorRespuesta, exigirOrigen, fallar, ip, leerCuerpo, responder } from '../lib/http.js';
 import { guardarIncidente, incidenteParaEquipo, puedeVerIncidente } from '../lib/incidentes.js';
@@ -177,6 +178,7 @@ const DE_LA_SEMANA = {
     const r = await agregarPrivado(x.sid, c.nid, c.texto, x.actor, x);
     return conAviso(r, { tipo: 'respuesta', sid: x.sid, nid: c.nid }, x);
   },
+  'confirmar-ficha': (c, x) => confirmarFicha(x.sid, c.nid, c, x.actor, x),
   leido: (c, x) => marcarLeido(x.sid, c.nid, x.actor, { op: x.op, resuelto: c.resuelto === true }),
   foto: (c, x) => guardarFoto(x.sid, c.datos, x.actor, { op: x.op })
 };

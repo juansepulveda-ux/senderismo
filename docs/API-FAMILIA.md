@@ -69,7 +69,7 @@ Si no resulta, siempre 401 `rut-no-encontrado` con el mismo texto y el mismo tra
 porque el enlace no existe, el RUT está mal escrito, no está en la lista o el niño fue retirado. No
 hay que distinguir los casos en la pantalla. Se puede revisar el dígito verificador antes de enviar.
 
-Límites: 8 fallas por conexión cada 15 minutos y 60 por enlace cada hora. Entrar bien no cuenta.
+Límites: 15 fallas por conexión cada 15 minutos y 600 por enlace cada hora. Entrar bien no cuenta.
 
 ### `POST agregar-hijo`
 
@@ -337,7 +337,8 @@ La ficha para llenarla. La primera vez viene con lo que ya se sabe de la inscrip
     "apoderado": "Paula Soto",
     "apoderadoRut": "12000001-2"
   },
-  "versiones": []
+  "versiones": [],
+  "porConfirmar": []
 }
 ```
 
@@ -375,20 +376,22 @@ familia. No trae notas del equipo, incidentes, conteos incompletos ni nombres de
 misma al reintentar) y `cuando` (ISO, la hora en que se tocó el botón). Una repetida responde lo mismo
 con `"repetida": true` y no vuelve a avisar. Las que guardan algo traen `rev`, un número entero.
 
-| Acción                    | Además                                      | Responde                                    |
-| ------------------------- | ------------------------------------------- | ------------------------------------------- |
-| `ficha`                   | `nid, paso: 1 a 3, datos, parcial?` **(+)** | `{ ok, estado, paso, corrigiendo, rev }`    |
-| `firmar-ficha`            | `nid, riesgos, firma`                       | `{ ok, docId, version, rev }`               |
-| `descartar-ficha` **(+)** | `nid`                                       | `{ ok, rev }`                               |
-| `preguntar`               | `nid, texto`                                | `{ ok, mensaje, rev }`                      |
-| `mensaje`                 | `texto`                                     | `{ ok, mensaje, rev }`; 403 si `soloEquipo` |
-| `leido`                   | `nid`                                       | `{ ok, rev }`                               |
-| `avisos`                  | `suscripcion` o `null`, `elegidos?` **(+)** | `{ ok, activos, elegidos }`                 |
+| Acción                    | Además                                      | Responde                                             |
+| ------------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| `ficha`                   | `nid, paso: 1 a 3, datos, parcial?` **(+)** | `{ ok, estado, paso, corrigiendo, rev }`             |
+| `firmar-ficha`            | `nid, riesgos, firma`                       | `{ ok, docId, version, cambios, porConfirmar, rev }` |
+| `descartar-ficha` **(+)** | `nid`                                       | `{ ok, rev }`                                        |
+| `preguntar`               | `nid, texto`                                | `{ ok, mensaje, rev }`                               |
+| `mensaje`                 | `texto`                                     | `{ ok, mensaje, rev }`; 403 si `soloEquipo`          |
+| `leido`                   | `nid`                                       | `{ ok, rev }`                                        |
+| `avisos`                  | `suscripcion` o `null`, `elegidos?` **(+)** | `{ ok, activos, elegidos }`                          |
 
 - `ficha`: `datos` es la sección del paso (1 `datos`, 2 `salud`, 3 `retiro`), con la misma forma en
   que llegó. Con `"parcial": true` guarda lo escrito hasta ahora sin exigir nada ni avanzar: sirve
   para guardar mientras se escribe. Sin él revisa el paso y avanza. Sobre una ficha firmada queda como
   corrección, y lo firmado sigue valiendo hasta firmar de nuevo o `descartar-ficha`.
+- `firmar-ficha`: `porConfirmar` avisa que el equipo tiene que hablar con la familia antes de entregar a
+  alguien nuevo. `cambios`: se volvió a firmar y cambió algo delicado; llega un mensaje privado.
 - `firmar-ficha`: `riesgos` es
   `{ "acepta", "ubicacion", "fotos", "apoderado", "apoderadoRut", "version"? }`. Las dos primeras
   casillas son obligatorias; la de fotos, no. `ubicacion` es que la familia sabe que el jefe de salida

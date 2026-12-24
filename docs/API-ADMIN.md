@@ -54,14 +54,14 @@ POST { accion: 'entrar', nombre: 'Rocío Vera', clave: '…' }
 La clave es una sola (`ADMIN_PASSWORD`, en Vercel). El nombre lo escribe cada persona y queda en la
 auditoría. La sesión dura 12 horas y muere antes si cambian la clave.
 
-| Estado | `codigo`       | Cuándo                                                                                  |
-| ------ | -------------- | --------------------------------------------------------------------------------------- |
-| 400    | `nombre`       | falta el nombre o tiene caracteres raros                                                |
-| 400    | `clave`        | no escribió la clave                                                                    |
-| 401    | `credenciales` | la clave no es                                                                          |
-| 429    | `demasiados`   | 8 fallas en 15 minutos desde la misma conexión, o 60 en una hora entre todas las nuevas |
-| 503    | `sin-clave`    | no está `ADMIN_PASSWORD`; el mensaje dice qué hacer                                     |
-| 503    | `clave-corta`  | `ADMIN_PASSWORD` tiene menos de 10 caracteres                                           |
+| Estado | `codigo`       | Cuándo                                                                                   |
+| ------ | -------------- | ---------------------------------------------------------------------------------------- |
+| 400    | `nombre`       | falta el nombre o tiene caracteres raros                                                 |
+| 400    | `clave`        | no escribió la clave                                                                     |
+| 401    | `credenciales` | la clave no es                                                                           |
+| 429    | `demasiados`   | 8 fallas en 15 minutos desde la misma conexión, o 600 en una hora entre todas las nuevas |
+| 503    | `sin-clave`    | no está `ADMIN_PASSWORD`; el mensaje dice qué hacer                                      |
+| 503    | `clave-corta`  | `ADMIN_PASSWORD` tiene menos de 10 caracteres                                            |
 
 `GET ?ver=sesion` responde solo `{ yo }`, o 401 `sin-sesion`: sirve para saber si hay que mostrar el
 ingreso. `POST { accion: 'salir' }` responde siempre `{ ok: true }` y apaga los avisos de ese
@@ -254,6 +254,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
     activo: true, retiradoEn: null, nota: '', creadoEn: '…', agregadoPor: 'admin',
     ficha: { estado: 'pendiente', paso: 1, firmadaPor: null, firmadaEn: null, docId: null, corrigiendo: false },
     alertas: [{ tipo: 'alergia', texto: 'Picaduras de insecto', sinFirmar: true }],
+    autorizados: [], porConfirmar: null,  // igual que en API-EQUIPO.md
     fotos: null,                    // true | false | null: todavía no lo dice
     acceso: {
       puede: true,                  // false: no hay ningún RUT con que entrar

@@ -27,6 +27,7 @@ import { notificar } from '../lib/avisar.js';
 import { agregarMensaje, agregarPrivado, marcarLeido } from '../lib/chat.js';
 import { equipamientoDe, firmarRevision, guardarItem, marcarItem } from '../lib/equipamiento.js';
 import { estadoAdmin } from '../lib/estado-admin.js';
+import { confirmarFicha } from '../lib/fichas.js';
 import { errorRespuesta, exigirOrigen, fallar, leerCuerpo, responder } from '../lib/http.js';
 import { guardarFoto } from '../lib/media.js';
 import {
@@ -177,6 +178,7 @@ const ACCIONES = {
     c.nid
       ? editarNino(c.id, c.nid, objeto(c.nino), actor, { op })
       : agregarNino(c.id, objeto(c.nino), actor, { op }),
+  'confirmar-ficha': (c, { actor, op }) => confirmarFicha(c.id, c.nid, c, actor, { op }),
   'importar-lista': lista,
   'retirar-nino': (c, { actor, op }) => retirarNino(c.id, c.nid, actor, { op, motivo: c.motivo }),
   'reponer-nino': (c, { actor, op }) => reponerNino(c.id, c.nid, actor, { op }),

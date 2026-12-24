@@ -180,6 +180,17 @@ export async function abrirGuardado(app) {
   };
 }
 
+/** Borra del teléfono los guardados que empiezan así, menos el que se usa. */
+export async function borrarOtros(inicio, menos) {
+  try {
+    for (const { name } of (await indexedDB.databases?.()) ?? [])
+      if (name.startsWith(`climbing-camp-${inicio}`) && name !== `climbing-camp-${menos}`)
+        indexedDB.deleteDatabase(name);
+  } catch (error) {
+    console.warn('No se pudo borrar lo de otras semanas:', error);
+  }
+}
+
 /** Pide al navegador que no borre lo guardado cuando falte espacio. Devuelve si lo aceptó. */
 export async function pedirPersistencia() {
   try {

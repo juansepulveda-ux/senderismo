@@ -127,6 +127,7 @@ function agregarNino(estado, datos, item) {
     emergencia: apoderado,
     apoderados: [apoderado],
     autorizados: [],
+    porConfirmar: null,
     correccionPendiente: null,
     asistencia: {}
   });
@@ -162,7 +163,7 @@ function entregar(estado, datos, item) {
     if (dia.entregas[nid]) return;
     const autorizado = estado.ninos
       .find(n => n.id === nid)
-      ?.autorizados?.find(a => a.id === (datos.a?.id ?? datos.a));
+      ?.autorizados?.find(a => (datos.a?.rut ? a.rut === datos.a.rut : a.id === datos.a));
     const { nombre, relacion, rut } = autorizado ?? datos.a;
     dia.entregas[nid] = {
       en: item.cuando,

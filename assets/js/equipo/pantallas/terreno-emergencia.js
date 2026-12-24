@@ -462,7 +462,7 @@ function tarjetaNino(app, activa) {
         activa.nota &&
         html`<p class="font-body text-body-md text-light-on-surface text-pretty">${activa.nota}</p>`
       }
-      ${(nino?.alertas ?? []).map(a => alertaSalud(a.texto, { sinFirmar: a.sinFirmar }))}
+      ${(nino?.alertas ?? []).map(a => alertaSalud(a.texto, a))}
       <div class="flex flex-wrap gap-gutter-sm">
         ${claro({
           texto: activa.nota ? 'Cambiar la descripción' : 'Cómo iba vestido',

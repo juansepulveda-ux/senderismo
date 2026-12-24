@@ -89,9 +89,11 @@ const app = {
   },
   /** Después de entrar (I01). */
   async alEntrar(persona) {
-    if (yo && yo.id !== persona.id) await guardado.borrarDatos();
+    const previa = yo?.id ?? (await guardado.leer('previa'));
+    if (previa && previa !== persona.id) await guardado.borrarDatos();
     if (yo?.id !== persona.id) servidor = null;
     yo = persona;
+    await Promise.all(['previa', 'porSalir'].map(clave => guardado.quitar(clave)));
     error = null;
     await guardado.guardar('yo', yo);
     pedirPersistencia();
@@ -100,15 +102,24 @@ const app = {
     app.memoria.despues = null;
     await app.recargar();
   },
-  /** Cierra la sesión en este teléfono. Lo que falta enviar queda guardado para cuando vuelva. */
+  /**
+   * Cierra la sesión en este teléfono y borra los datos de los niños, con o sin señal. Lo que falta
+   * enviar queda guardado para cuando vuelva.
+   */
   async salir() {
     await app.ubicacion.detener();
     const suscripcion = await navigator.serviceWorker
       ?.getRegistration()
       .then(r => r?.pushManager?.getSubscription())
       .catch(() => null);
-    await enviar('salir', { endpoint: suscripcion?.endpoint });
+    const porSalir = { endpoint: suscripcion?.endpoint };
+    const avisado = await enviar('salir', porSalir, { sinSesion: true, espera: 8_000 }).then(
+      () => true,
+      () => false
+    );
     await olvidar();
+    // La sesión sigue abierta en el servidor: se cierra al volver la señal o al abrir la app.
+    if (!avisado) await guardado.guardar('porSalir', porSalir);
     app.memoria = {};
     app.rutas.ir(INGRESO, { reemplazar: true });
   },
@@ -123,7 +134,33 @@ async function olvidar() {
   await guardado.borrarDatos();
 }
 
-/** La sesión terminó en el servidor: se pide entrar otra vez, sin borrar nada del teléfono. */
+async function terminarSalida() {
+  const porSalir = await guardado.leer('porSalir');
+  if (!porSalir || yo) return;
+  try {
+    await enviar('salir', porSalir, { sinSesion: true, espera: 8_000 });
+  } catch {
+    return;
+  }
+  await guardado.quitar('porSalir');
+}
+
+/**
+ * La sesión terminó en el servidor: pudo vencer, o administración le quitó el acceso a este teléfono.
+ * Los datos de los niños se borran acá; lo que falta enviar y los borradores quedan para quien vuelva a
+ * entrar, si es la misma persona.
+ */
+async function sesionTerminada() {
+  if (!yo) return pedirIngreso();
+  const previa = yo.id;
+  servidor = null;
+  yo = null;
+  app.estado = null;
+  pedirIngreso();
+  await guardado.guardar('previa', previa);
+  await Promise.all(['estado', 'yo'].map(clave => guardado.quitar(clave)));
+}
+
 function pedirIngreso() {
   const { hash } = location;
   if (hash && hash !== '#' + INGRESO) app.memoria.despues = hash;
@@ -253,9 +290,10 @@ const comunes = {
   'ver-rechazadas': () => abrirRechazadas(app.cola)
 };
 
-configurarApi({ ruta: '/api/equipo', alSalir: pedirIngreso });
+configurarApi({ ruta: '/api/equipo', alSalir: sesionTerminada });
+if (!yo) await terminarSalida();
 // Hay sesión pero el teléfono no recuerda de quién: se borró lo guardado, o entró administración.
-if (!yo) {
+if (!yo && !(await guardado.leer('porSalir'))) {
   montar(raiz, pantallaCarga('Abriendo…'));
   yo = await pedir({ ver: 'sesion' }, { sinSesion: true, espera: 8_000 })
     .then(r => r.yo)
@@ -274,7 +312,7 @@ app.cola = await crearCola({
   },
   alRechazarPuntos: falla => app.ubicacion?.alRechazarPuntos(falla),
   alRechazar: item => avisar(item.motivo || 'Algo no se pudo enviar.', { tono: 'atencion' }),
-  alSinSesion: pedirIngreso
+  alSinSesion: sesionTerminada
 });
 app.ubicacion = crearUbicacion(app);
 calcular();
@@ -302,6 +340,7 @@ sondeo = consulta(cargar, {
 });
 app.cola.suscribir(dibujar);
 alCambiarConexion(dibujar);
+addEventListener('online', terminarSalida);
 // Las horas del tipo «hace 3 min» y la fase del día avanzan aunque no llegue nada.
 setInterval(() => document.visibilityState === 'visible' && dibujar(), 30_000);
 

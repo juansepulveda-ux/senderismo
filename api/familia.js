@@ -77,7 +77,8 @@ const ACCIONES = {
   async 'firmar-ficha'({ familia, cuerpo, actor, opciones, avisar }) {
     const { riesgos, firma } = cuerpo;
     const r = await firmarFicha(familia.sid, cuerpo.nid, { riesgos, firma }, actor, opciones);
-    await avisar(r, { tipo: 'ficha', nid: cuerpo.nid });
+    await avisar(r, { tipo: r.porConfirmar ? 'ficha-por-confirmar' : 'ficha', nid: cuerpo.nid });
+    if (r.cambios) await avisar(r, { tipo: 'ficha-cambio', nid: cuerpo.nid }, { incluido: true });
     return r;
   },
 
@@ -119,11 +120,11 @@ async function escribir(req, res) {
     actor,
     opciones: { op: opDe(familia, cuerpo.op), cuando: cuerpo.cuando },
     // Lo que llega repetido desde el teléfono no vuelve a sonar.
-    avisar: async (r, evento) => {
+    avisar: async (r, evento, { incluido = false } = {}) => {
       if (r.repetida) return;
       await notificar(
         { sid: familia.sid, ...evento },
-        { origen: req.headers.origin, menos: familia.nids[0] }
+        { origen: req.headers.origin, menos: incluido ? null : familia.nids[0] }
       );
     }
   });

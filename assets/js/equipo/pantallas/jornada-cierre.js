@@ -99,7 +99,7 @@ async function confirmarEntrega(app, nino, a) {
   await hacer(
     app,
     'entregar',
-    { nid: nino.id, a: a.id },
+    { nid: nino.id, a: { nombre: a.nombre, relacion: a.relacion, rut: a.rut } },
     { rotulo: `Entrega de ${nino.corto} a ${a.nombre}` }
   );
   trasEntregar(app, nino, a.nombre);
@@ -118,9 +118,11 @@ function trasEntregar(app, nino, a) {
 
 const claveEntrega = nid => `entrega:${nid}`;
 
-async function otraPersona(app, nino) {
+/** de: alguien de la ficha que falta confirmar; sus datos ya vienen escritos. */
+async function otraPersona(app, nino, de = null) {
   const clave = claveEntrega(nino.id);
-  const previo = await borradorListo(app, clave);
+  const previo = { ...(await borradorListo(app, clave)) };
+  if (de) Object.assign(previo, { nombre: de.nombre, relacion: de.relacion, rut: de.rut });
   const texto = (nombre, etiqueta, opciones = {}) =>
     campo({
       nombre,
@@ -129,16 +131,20 @@ async function otraPersona(app, nino) {
       ...opciones,
       extra: { maxlength: 120, 'data-al-escribir': 'anotar' }
     });
-  const contactos = [nino.emergencia, ...(nino.apoderados ?? [])].filter(
-    (c, i, todos) => c?.telefono && todos.findIndex(x => x?.telefono === c.telefono) === i
-  );
+  // Se llama a los apoderados inscritos: el teléfono de la ficha lo pudo escribir quien no debía.
+  const inscritos = (nino.apoderados ?? []).filter(c => c.telefono);
+  const contactos = inscritos.length ? inscritos : [nino.emergencia].filter(c => c?.telefono);
   const hoja = abrirHoja({
-    titulo: `Otra persona retira a ${nombrePila(nino.nombre)}`,
+    titulo: de
+      ? `Confirma antes que ${nombrePila(de.nombre)} retira a ${nombrePila(nino.nombre)}`
+      : `Otra persona retira a ${nombrePila(nino.nombre)}`,
     contenido: html`${nota({
         icono: 'call',
         tono: 'atencion',
         titulo: 'Primero llama a su familia',
-        texto: 'No lo entregues hasta que alguien de su familia lo autorice por teléfono.'
+        texto: de
+          ? `${de.nombre} está en la ficha, pero nadie del equipo lo ha confirmado todavía. No lo entregues hasta que lo autoricen por teléfono.`
+          : 'No lo entregues hasta que alguien de su familia lo autorice por teléfono.'
       })}
       ${
         contactos.length > 0 &&
@@ -249,7 +255,8 @@ async function verEntrega(app, nid) {
 }
 
 function tarjetaEntrega(nino) {
-  const pueden = nino.autorizados?.filter(a => !a.sinFirmar) ?? [];
+  const pueden = nino.autorizados?.filter(a => !a.sinFirmar && !a.porConfirmar) ?? [];
+  const llamar = nino.autorizados?.filter(a => a.porConfirmar) ?? [];
   const sinFirmar = nino.autorizados?.filter(a => a.sinFirmar) ?? [];
   return tarjeta({
     tono: 'activa',
@@ -287,9 +294,20 @@ function tarjetaEntrega(nino) {
               tono: 'atencion',
               texto: sinFirmar.length
                 ? `Su familia anotó a ${sinFirmar.map(a => a.nombre).join(' y ')}, pero no ha firmado la ficha. Llama antes de entregarlo.`
-                : 'No hay nadie autorizado en su ficha. Llama a su familia antes de entregarlo.'
+                : llamar.length
+                  ? 'Todavía no confirman con su familia a quienes están en la ficha. Llama antes de entregarlo.'
+                  : 'No hay nadie autorizado en su ficha. Llama a su familia antes de entregarlo.'
             })
       }
+      ${llamar.map(a =>
+        boton({
+          texto: `${nombreCorto(a.nombre)}: llamar antes`,
+          icono: 'call',
+          tipo: 'secundario',
+          accion: 'por-confirmar',
+          datos: { nid: nino.id, id: a.id }
+        })
+      )}
       ${boton({
         texto: 'Otra persona',
         icono: 'warning',
@@ -457,6 +475,14 @@ const accionesEntrega = app => ({
   autorizado({ datos }) {
     const nino = ninoDe(app, datos.nid);
     return confirmarEntrega(
+      app,
+      nino,
+      nino.autorizados.find(a => a.id === datos.id)
+    );
+  },
+  'por-confirmar': ({ datos }) => {
+    const nino = ninoDe(app, datos.nid);
+    return otraPersona(
       app,
       nino,
       nino.autorizados.find(a => a.id === datos.id)

@@ -31,7 +31,8 @@ async function armar() {
       datos: nid === e.nids.vicente ? { nombre: 'Vicente Soto Pérez', rut: rut(24123457) } : {}
     });
   await llenarFicha(e.sid, e.nids.emilia, e.fuentes, {
-    datos: { nombre: 'Emilia Fuentes Lagos', rut: rut(24123458) }
+    datos: { nombre: 'Emilia Fuentes Lagos', rut: rut(24123458) },
+    retiro: { autorizados: [{ nombre: 'Andrea Fuentes', relacion: 'Mamá', rut: rut(12000002) }] }
   });
   const c = {};
   for (const cual of ['camila', 'pedro', 'nicolas']) c[cual] = await cookieDePersona(e, cual);

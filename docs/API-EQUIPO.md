@@ -278,7 +278,8 @@ El programa del día está acá, no en `dia`. Si no salieron, el programa que va
   fotos: false,                          // null: la familia todavía no dice
   emergencia: { nombre, relacion, telefono } | null,
   apoderados: [{ nombre, relacion, telefono }],
-  autorizados: [{ id: 'a1', nombre, relacion, rut, telefono, sinFirmar: false }],
+  autorizados: [{ id: 'a1', nombre, relacion, rut, telefono, sinFirmar: false, porConfirmar: false }],
+  porConfirmar: null,                    // o { did, personas: [{ nombre, relacion, rut }], salud: [{ tipo, texto }] }
   correccionPendiente: null,             // ISO: la familia está corrigiendo la ficha
   asistencia: { '2027-01-11': 'presente', '2027-01-12': 'ausente' }
 }
@@ -286,7 +287,13 @@ El programa del día está acá, no en `dia`. Si no salieron, el programa que va
 
 Los retirados vienen con `activo: false` y solo `id`, `nombre`, `corto`, `iniciales` y `asistencia`,
 salvo que hoy estén presentes. `sinFirmar: true` en un autorizado quiere decir que **todavía no puede
-retirar** al niño: hay que usar «otra persona».
+retirar** al niño: hay que usar «otra persona». `porConfirmar: true`: está en la ficha, pero no es un
+apoderado inscrito y nadie lo ha confirmado con la familia; `entregar` sin `otra` responde 409
+`por-confirmar`. Una alerta con `quitada: true` la borró la última firma y falta confirmarlo.
+
+`confirmar-ficha { nid, did, con }` (también en `/api/admin`, con `id` de la semana) deja constancia de
+que se habló con un apoderado inscrito. `did` es el documento que se leyó: si la familia firmó otro
+entremedio responde 409 `cambio`.
 
 #### `incidentes`
 

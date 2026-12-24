@@ -11,7 +11,7 @@ import {
 } from '../base/api.js';
 import { apagarAvisos, renovarAvisos } from '../base/avisos.js';
 import { crearCola } from '../base/cola.js';
-import { abrirGuardado, pedirPersistencia } from '../base/guardado.js';
+import { abrirGuardado, borrarOtros, pedirPersistencia } from '../base/guardado.js';
 import { registrarServicio } from '../base/instalar.js';
 import { crearRutas } from '../base/rutas.js';
 import {
@@ -154,6 +154,8 @@ async function partir() {
     async entrar(rut) {
       await saliendo;
       await enviar('entrar', { rut });
+      // La sesión nueva reemplaza a la de otra semana: sus datos no se quedan en el teléfono.
+      borrarOtros('familia-', `familia-${enlace}`);
       const { memoria } = app;
       memoria.entrando = true;
       dentro = true;
