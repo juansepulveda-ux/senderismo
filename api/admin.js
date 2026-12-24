@@ -3,7 +3,13 @@
 import { resguardo } from '../lib/acciones-dia.js';
 import { verAuditoria } from '../lib/admin-auditoria.js';
 import { subirDocumento, verDocumentos, verIncidente } from '../lib/admin-documentos.js';
-import { darAcceso, guardar as guardarPersona, verEquipo } from '../lib/admin-equipo.js';
+import {
+  agregarDeSacra,
+  darAcceso,
+  equipoDeSacra,
+  guardar as guardarPersona,
+  verEquipo
+} from '../lib/admin-equipo.js';
 import { anotarAviso, compartir } from '../lib/admin-incidentes.js';
 import { verNinos } from '../lib/admin-ninos.js';
 import {
@@ -199,6 +205,8 @@ const ACCIONES = {
       actor,
       { op }
     ),
+  'sacra-equipo': () => equipoDeSacra(),
+  'sacra-agregar-equipo': (c, { actor, op }) => agregarDeSacra(c.ruts, actor, { op }),
   'invitar-persona': (c, { actor, origen }) => darAcceso(c.tid, { nueva: true }, actor, origen),
   'restablecer-clave': (c, { actor, origen }) => darAcceso(c.tid, { nueva: false }, actor, origen),
   'guardar-certificado': (c, { actor, op }) =>

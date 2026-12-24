@@ -29,7 +29,7 @@ evaluación de guías.
 ## Antes de la primera semana
 
 1. **Ajustes:** revisa teléfonos, correo de resguardo, lugares y límite de viento.
-2. **Equipo:** agrega a cada instructor con su RUT y mándale el código de invitación. Sirve una vez.
+2. **Equipo:** elige a los instructores desde SACRA (o agrégalos a mano con su RUT) y mándale a cada uno el código de invitación. Sirve una vez.
 3. **Semanas:** crea la semana y asigna un jefe de salida y los asistentes de cada día.
 4. **Niños:** tráelos de SACRA o pega la lista. Cada niño necesita su RUT, o el de un apoderado, para
    que su familia pueda entrar.
@@ -39,7 +39,8 @@ evaluación de guías.
 
 SACRA se lee a través del ERP, y solo se lee. Hace falta publicar en el ERP la rama
 `claude/climbing-camp-participantes`. Después, en **Ajustes → SACRA**, pega la dirección del ERP y la
-clave `MODULOS_ERP_KEY` que ya usa Módulos. Las clases tienen que ser de tipo CAMP y de la sucursal
+clave `MODULOS_ERP_KEY` que ya usa Módulos. Con eso también se eligen los instructores en
+**Equipo → Elegir de SACRA** (tabla `team_members`, solo personas activas). Las clases tienen que ser de tipo CAMP y de la sucursal
 Muro Mall Sport.
 
 ## Cómo funciona en terreno

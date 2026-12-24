@@ -9,12 +9,12 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = 'ace32a7e1323f681';
+const VERSION = '89c20c5cf83d91bd';
 const ARCHIVOS = {
   '/': 'dd97612c97e7f0df',
   '/admin': '61b5acecc7bf8a75',
   '/admin.webmanifest': 'b662fc3f49d6c3c4',
-  '/assets/css/app.css': 'ee5020e3ca958748',
+  '/assets/css/app.css': 'f94a5df9fe7eb704',
   '/assets/fonts/inter.woff2': '7607354f1c7c3aff',
   '/assets/fonts/montserrat.woff2': '06b16db7a969135d',
   '/assets/fonts/source-code-pro.woff2': '8b774aaa5137a38e',
@@ -23,14 +23,14 @@ const ARCHIVOS = {
   '/assets/img/icono-192.png': '481129f1f725715e',
   '/assets/img/icono-512.png': '6b3607a521c4c093',
   '/assets/js/admin/app.js': 'fa7b3e9c28939863',
-  '/assets/js/admin/pantallas/gestion-ajustes.js': '252a7d0d53472fb4',
+  '/assets/js/admin/pantallas/gestion-ajustes.js': '0874c0b81c1829e4',
   '/assets/js/admin/pantallas/gestion-comun.js': '61d8ad1895436be4',
   '/assets/js/admin/pantallas/gestion-dia.js': 'd63693482314acd8',
   '/assets/js/admin/pantallas/gestion-equipamiento.js': '3cd64c4b43be44a2',
-  '/assets/js/admin/pantallas/gestion-equipo.js': 'df64347843ab4aae',
+  '/assets/js/admin/pantallas/gestion-equipo.js': 'a2662d9062b549f1',
   '/assets/js/admin/pantallas/gestion-inventario.js': '8b166090b4de0bbb',
   '/assets/js/admin/pantallas/gestion-ninos.js': '74b9ca6ace38e228',
-  '/assets/js/admin/pantallas/gestion-sacra.js': '0c90a19d97b75b34',
+  '/assets/js/admin/pantallas/gestion-sacra.js': 'b9fe5f286cb4f4f9',
   '/assets/js/admin/pantallas/gestion-semanas.js': '37d9777367e602a6',
   '/assets/js/admin/pantallas/gestion.js': 'bdab20773821fd65',
   '/assets/js/admin/pantallas/vivo-auditoria.js': 'c64de70c1a4f9cbd',

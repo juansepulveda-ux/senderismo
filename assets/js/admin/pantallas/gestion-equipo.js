@@ -6,6 +6,8 @@ import {
   avatar,
   avisar,
   boton,
+  campo,
+  casilla,
   confirmar,
   esqueleto,
   fila,
@@ -19,7 +21,7 @@ import {
 import { html } from '../../base/vista.js';
 import { fechaCorta, fechaDe } from '../../comun/fechas.js';
 import { formatearRut, validarRut } from '../../comun/rut.js';
-import { cuantos, enLista } from '../../comun/semana.js';
+import { claveNombre, cuantos, enLista } from '../../comun/semana.js';
 import {
   abrirFormulario,
   campoDe,
@@ -35,6 +37,7 @@ import {
   TARJETA,
   telefonoLegible
 } from './gestion-comun.js';
+import { explicarSacra } from './gestion-sacra.js';
 
 const ACCESO = {
   activo: { texto: 'Ya entra', tono: 'bien' },
@@ -187,6 +190,161 @@ const abrirCertificado = (app, p, c) =>
       }
     })
   });
+
+// ---- Elegir de SACRA -----------------------------------------------------------------------------
+
+function abrirElegir(app) {
+  let r = null;
+  let error = null;
+  let conectado = true;
+  let busca = '';
+  const elegidos = new Set();
+
+  const filaSacra = p =>
+    p.ya
+      ? html`<li class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <span class="flex flex-col"
+            ><span class="font-label text-label-lg text-light-on-surface">${p.nombre}</span
+            ><span class="font-body text-body-sm text-light-on-surface-variant"
+              >${formatearRut(p.rut)}</span
+            ></span
+          >
+          ${insignia(
+            p.ya.activo
+              ? { texto: 'Ya está', tono: 'bien' }
+              : { texto: 'Inactiva', tono: 'apagado' }
+          )}
+        </li>`
+      : html`<li class="py-gutter-sm">
+          ${casilla({
+            nombre: 'ruts',
+            valor: p.rut,
+            marcada: elegidos.has(p.rut),
+            accion: 'marcar',
+            extra: { 'data-lista': true },
+            texto: html`<span class="font-label text-label-lg">${p.nombre}</span>
+              <span class="block font-body text-body-sm text-light-on-surface-variant"
+                >${formatearRut(p.rut)}${!p.conTelefono && ' · Sin teléfono'}</span
+              >`
+          })}
+        </li>`;
+
+  const vista = () => {
+    if (error || !conectado)
+      return html`${explicarSacra({
+        conectado,
+        error,
+        mientras: 'Mientras tanto puedes agregar a cada persona a mano, con su nombre y su RUT.'
+      })}
+      ${boton({ texto: 'Agregar a mano', tipo: 'secundario', accion: 'a-mano' })}`;
+    if (!r) return esqueleto({ filas: 5, texto: 'Buscando al equipo en SACRA…' });
+    if (!r.personas.length)
+      return html`${r.aviso && nota({ texto: r.aviso })}
+      ${vacio({
+        icono: 'group',
+        titulo: 'SACRA no tiene personas activas',
+        texto: 'Revisa el equipo en SACRA, o agrega a la persona a mano.',
+        accion: boton({ texto: 'Agregar a mano', tipo: 'secundario', accion: 'a-mano' })
+      })}`;
+    const texto = claveNombre(busca);
+    const digitos = busca.replace(/[^\dk]/gi, '').toLowerCase();
+    const visibles = r.personas.filter(
+      p =>
+        !texto ||
+        claveNombre(p.nombre).includes(texto) ||
+        (/\d{3}/.test(digitos) && p.rut.replace('-', '').toLowerCase().startsWith(digitos))
+    );
+    const marcados = r.personas.filter(p => elegidos.has(p.rut));
+    return html`${parrafo(
+        'Marca a quienes van al campamento. Su nombre, RUT, teléfono y correo se copian de SACRA.'
+      )}
+      ${r.aviso && nota({ texto: r.aviso })}
+      ${campo({
+        nombre: 'busca',
+        etiqueta: 'Buscar por nombre o RUT',
+        tipo: 'search',
+        valor: busca,
+        extra: { 'data-al-escribir': 'buscar', autocomplete: 'off', enterkeyhint: 'search' }
+      })}
+      ${
+        visibles.length
+          ? html`<ul
+              aria-label="Equipo de SACRA"
+              class="divide-y divide-light-outline-variant max-h-[45vh] overflow-y-auto -mx-gutter-xs px-gutter-xs"
+            >
+              ${visibles.map(filaSacra)}
+            </ul>`
+          : parrafo('Nadie coincide. Prueba con otra parte del nombre.')
+      }
+      <div class="flex flex-col gap-gutter-sm">
+        <p role="status" class="font-body text-body-sm text-light-on-surface-variant">
+          ${
+            marcados.length
+              ? `Elegiste a ${enLista(marcados.map(p => p.nombre))}.`
+              : 'Todavía no eliges a nadie.'
+          }
+        </p>
+        ${boton({
+          texto: marcados.length
+            ? `Agregar ${cuantos(marcados.length, 'persona', 'personas')}`
+            : 'Agregar al equipo',
+          icono: 'person_add',
+          accion: 'agregar',
+          desactivado: !marcados.length
+        })}
+      </div>`;
+  };
+
+  const hoja = hojaAdmin({
+    titulo: 'Elegir de SACRA',
+    contenido: vista(),
+    acciones: {
+      reintentar: cargar,
+      buscar({ valor }) {
+        busca = valor;
+        hoja.actualizar(vista());
+      },
+      marcar({ elemento }) {
+        elegidos[elemento.checked ? 'add' : 'delete'](elemento.value);
+        hoja.actualizar(vista());
+      },
+      async 'a-mano'() {
+        await hoja.cerrar();
+        abrirPersona(app, null);
+      },
+      async agregar() {
+        try {
+          const { agregadas } = await app.enviar('sacra-agregar-equipo', { ruts: [...elegidos] });
+          await hoja.cerrar();
+          avisar(
+            agregadas.length
+              ? `${cuantos(agregadas.length, 'persona agregada', 'personas agregadas')}. Ahora mándales su invitación`
+              : 'Ya estaban en el equipo'
+          );
+        } catch (falla) {
+          if (falla.estado === 401) return void (await hoja.cerrar());
+          if (falla.codigo !== 'lista-cambio') throw falla;
+          elegidos.clear();
+          await cargar();
+          avisar(falla.message, { tono: 'atencion' });
+        }
+      }
+    }
+  });
+  async function cargar() {
+    r = error = null;
+    hoja.actualizar(vista());
+    try {
+      r = await app.enviar('sacra-equipo');
+    } catch (falla) {
+      if (falla.estado === 401) return void hoja.cerrar();
+      conectado = falla.codigo !== 'erp-falta';
+      error = conectado ? mensajeDe(falla) : null;
+    }
+    hoja.actualizar(vista());
+  }
+  cargar();
+}
 
 // ---- Invitación ----------------------------------------------------------------------------------
 
@@ -356,19 +514,27 @@ function vistaEquipo(app) {
   const { personas, certificados } = app.datos;
   const activas = personas.filter(p => p.activo);
   const inactivas = personas.filter(p => !p.activo);
-  const agregar = medida =>
+  const agregar = medida => [
     boton({
-      texto: 'Agregar persona',
+      texto: 'Elegir de SACRA',
+      icono: 'person_search',
+      accion: 'elegir',
+      ...(medida ? { medida } : { ancho: false })
+    }),
+    boton({
+      texto: 'Agregar a mano',
       icono: 'person_add',
+      tipo: 'secundario',
       accion: 'agregar',
       ...(medida ? { medida } : { ancho: false })
-    });
+    })
+  ];
   return html`${encabezado({
     titulo: 'Equipo',
     bajada: personas.length
       ? `${cuantos(activas.length, 'persona activa', 'personas activas')}. Certificados: ${minuscula(certificados.texto)}.`
       : 'Instructores y guías que trabajan en el campamento.',
-    botones: personas.length > 0 && [agregar('admin')]
+    botones: personas.length > 0 && agregar('admin')
   })}
   ${
     personas.length
@@ -378,8 +544,10 @@ function vistaEquipo(app) {
             icono: 'group',
             titulo: 'Agrega a los instructores',
             texto:
-              'Con su nombre y su RUT basta. Después le mandas a cada uno un código para entrar a la app del equipo, y lo asignas a sus días.',
-            accion: agregar()
+              'Elígelos de SACRA y sus datos se copian solos. Después le mandas a cada uno un código para entrar a la app del equipo, y lo asignas a sus días.',
+            accion: html`<div class="flex flex-wrap justify-center gap-gutter-sm">
+              ${agregar()}
+            </div>`
           })}
         </div>`
   }
@@ -569,6 +737,7 @@ export const pantallasEquipo = {
     titulo: 'Equipo',
     vista: vistaEquipo,
     acciones: app => ({
+      elegir: () => abrirElegir(app),
       agregar: () => void abrirPersona(app, null),
       invitar: ({ datos }) => abrirInvitacion(app, persona(app, datos.id))
     })

@@ -894,7 +894,8 @@ function vistaSacra(app) {
           ? { texto: 'Conectado', tono: 'bien' }
           : { texto: 'Sin conectar', tono: 'neutro' }
       ),
-      bajada: 'Para traer las clases y los niños inscritos sin escribirlos de nuevo.'
+      bajada:
+        'Para traer las clases, los niños inscritos y los instructores sin escribirlos de nuevo.'
     })}
     ${
       fija
@@ -975,7 +976,7 @@ function vistaSacra(app) {
       contenido: html`<ol class="flex flex-col gap-gutter-lg">
           ${paso(1, 'Actualiza el ERP', 'El ERP necesita la versión que sabe leer las clases de SACRA. Si la prueba dice que falta actualizarlo, pídeselo a quien lo publica.')}
           ${paso(2, 'Pega la dirección y la clave', 'Las dos salen del ERP. No es la clave de SACRA ni la de esta app.')}
-          ${paso(3, 'Trae a los niños', 'En cada semana, toca «Traer desde SACRA» y elige las clases.')}
+          ${paso(3, 'Trae a los niños y al equipo', 'En cada semana, toca «Traer desde SACRA» y elige las clases. En Equipo, toca «Elegir de SACRA».')}
         </ol>
         ${nota({
           texto:

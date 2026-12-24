@@ -293,8 +293,26 @@ function pronosticoInventado() {
 const NUMEROS_SACRA = { 2: '20', 3: '30', 4: '40', 5: '50' };
 export const clasesDe = n => [1, 2, 3, 4, 5].map(i => `${NUMEROS_SACRA[n]}${i}`);
 
+// El equipo de SACRA de la demostración: personas que todavía no están en la app.
+const EQUIPO_SACRA = [
+  ['BEATRIZ PRUEBA LEIVA', 15000201, 1],
+  ['Tomás Prueba Ibáñez', 15000202, 2],
+  ['Ximena Prueba Ortiz', 15000203, null]
+];
+const equipoInventado = () => ({
+  people: EQUIPO_SACRA.map(([name, n, f], i) => ({
+    name,
+    rut: rut(n),
+    phone: f && fono(3000 + f),
+    email: f && `equipo${i + 1}@example.com`
+  })),
+  withoutRut: 1,
+  missing: []
+});
+
 // Lo que contestaría el ERP con las clases de SACRA. La semana 5 todavía no se crea en la app.
-function erpInventado({ from, to }, lunes) {
+function erpInventado({ action, from, to }, lunes) {
+  if (action === 'modulos-equipo') return equipoInventado();
   const classes = Object.keys(NUMEROS_SACRA)
     .flatMap(n =>
       clasesDe(n).map((id, i) => ({

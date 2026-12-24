@@ -371,7 +371,7 @@ minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entr
 alertas), `semanas`, `semana&id=`, `ninos&id=`, `documentos&id=<sid|todas>`, `equipo`,
 `equipamiento`, `ajustes`, `auditoria`, `incidente&id=`, `sesion`. `POST`: `crear-semana`, `guardar-semana`, `guardar-dia`,
 `activar-semana`, `terminar-semana`, `renovar-enlace`, `sacra-clases`, `sacra-actualizar`,
-`guardar-nino`, `importar-lista`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `invitar-persona`,
+`guardar-nino`, `importar-lista`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
 `restablecer-clave`, `guardar-certificado`, `guardar-item`, `revisar-item`,
 `firmar-revision`, `guardar-ajustes`, `probar-erp`, `quitar-erp`, `subir-documento`, `resguardo`,
 `compartir-incidente`, `familia-avisada`, `responder`, `leido`, `mensaje`, `foto`, `avisos`, `salir`.

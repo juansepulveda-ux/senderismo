@@ -16,8 +16,11 @@ import { fechaDia } from '../../comun/fechas.js';
 import { cuantos } from '../../comun/semana.js';
 import { hojaAdmin, iguales, parrafo } from './gestion-comun.js';
 
-/** Qué hacer cuando no hay conexión o SACRA no respondió. sid: para ofrecer pegar la lista. */
-export const explicarSacra = ({ conectado, error, sid }) =>
+/**
+ * Qué hacer cuando no hay conexión o SACRA no respondió. sid: para ofrecer pegar la lista. mientras: lo
+ * que se puede hacer sin SACRA, si no se trata de semanas ni de niños.
+ */
+export const explicarSacra = ({ conectado, error, sid, mientras }) =>
   html`${nota({
       icono: conectado ? 'cloud_off' : 'link',
       tono: conectado ? 'atencion' : 'neutro',
@@ -28,9 +31,11 @@ export const explicarSacra = ({ conectado, error, sid }) =>
         : 'SACRA se lee a través del ERP. Falta pegar su dirección y su clave en Ajustes, una sola vez.'
     })}
     ${parrafo(
-      sid
-        ? 'No perdiste nada: la lista sigue igual. Mientras tanto puedes pegarla desde una planilla o agregar a los niños a mano. Cuando SACRA vuelva, la app reconoce a los que ya están.'
-        : 'No es urgente: puedes crear las semanas acá y agregar a los niños pegando una lista. Cuando esté conectado, la app reconoce a los que ya están.'
+      mientras
+        ? mientras
+        : sid
+          ? 'No perdiste nada: la lista sigue igual. Mientras tanto puedes pegarla desde una planilla o agregar a los niños a mano. Cuando SACRA vuelva, la app reconoce a los que ya están.'
+          : 'No es urgente: puedes crear las semanas acá y agregar a los niños pegando una lista. Cuando esté conectado, la app reconoce a los que ya están.'
     )}
     <div class="flex flex-col gap-gutter-sm">
       ${

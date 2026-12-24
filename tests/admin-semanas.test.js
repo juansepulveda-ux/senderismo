@@ -330,3 +330,75 @@ test('la clave del ERP nunca vuelve ni se manda a otra dirección', async () => 
   assert.equal((await ver('ajustes')).ajustes.erp.conectado, false);
   assert.equal((await hacer('sacra-clases')).cuerpo.codigo, 'erp-falta');
 });
+
+// ---- Equipo desde SACRA --------------------------------------------------------------------------
+
+const equipoErp = (people, mas = {}) =>
+  Response.json({ people, withoutRut: 0, missing: [], ...mas });
+
+test('el equipo se elige de SACRA: solo quienes se marcan, con sus datos', async () => {
+  await conErp();
+  const [nueva, mala] = [rut(16000001), rut(16000002)];
+  const [conocida] = (await ver('equipo')).personas;
+  erp = async (_, { body }) => {
+    assert.equal(JSON.parse(body).action, 'modulos-equipo');
+    return equipoErp(
+      [
+        { name: 'LAURA PRUEBA', rut: nueva, phone: '9 1234 5678', email: 'Laura@Example.com' },
+        { name: 'Mario Prueba', rut: mala, phone: '12', email: 'malo' },
+        { name: 'Otro Nombre', rut: conocida.rut, phone: null, email: null },
+        { name: 'Rut Malo', rut: '1-1', phone: null, email: null }
+      ],
+      { withoutRut: 2 }
+    );
+  };
+  const r = await bien('sacra-equipo');
+  assert.deepEqual(
+    r.personas.map(x => [x.nombre, x.conTelefono, x.ya?.tid ?? null]),
+    [
+      ['Laura Prueba', true, null],
+      ['Mario Prueba', false, null],
+      ['Otro Nombre', false, conocida.id]
+    ]
+  );
+  assert.match(r.aviso, /2 personas que no aparecen/);
+  // El contacto de todo el personal no viaja al navegador.
+  assert.doesNotMatch(JSON.stringify(r), /example\.com|12345678/i);
+
+  const cuerpo = { ruts: [nueva, mala, conocida.rut], op: op() };
+  const s = await bien('sacra-agregar-equipo', cuerpo);
+  assert.deepEqual([s.agregadas.length, s.yaEstaban], [2, 1]);
+  await bien('sacra-agregar-equipo', cuerpo); // Repetir no duplica.
+  const { personas } = await ver('equipo');
+  const laura = personas.filter(x => x.rut === nueva);
+  assert.equal(laura.length, 1);
+  assert.deepEqual(
+    [laura[0].nombre, laura[0].telefono, laura[0].correo, laura[0].cargo, laura[0].acceso],
+    ['Laura Prueba', '+56912345678', 'laura@example.com', 'Guía', 'sin-invitar']
+  );
+  const mario = personas.find(x => x.rut === mala);
+  assert.deepEqual([mario.telefono, mario.correo], [null, null]);
+  assert.equal(personas.find(x => x.id === conocida.id).nombre, conocida.nombre);
+});
+
+test('equipo de SACRA: sin elegir, sin conexión, con la lista cambiada y con un ERP antiguo', async () => {
+  assert.equal((await hacer('sacra-equipo')).cuerpo.codigo, 'erp-falta');
+  await conErp();
+  erp = async () => equipoErp([]);
+  assert.equal((await hacer('sacra-agregar-equipo', { ruts: [] })).cuerpo.codigo, 'falta');
+  const r = await hacer('sacra-agregar-equipo', { ruts: [rut(16000001)] });
+  assert.deepEqual([r.estado, r.cuerpo.codigo], [409, 'lista-cambio']);
+  // Antes de actualizar el ERP, sirven sus propias fichas.
+  erp = async (_, { body }) =>
+    JSON.parse(body).action === 'modulos-personas'
+      ? Response.json({
+          people: [
+            { name: 'Laura Prueba', rut: rut(16000001), active: true },
+            { name: 'Ya No', rut: rut(16000002), active: false }
+          ]
+        })
+      : Response.json({ error: 'Acción desconocida.' }, { status: 400 });
+  const viejo = await bien('sacra-equipo');
+  assert.deepEqual([viejo.completo, viejo.personas.length], [false, 1]);
+  assert.match(viejo.aviso, /Falta actualizar el ERP/);
+});

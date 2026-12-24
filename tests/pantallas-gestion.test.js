@@ -72,7 +72,7 @@ describe('administración, configuración', { skip: saltar }, () => {
     await p.waitForURL(/inicio/);
 
     await p.ir('/equipo', 'Equipo');
-    await p.boton('Agregar persona').click();
+    await p.boton('Agregar a mano').click();
     await p.hoja.locator('[name=nombre]').fill('Ana Prueba Uno');
     await p.hoja.locator('[name=rut]').fill('15.000.001-1');
     await p.hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
@@ -171,6 +171,26 @@ describe('administración, configuración', { skip: saltar }, () => {
     await a.boton('Traer desde SACRA').click();
     await a.hoja.getByRole('button', { name: 'Traer a los niños' }).click();
     await a.hoja.getByRole('link', { name: 'Ver la lista de niños' }).waitFor();
+    await b.ir('/equipo', 'Equipo');
+    const antes = (await b.ver({ ver: 'equipo' })).personas.length;
+    await b.boton('Elegir de SACRA').click();
+    await b.hoja.getByRole('checkbox', { name: /Beatriz Prueba Leiva/ }).check();
+    // Lo marcado se conserva al buscar a otra persona, con o sin tildes.
+    await b.hoja.locator('[name=busca]').fill('tomas');
+    await b.hoja.getByRole('checkbox', { name: /Beatriz/ }).waitFor({ state: 'detached' });
+    await b.hoja.getByRole('checkbox', { name: /Tomás Prueba Ibáñez/ }).check();
+    await b.hoja.getByText('Elegiste a Beatriz Prueba Leiva y Tomás Prueba Ibáñez').waitFor();
+    await b.sinDesborde();
+    await b.hoja.getByRole('button', { name: 'Agregar 2 personas' }).click();
+    await b.getByText('2 personas agregadas').waitFor();
+    const { personas } = await b.ver({ ver: 'equipo' });
+    assert.equal(personas.length, antes + 2);
+    assert.ok(personas.find(x => x.nombre === 'Beatriz Prueba Leiva').telefono);
+    await b.boton('Elegir de SACRA').click();
+    await b.hoja.getByText('Ya está').first().waitFor();
+    assert.equal(await b.hoja.getByRole('checkbox').count(), 1);
+    await b.keyboard.press('Escape');
+
     await a.ir('/ajustes/sacra', 'Conexión con SACRA');
     assert.ok(!(await a.locator('[name=clave]').inputValue()).includes(ERP.clave.slice(0, 8)));
     await a.boton('Desconectar').click();
@@ -179,6 +199,14 @@ describe('administración, configuración', { skip: saltar }, () => {
     await a.ir(`/semanas/${id}/ninos`, /^Niños/);
     await a.boton('Traer desde SACRA').click();
     await a.hoja.getByText('Todavía no está conectado').waitFor();
+    await a.keyboard.press('Escape');
+
+    // El equipo también se elige de SACRA. Sin conexión se puede agregar a mano.
+    await a.ir('/equipo', 'Equipo');
+    await a.boton('Elegir de SACRA').click();
+    await a.hoja.getByText('Todavía no está conectado').waitFor();
+    await a.hoja.getByRole('button', { name: 'Agregar a mano' }).click();
+    await a.hoja.locator('[name=rut]').waitFor();
     await a.keyboard.press('Escape');
 
     // Activar otra semana exige decidir qué pasa con la de ahora, y todas se conservan.
