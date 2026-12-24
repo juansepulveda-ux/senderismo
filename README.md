@@ -15,6 +15,8 @@ teléfono, las familias la siguen en vivo y administración lo coordina todo.
 2. En **Environment Variables** agrega una sola: `ADMIN_PASSWORD`, de 10 caracteres o más. Usa una que
    no ocupes en otra parte.
 3. En **Storage**, conecta la misma base Redis de Módulos. Vercel agrega solo las variables que faltan.
+   Revisa el plan de esa base en Upstash: el gratis (500.000 comandos al mes) se acaba en un par de días
+   de ruta, y al acabarse deja de funcionar todo, también Módulos. Usa pago por uso o un plan fijo.
 4. **Redeploy**, para que tome la base y la clave.
 5. Entra a `/admin`.
 

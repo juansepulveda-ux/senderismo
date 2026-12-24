@@ -249,15 +249,16 @@ El programa del día está acá, no en `dia`. Si no salieron, el programa que va
   registro: { … } | null,                // en fase cierre: el borrador de lo que se va a firmar
   cierre: { en, por, porNombre, notas, material, fotos, docId, firmada: true } | null,
 
-  emergencia: { id, tipo: 'falta', en, nid, por, porNombre, lat, lon,
-                fin: { en, por, porNombre } | null }      // solo si hubo alguna
+  emergencias: [{ id, ops: ['<op>'], tipo: 'falta', en, nid, nota, por, porNombre, lat, lon,
+                  fin: { en, por, porNombre } | null }],  // solo si hubo alguna
 
-  // Para auditoría, solo si existen: decisionesAnteriores, emergencias, entregasAnuladas, atrasados,
+  // Para auditoría, solo si existen: decisionesAnteriores, entregasAnuladas, atrasados,
   // transmisiones, gruposEn.
 }
 ```
 
-- **Hay una emergencia abierta** si `dia.emergencia && !dia.emergencia.fin`.
+- **Emergencias abiertas**: `emergenciasAbiertas(dia.emergencias)`, de `comun/emergencias.js`. Puede haber
+  varias.
 - **Asistencia desactualizada**: si `asistenciaCerrada.publicados !== presentes`, llegó o se fue alguien
   después de cerrarla. Se puede volver a cerrar para publicar la cuenta nueva.
 - Una marca deshecha queda como `{ estado: null, … }`: compara siempre `estado`.
@@ -372,7 +373,7 @@ una foto, `/api/archivo?tipo=foto&id=<fid>`.
 | I07 Modo ruta                | `dia.ruta`, `dia.siguienteHito`, `dia.base`, `dia.eventos`                                         |
 | I08 Mapa                     | `vivo`; la última pausa de agua es el último `dia.eventos` con `tipo: 'agua'`                      |
 | I09 Grupos y conteo          | `dia.grupos`, `dia.asistencia`, `dia.ultimoConteo`                                                 |
-| I10, I11, I20 Emergencia     | `dia.emergencia`, `ajustes.telefonos`, `ajustes.base`, `ninos[].emergencia`, `vivo.ultimo`         |
+| I10, I11, I20 Emergencia     | `dia.emergencias`, `ajustes.telefonos`, `ajustes.base`, `ninos[].emergencia`, `vivo.ultimo`        |
 | I12 Incidente                | `incidentes[]`; los campos y sus ayudas, `CAMPOS_INCIDENTE`                                        |
 | I13 Chat y preguntas         | `chat`, `chat.familias`, `preguntas`                                                               |
 | I14 Entrega                  | `ninos[].autorizados`, `dia.entregas`, `dia.requisitos` (clave `entrega`)                          |
@@ -574,8 +575,8 @@ por `base/foto.js`); 413 `foto-grande`; 404 `no-existe`.
 
 ```js
 { accion: 'emergencia', tipo: 'falta' | 'lesion' | 'incendio' | 'sismo' | 'tormenta' | 'inundacion',
-  nid?, nota?: 'Polera azul, mochila naranja', lat?, lon? }
-{ accion: 'emergencia', tipo: 'fin' }             // «Apareció, está bien»
+  nid?, nota?: 'Polera azul, mochila naranja', lat?, lon?, cual?, nueva?: true }
+{ accion: 'emergencia', tipo: 'fin', cual? }      // «Apareció, está bien»
 → { emergencia: { id, tipo, en, nid, nota, porNombre, lat, lon, fin } | null, yaEstaba: false }
 ```
 
@@ -583,10 +584,11 @@ Avisa a administración y al resto del equipo. **Nunca** llega al chat ni a una 
 del teléfono de quien avisa.
 
 No se rechaza por la semana, el día, la asignación ni la hora del teléfono. Si no hay un día donde
-anotarla (la activa alguien que no trabaja hoy, o es domingo), no aparece en `dia.emergencia`, pero
+anotarla (la activa alguien que no trabaja hoy, o es domingo), no aparece en `dia.emergencias`, pero
 administración la ve y recibe el aviso igual. `fin` la cierra en los dos casos. Dos personas que la activan a la vez quedan en
-la misma (`yaEstaba: true`). La nota se puede agregar después,
-mandando de nuevo el mismo `tipo`. El único error propio es 400 `tipo`.
+la misma (`yaEstaba: true`); si avisan por niños distintos, o con `nueva: true`, son dos. `cual` es la
+emergencia que se completa o se cierra: su `id` o la `op` con que se activó, que es lo único que conoce un
+teléfono sin señal. Un `fin` anterior a la emergencia no la cierra. El único error propio es 400 `tipo`.
 
 Guardarla no reemplaza llamar: la pantalla muestra los teléfonos aunque no haya señal.
 

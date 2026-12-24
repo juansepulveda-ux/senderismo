@@ -60,7 +60,7 @@ const PANTALLAS = {
   ...pantallasAvisos
 };
 // Muchas familias leen con la app abierta: solo se pregunta seguido cuando algo está pasando.
-const TIEMPOS = { rapido: 12_000, lento: 45_000, quieto: 180_000 };
+const TIEMPOS = { rapido: 20_000, lento: 60_000, quieto: 180_000 };
 
 if (enlace) {
   // El manifiesto lleva el enlace para que el ícono del teléfono abra esta semana. Tiene que estar

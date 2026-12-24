@@ -95,7 +95,7 @@ tests/  scripts/dev-server.js
 | -------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
 | `ajustes`                                          | doc                   | contactos, lugares, plantilla del programa, avisos, conexión ERP, documentos del programa |
 | `secretos`                                         | hash                  | secretos creados por la app (sesiones, VAPID)                                             |
-| `semanas`                                          | doc                   | `{activa, orden:[id], emergencia?}`: ahí queda una emergencia sin un día donde anotarla   |
+| `semanas`                                          | doc                   | `{activa, orden:[id], emergencias?}`: ahí quedan las que no tienen un día donde anotarlas |
 | `semana:<sid>`                                     | doc                   | ver 5.1                                                                                   |
 | `enlace:<token>`                                   | texto                 | `sid`, o `revocado:<sid>`                                                                 |
 | `ninos:<sid>`                                      | doc                   | `{ninos:{<nid>:Niño}}`                                                                    |
@@ -215,8 +215,8 @@ el contacto de emergencia, la familia recibe un mensaje privado y administració
   resguardo: { en, por, porNombre } | null }       // cuándo se enviaron los PDF al correo de resguardo
 ```
 
-Algunas claves aparecen recién cuando hacen falta: `emergencia` y `emergencias` (la actual y las
-anteriores), `transmisiones` (qué teléfono compartió su ubicación y cuándo), `relevos` (cambios de
+Algunas claves aparecen recién cuando hacen falta: `emergencias` (todas las del día, abiertas y
+cerradas; sus reglas están en `assets/js/comun/emergencias.js`), `transmisiones` (qué teléfono compartió su ubicación y cuándo), `relevos` (cambios de
 jefe), `gruposEn`, `atrasados` (lo que venía en una cola y llegó con el día ya firmado),
 `decisionesAnteriores` y `entregasAnuladas` (lo que se corrigió).
 
@@ -399,10 +399,18 @@ administración), `respaldo` (todo en JSON, solo administración, sin secretos n
 ## 8. Sin conexión
 
 Los datos de la semana quedan guardados en el teléfono del instructor (IndexedDB) y se borran al
-cerrar sesión o si el servidor responde 401. Cada acción se aplica en pantalla al tiro, entra a una
+cerrar sesión, con o sin señal, o si el servidor responde 401; lo que falta enviar queda para cuando
+vuelva la misma persona. Cada acción se aplica en pantalla al tiro, entra a una
 cola ordenada con su `op` y su `cuando`, y se envía cuando hay señal. Una acción rechazada con 4xx
 sale de la cola y se muestra a la persona con el motivo; nunca se descarta en silencio. Los puntos de
 GPS van en una cola aparte. Emergencia, protocolos, teléfonos y fichas de salud funcionan sin señal.
+
+La pantalla dice que una emergencia se avisó solo cuando el servidor contestó. Si la respuesta se corta
+después de guardar, el reintento revisa la marca `avisado:<op>` y hace sonar los teléfonos si falta.
+Cada acción lleva `de`, la persona que la tocó: con otra sesión abierta, el servidor responde 401.
+
+**Consumo de Redis.** En ruta, con 20 familias, 4 del equipo y administración mirando todos a la vez, son
+unos 50.000 comandos por hora: el plan gratis de Upstash no alcanza para una semana.
 
 ## 9. Sesiones
 

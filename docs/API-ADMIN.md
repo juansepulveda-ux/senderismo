@@ -122,7 +122,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
     puntos: [[-33.3761, -70.4902, 1799842680000]],      // [lat, lon, milisegundos], para base/mapa.js
     transmite: 't…', transmiteNombre: 'Camila'
   },
-  emergencia: null,                 // { en, tipo, nid, nota, lat, lon, porNombre } mientras siga activa
+  emergencias: [],                  // las abiertas: { id, fecha, en, tipo, nid, nota, lat, lon, porNombre }
   incidentes: [/* como en ver=documentos */],           // de la semana, y los que quedaron abiertos de antes
   documentos: [/* resúmenes de los firmados hoy, sin las fichas */],
   ajustes: { base, correoResguardo, telefonos, lugares, vientoFuerte },   // igual que en api/equipo

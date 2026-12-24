@@ -633,6 +633,7 @@ function vistaProtocolo(app, clave) {
   const vias = ['incendio', 'sismo', 'inundacion'].includes(clave) && viasEvacuacion(plan?.lugarId);
   const falta = clave === 'falta';
   const aviso = activa && avisoDe(app, activa);
+  const base = app.estado?.ajustes?.base;
   return {
     encabezado: encabezado({
       emergencia: true,
@@ -671,6 +672,18 @@ function vistaProtocolo(app, clave) {
           titulo: 'El aviso todavía no sale',
           texto:
             'Nadie más lo sabe todavía. Llama a Base o avisa por radio. Mientras, la app sigue intentando y el aviso sale primero.'
+        })
+      }
+      ${
+        aviso === 'sin-salir' &&
+        base?.telefono &&
+        boton({
+          texto: `Llamar a ${base.nombre || 'Base'}`,
+          icono: 'call',
+          tipo: 'destructivo',
+          medida: 'ruta',
+          ancho: true,
+          href: marcar(base.telefono)
         })
       }
       ${activa && p.limite && cuentaRegresiva(app, activa, p)}

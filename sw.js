@@ -9,7 +9,7 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = 'e006f89113cdc5d9';
+const VERSION = 'ace32a7e1323f681';
 const ARCHIVOS = {
   '/': 'dd97612c97e7f0df',
   '/admin': '61b5acecc7bf8a75',
@@ -93,14 +93,14 @@ const ARCHIVOS = {
   '/assets/js/equipo/pantallas/resto.js': '39063568a5257d77',
   '/assets/js/equipo/pantallas/terreno-comun.js': 'd17bf817b7830010',
   '/assets/js/equipo/pantallas/terreno-conteo.js': '892c1a4068f969cb',
-  '/assets/js/equipo/pantallas/terreno-emergencia.js': 'c384beb0bca12ada',
+  '/assets/js/equipo/pantallas/terreno-emergencia.js': '9b573cc3b20c6e8b',
   '/assets/js/equipo/pantallas/terreno-entrar.js': 'c72b3e8f28bf3cc6',
   '/assets/js/equipo/pantallas/terreno-hoy.js': '2438dc369963966c',
   '/assets/js/equipo/pantallas/terreno-locales.js': 'a580addb92818cfb',
   '/assets/js/equipo/pantallas/terreno-ruta.js': '259e5f898484ac50',
   '/assets/js/equipo/pantallas/terreno.js': '4a2e00b9ad1678ed',
   '/assets/js/equipo/ubicacion.js': '877a93b54ce80c82',
-  '/assets/js/familia/app.js': '8bfd767401c5e5da',
+  '/assets/js/familia/app.js': '577ac37860007caa',
   '/assets/js/familia/comun.js': '8a43c4e0dbc60124',
   '/assets/js/familia/pantallas/ahora.js': 'c02782d5dd6c814e',
   '/assets/js/familia/pantallas/avisos.js': '946cfa8cc12a6611',
