@@ -178,10 +178,9 @@ await activarAvisos({
 // y al abrir la app, renovarAvisos() con lo mismo
 
 await abrirPdf({ url: `/api/archivo?tipo=pdf&id=${did}`, nombre: titulo });
-await compartirEnlace({ titulo, texto, url }); // compartido | copiado | cancelado | fallo
 ```
 
-`elegirFoto`, `activarAvisos`, `abrirPdf` y `compartirEnlace` tienen que ser lo primero que pasa en el
+`elegirFoto`, `activarAvisos` y `abrirPdf` tienen que ser lo primero que pasa en el
 toque: después de otra espera, el iPhone los bloquea.
 
 ## Sin señal y versiones

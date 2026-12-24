@@ -9,7 +9,7 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = '619109bccfb97bf8';
+const VERSION = '215cae9fa3279687';
 const ARCHIVOS = {
   '/': 'dd97612c97e7f0df',
   '/admin': '61b5acecc7bf8a75',
@@ -46,7 +46,7 @@ const ARCHIVOS = {
   '/assets/js/base/api.js': 'da80c0becdf4481d',
   '/assets/js/base/avisos.js': '0c03fd520e35038e',
   '/assets/js/base/cola.js': '4db743ca260c9d17',
-  '/assets/js/base/compartir.js': '33d65dd6c21d27c9',
+  '/assets/js/base/compartir.js': 'a56dcda86bb4ab92',
   '/assets/js/base/firma-lienzo.js': '411fcc932b609f07',
   '/assets/js/base/foto.js': 'e3122a23bbb6195d',
   '/assets/js/base/guardado.js': '712b8579a476d9d1',
@@ -57,17 +57,17 @@ const ARCHIVOS = {
   '/assets/js/base/sonido.js': '9ad3ee702a8b2a8e',
   '/assets/js/base/ui.js': '3d2a66188ce869df',
   '/assets/js/base/vista.js': 'da4836c07d9ed3ca',
-  '/assets/js/comun/checklist.js': '750a7c3bc75c0ea3',
+  '/assets/js/comun/checklist.js': '3052199f6fa79110',
   '/assets/js/comun/clima.js': 'e1a89a1bd8cfca99',
   '/assets/js/comun/documento-vista.js': '66845a90d05d9616',
-  '/assets/js/comun/documentos-programa.js': 'b6626265011ec1f0',
+  '/assets/js/comun/documentos-programa.js': 'e284aea1487ab336',
   '/assets/js/comun/equipamiento-base.js': '6b03492ea9ddfc21',
   '/assets/js/comun/fechas.js': '73aa808b43dbc458',
   '/assets/js/comun/firma.js': 'bcf3c91c68e988ad',
   '/assets/js/comun/jornada.js': 'd10d07d877e3e976',
   '/assets/js/comun/programa.js': 'a5827567edd0ae49',
   '/assets/js/comun/protocolos.js': 'f1da95a2e77233a4',
-  '/assets/js/comun/registro.js': 'e6d8964af18521f3',
+  '/assets/js/comun/registro.js': '0aa92d8f5022547f',
   '/assets/js/comun/rut.js': '90fa4947731bd788',
   '/assets/js/comun/semana.js': '39c6ecfaab415ed8',
   '/assets/js/comun/telefonos.js': '0d2ee961db6286be',

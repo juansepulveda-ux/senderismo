@@ -28,22 +28,6 @@ export async function copiar(texto) {
   }
 }
 
-/**
- * Comparte un enlace con el menú del teléfono; en computador lo copia.
- * Devuelve 'compartido', 'copiado', 'cancelado' o 'fallo'.
- */
-export async function compartirEnlace({ titulo, texto, url }) {
-  if (navigator.share && plataforma().telefono) {
-    try {
-      await navigator.share({ title: titulo, text: texto, url });
-      return 'compartido';
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelado';
-    }
-  }
-  return (await copiar(texto ? `${texto}\n${url}` : url)) ? 'copiado' : 'fallo';
-}
-
 const nombreLimpio = nombre =>
   (nombre || 'documento')
     .replace(/\.pdf$/i, '')

@@ -6,23 +6,6 @@
 
 export const PROGRAMAS_JORNADA = ['Senderismo', 'Escalada', 'Otro'];
 
-// Roles que ofrece el formulario oficial para cada operador.
-export const ROLES_OPERADOR = [
-  { clave: 'jefe', titulo: 'Guía líder', oficial: 'Guía Líder' },
-  { clave: 'auxilios', titulo: 'Primeros auxilios', oficial: 'Primeros Auxilios' },
-  { clave: 'comunicaciones', titulo: 'Comunicaciones', oficial: 'Comunicaciones' },
-  { clave: 'equipos', titulo: 'Equipos', oficial: 'Equipos' },
-  { clave: 'asistente', titulo: 'Monitor', oficial: 'Monitor' },
-  { clave: 'otro', titulo: 'Otro', oficial: 'Otro' }
-];
-
-export const SECCIONES_JORNADA = [
-  { clave: 'general', titulo: 'Datos generales' },
-  { clave: 'horarios', titulo: 'Horarios reales' },
-  { clave: 'operacion', titulo: 'Condiciones y operación' },
-  { clave: 'cierre', titulo: 'Para cerrar' }
-];
-
 // soloCerro: el dato no existe en un día de muro, así que ahí no se exige.
 export const CAMPOS_JORNADA = [
   {

@@ -254,8 +254,6 @@ export const PUNTOS_SEGUIMIENTO = [
   }
 ];
 
-export const ESTADOS_SEGUIMIENTO = { si: 'Sí', pendiente: 'Pendiente', 'no-aplica': 'No aplica' };
-
 export function puntoChecklist(clave) {
   return PUNTOS_CHECKLIST.find(p => p.clave === clave) || null;
 }

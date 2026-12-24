@@ -68,9 +68,5 @@ export const DOCUMENTOS_PROGRAMA = [
   }
 ];
 
-export function documentoPrograma(id) {
-  return DOCUMENTOS_PROGRAMA.find(d => d.id === id) || null;
-}
-
 // Todo lo que hay que guardar en el teléfono para abrir los documentos sin señal.
 export const ARCHIVOS_SIN_CONEXION = DOCUMENTOS_PROGRAMA.flatMap(d => d.paginas);
