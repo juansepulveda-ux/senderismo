@@ -359,11 +359,13 @@ con(
       }
     });
     t.after(() => propio.cerrar());
-    const { pagina, contexto } = await abrir(t, '/equipo', {
+    // Una página sin app propia: así las únicas llamadas son las de esta cola.
+    const { pagina, contexto } = await abrir(t, '/privacidad', {
       desde: propio,
       sw: 'allow',
       permitir: [/ERR_INTERNET_DISCONNECTED|ERR_EMPTY_RESPONSE|ERR_CONNECTION/]
     });
+    await pagina.evaluate(() => navigator.serviceWorker.register('/sw.js'));
     const armar = () =>
       pagina.evaluate(async () => {
         const { configurarApi } = await import('/assets/js/base/api.js');
@@ -527,9 +529,9 @@ con('sin conexión: la app abre completa y /s/<enlace> entrega la de familias', 
 
   await contexto.setOffline(true);
   for (const [ruta, texto] of [
-    ['/equipo', 'Equipo'],
-    ['/equipo.html', 'Equipo'],
-    ['/s/abc123', 'Muro Mall Sport'],
+    ['/equipo', 'Equipo de instructores y administración'],
+    ['/equipo.html', 'Equipo de instructores y administración'],
+    ['/s/abc123', 'Tu teléfono está sin señal'],
     ['/admin', 'Administración'],
     ['/', 'Muro Mall Sport']
   ]) {

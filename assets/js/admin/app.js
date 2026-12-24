@@ -25,6 +25,7 @@ import {
 import { escuchar, html, montar } from '../base/vista.js';
 import { horaDe } from '../comun/fechas.js';
 import { pantallas as pantallasGestion } from './pantallas/gestion.js';
+import { franjaEmergencia, vigilarAlertas } from './pantallas/vivo-emergencia.js';
 import { pantallas as pantallasVivo } from './pantallas/vivo.js';
 
 const raiz = document.getElementById('app');
@@ -101,7 +102,9 @@ async function cargarPantalla() {
   if (!ver || !app.yo) return;
   const mio = ++turno;
   try {
-    const datos = await pedir(ver(ruta, app));
+    // `ver` da los parámetros de la consulta, o la promesa si la pantalla la pide a otra API.
+    const que = ver(ruta, app);
+    const datos = await (typeof que?.then === 'function' ? que : pedir(que));
     if (mio !== turno) return;
     app.datos = datos;
     app.error = null;
@@ -131,7 +134,8 @@ function dibujar() {
     libre || !falta
       ? definicion.vista(app, ruta)
       : app.error
-        ? errorCarga({ texto: mensajeDe(app.error), sinSenal: app.error.sinSenal })
+        ? html`<h1 class="font-headline text-headline-lg">${tituloDe(ruta)}</h1>
+            ${errorCarga({ texto: mensajeDe(app.error), sinSenal: app.error.sinSenal })}`
         : html`<h1 class="font-headline text-headline-lg">${tituloDe(ruta)}</h1>
             ${esqueleto({ tipo: 'lista' })}`;
   montar(
@@ -142,12 +146,21 @@ function dibujar() {
           activa: definicion.seccion,
           persona: { nombre: app.yo.nombre, cargo: 'Administración' },
           contadores: { inicio: app.vivo?.alertas?.length || 0 },
-          aviso: barraConexion({ ...estadoConexion(), hora: horaDe(estadoConexion().desde) }),
+          aviso: html`${franjaEmergencia(app, ruta)}${barraConexion({
+            ...estadoConexion(),
+            hora: horaDe(estadoConexion().desde),
+            cola: null // acá nada se guarda para después
+          })}`,
           contenido
         })
   );
   anterior = ruta;
   if (cambio) {
+    // En el teléfono el menú es una fila que se desliza: la sección abierta tiene que verse.
+    raiz.querySelector('nav [aria-current=page]')?.scrollIntoView({
+      block: 'nearest',
+      inline: 'center'
+    });
     definicion.alEntrar?.(app, ruta, raiz);
     cargarPantalla();
   }
@@ -184,6 +197,7 @@ async function cargarVivo() {
     }
   }
   dibujar();
+  vigilarAlertas(app);
 }
 
 const comunes = { reintentar: () => app.recargar() };
@@ -213,13 +227,20 @@ escuchar(
   { alFallar: falla => avisar(mensajeDe(falla), { tono: 'atencion' }) }
 );
 sondeo = consulta(cargarVivo, {
-  ritmo: () => (app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen ? 'rapido' : 'lento'),
+  ritmo: () =>
+    app.vivo?.emergencia || (app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen)
+      ? 'rapido'
+      : 'lento',
   alFallar(falla) {
     if (!app.vivo) app.error = falla;
     dibujar();
   }
 });
-alCambiarConexion(dibujar);
+alCambiarConexion(() => {
+  dibujar();
+  // Lo que no cargó por falta de señal se pide solo al volver.
+  if (app.conectado && app.error) cargarPantalla();
+});
 setInterval(() => document.visibilityState === 'visible' && dibujar(), 30_000);
 
 await registrarServicio({

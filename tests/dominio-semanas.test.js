@@ -328,6 +328,10 @@ test('ajustes: cada sección se revisa y no pisa a las demás', async () => {
   assert.ok(a.contactos.whatsapp);
   await falla(guardarAjustes('tiempo', { vientoFuerte: 0 }, ADMIN), 'viento', 400);
   await falla(guardarAjustes('constructor', {}, ADMIN), 'seccion', 400);
+  // Un lugar nuevo llega sin id: sale de su nombre.
+  const nuevo = { nombre: 'Cerro Prueba', tipo: 'cerro', encuentro: 'Muro Mall Sport' };
+  await guardarAjustes('lugares', [...a.lugares, nuevo], ADMIN);
+  assert.equal((await leerAjustes()).lugares.at(-1).id, 'cerro-prueba');
   await falla(guardarAjustes('lugares', [a.lugares[0]], ADMIN), 'lugar', 400);
   await falla(
     guardarAjustes(

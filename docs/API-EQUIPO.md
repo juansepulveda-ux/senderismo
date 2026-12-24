@@ -20,7 +20,7 @@ ejemplos usan personas inventadas; `…` y `// +4` indican que se cortó una lis
 
 - `GET /api/equipo?ver=…` para leer. `POST /api/equipo` con `{ accion, op, cuando, … }` para escribir.
 - Sirve la sesión del equipo (`cc_equipo`) o la de administración (`cc_admin`). Con las dos, manda la
-  del equipo.
+  del equipo. Administración llama a `/api/equipo?como=admin` para que solo cuente la suya.
 - Un error responde `{ error, codigo }` con su estado HTTP. `error` se muestra tal cual. `codigo`
   sirve para marcar el campo o decidir qué hacer.
 - `op`: texto único de 16 a 60 caracteres, uno por cada toque de botón (`nuevoOp()` de

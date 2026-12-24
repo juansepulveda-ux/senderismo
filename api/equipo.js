@@ -53,6 +53,12 @@ const LIMITES = {
 
 // → { app, actor, datos? }, o null
 async function sesionDe(req, res) {
+  // Las pantallas de administración piden «como=admin»: en ese navegador puede estar abierta
+  // también la app del equipo, y lo que haga administración tiene que quedar a su nombre.
+  if (req.query?.como === 'admin') {
+    const actor = await actorAdmin(req);
+    return actor && { app: 'admin', actor };
+  }
   let persona = null;
   const sigueValida = async d => Boolean((persona = await personaDeSesion(d)));
   const datos = await leerSesion(req, 'equipo', sigueValida, { res });

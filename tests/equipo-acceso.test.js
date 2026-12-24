@@ -245,3 +245,17 @@ test('con otra semana activa, la cola de la anterior cae en la suya', async () =
   assert.equal((await ver(s.c.pedro)).sinAsignar, true);
   await mal(s.c.pedro, 'evento', { tipo: 'agua', cuando: '2027-01-12T12:00:00.000Z' }, 400, 'cuando-viejo'); // prettier-ignore
 });
+
+test('con las dos sesiones en un navegador, «como=admin» deja lo hecho a nombre de administración', async () => {
+  const cookie = [
+    s.c.camila,
+    await entrar('admin', { clave: CLAVE_ADMIN, nombre: 'Rocío Vera' })
+  ].join('; ');
+  const yo = async query =>
+    (await pedir(api, { cookie, query: { ver: 'sesion', ...query } })).cuerpo.yo.tipo;
+  assert.equal(await yo(), 'equipo');
+  assert.equal(await yo({ como: 'admin' }), 'admin');
+  // Pedirlo no da permisos: sin sesión de administración no entra.
+  const sin = await pedir(api, { cookie: s.c.camila, query: { ver: 'sesion', como: 'admin' } });
+  assert.equal(sin.estado, 401);
+});

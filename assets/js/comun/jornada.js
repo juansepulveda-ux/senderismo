@@ -136,7 +136,7 @@ export const textoRatio = (guias, ninos) =>
 // Niños con que se calcula: los presentes o, antes de pasar lista, todos los inscritos.
 const ninosEsperados = (dia, ninos) =>
   Object.keys(dia?.asistencia || {}).length
-    ? enGrupo(dia) + sinMarcar(dia, ninos).length
+    ? (enGrupo(dia) || presentesDe(dia).length) + sinMarcar(dia, ninos).length
     : ninos.filter(n => n.activo !== false).length;
 
 // ---- Hitos y avisos a Base -----------------------------------------------------------------------
@@ -683,7 +683,11 @@ function tramosRuta(plan, dia, horaActual, terminada) {
   const linea = [hecho(sector ? 'Salieron a Jurassic' : 'Salieron al cerro', salida)];
   if (cumbre)
     linea.push(hecho(sector ? 'Llegaron al sector de escalada' : 'Llegaron a la cumbre', cumbre));
-  else if (!bajada && !llegada) linea.push(enCurso(lugarCumbre, horaCumbre));
+  else if (!bajada && !llegada)
+    linea.push(
+      enCurso(sector ? 'Camino a Jurassic' : 'Subiendo al cerro'),
+      falta(lugarCumbre, horaCumbre)
+    );
   if (llegada) linea.push(hecho('Llegaron a Mall Sport', llegada));
   else {
     if (bajada) linea.push(enCurso(sector ? 'De regreso' : 'Bajando'));

@@ -162,7 +162,8 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
     "tituloCorto": "Subiendo al cerro",
     "linea": [
       { "texto": "Salieron al cerro", "estado": "hecho", "hora": "09:02" },
-      { "texto": "Cumbre y colación", "estado": "ahora", "hora": "11:00" },
+      { "texto": "Subiendo al cerro", "estado": "ahora", "hora": null },
+      { "texto": "Cumbre y colación", "estado": "falta", "hora": "11:00" },
       { "texto": "Almuerzo en Mall Sport", "estado": "falta", "hora": "13:00" }
     ],
     "conteo": { "en": "2027-01-13T12:42:00.000Z", "n": 4, "total": 4 },
