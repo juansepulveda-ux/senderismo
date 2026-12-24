@@ -139,6 +139,7 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
         "docId": "dvqw3bmdde08",
         "corrigiendo": false
       },
+      "firmoReserva": false,
       "hoy": {
         "estado": "presente",
         "llego": "2027-01-13T11:06:00.000Z",
@@ -300,6 +301,7 @@ La ficha para llenarla. La primera vez viene con lo que ya se sabe de la inscrip
   "firmadaEn": null,
   "docId": null,
   "corrigiendo": false,
+  "previo": null,
   "datos": {
     "nombre": "Vicente Soto Pérez",
     "rut": "24123457-6",
@@ -341,6 +343,9 @@ La ficha para llenarla. La primera vez viene con lo que ya se sabe de la inscrip
   "porConfirmar": []
 }
 ```
+
+`previo`: `{ docId, en, nombre, rut, … }` si un apoderado ya firmó el documento de la reserva en la
+página web. Si confirma esa misma persona, `firmar-ficha` va con `firma: null`.
 
 `paso` es el primero que falta. `experiencia`: `primera`, `intermedia` o `avanzada`. En salud, `si`
 es `null` mientras no se responde. `versiones`: `[{ "docId", "en" }]`, una por firma.

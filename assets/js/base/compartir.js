@@ -28,12 +28,14 @@ export async function copiar(texto) {
   }
 }
 
-const nombreLimpio = nombre =>
+// Casi todo es PDF; lo que se firmó en la página web puede ser una imagen.
+const TIPOS = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png' };
+const nombreLimpio = (nombre, extension) =>
   (nombre || 'documento')
-    .replace(/\.pdf$/i, '')
+    .replace(/\.(pdf|jpg|png)$/i, '')
     .replace(/[\\/:*?"<>|]+/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim() + '.pdf';
+    .trim() + extension;
 
 /** Baja un PDF y lo devuelve como archivo, para compartirlo. */
 export async function bajar(url, nombre) {
@@ -44,14 +46,15 @@ export async function bajar(url, nombre) {
     anotarConexion(false);
     throw new ErrorApi(TEXTO_SIN_SENAL, { codigo: 'sin-senal' });
   }
-  if (!respuesta.ok || !/pdf/.test(respuesta.headers.get('content-type') ?? '')) {
+  const [tipo] = (respuesta.headers.get('content-type') ?? '').split(';');
+  if (!respuesta.ok || !Object.hasOwn(TIPOS, tipo)) {
     const datos = await respuesta.json().catch(() => null);
     throw new ErrorApi(datos?.error ?? 'No pudimos abrir el documento. Intenta de nuevo.', {
       estado: respuesta.status,
       codigo: datos?.codigo
     });
   }
-  return new File([await respuesta.blob()], nombreLimpio(nombre), { type: 'application/pdf' });
+  return new File([await respuesta.blob()], nombreLimpio(nombre, TIPOS[tipo]), { type: tipo });
 }
 
 /**

@@ -54,7 +54,10 @@ function tarjetaFicha(hijo, estado) {
     titulo: 'Ficha de inscripción',
     medida: 'title-lg',
     tono: abierta ? 'pendiente' : 'normal',
-    derecha: insignia({ texto: 'Sin firmar', tono: 'atencion' }),
+    derecha: insignia({
+      texto: hijo.firmoReserva ? 'Sin confirmar' : 'Sin firmar',
+      tono: 'atencion'
+    }),
     contenido: abierta
       ? html`<p class="font-body text-body-md text-light-on-surface-variant text-pretty">
             El equipo la revisa antes de salir. Toma unos 5 minutos.

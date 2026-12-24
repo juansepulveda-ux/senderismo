@@ -23,7 +23,7 @@ import { documentoParaPdf } from '../lib/documentos.js';
 import { AppError, errorRespuesta, fallar } from '../lib/http.js';
 import { esEnlace } from '../lib/ids.js';
 import { leerArchivo, leerFoto } from '../lib/media.js';
-import { nombreDeArchivo } from '../lib/pdf-documentos.js';
+import { nombreDeArchivo, tipoDeArchivo } from '../lib/pdf-documentos.js';
 import { actorDe, personaDeSesion } from '../lib/personas.js';
 import { k } from '../lib/redis.js';
 import { respaldo } from '../lib/respaldo.js';
@@ -123,7 +123,7 @@ const TIPOS = {
     const actor = await quienPide(req, query.s);
     const { doc, para } = await documentoParaPdf(query.id, actor);
     return enviar(res, await pdfCompleto(doc, para), {
-      tipo: 'application/pdf',
+      tipo: tipoDeArchivo(doc),
       nombre: nombreDeArchivo(doc),
       descargar: query.descargar === '1'
     });

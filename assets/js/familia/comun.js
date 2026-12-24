@@ -69,10 +69,14 @@ export function avisoFichas(estado) {
       return tarjeta({
         tono: 'pendiente',
         medida: 'title-lg',
-        titulo: `Falta firmar la ficha de ${h.corto}`,
+        titulo: `Falta ${h.firmoReserva ? 'completar' : 'firmar'} la ficha de ${h.corto}`,
         contenido: html`<p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Tiene su salud, quién lo retira y tu firma. El equipo la revisa antes de salir. Toma
-            unos 5 minutos.
+            ${
+              h.firmoReserva
+                ? 'Lo que firmaste al reservar ya está acá. Falta su salud, quién lo retira y confirmar.'
+                : 'Tiene su salud, quién lo retira y tu firma.'
+            }
+            El equipo la revisa antes de salir. Toma unos 5 minutos.
           </p>
           ${boton({
             texto: empezada ? 'Seguir con la ficha' : 'Llenar la ficha',

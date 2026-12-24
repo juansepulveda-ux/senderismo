@@ -59,6 +59,11 @@
 //               version: VERSION_TEXTOS, inicio, puntos: [{ titulo, texto }], cierre, aceptacion } }
 //                                                              // RIESGOS de textos-legales.js
 //
+// previo (lo que la familia firmó al reservar en la página web; el original es un archivo)
+//   { nino: { nombre }, bloque: 'Semana 2', reserva: 'id en la página', traidoEn: ISO,
+//     archivo: { aid, tipo: 'application/pdf'|'image/jpeg'|'image/png', peso, sha256 } }
+//   En una ficha confirmada con esa firma, datos.previa: { docId, en } dice cuál es.
+//
 // incidente
 //   { programa, bloque, guia: 'Camila Rivas', guiaContacto, ocurrio: ISO, lugar, comuna, region, sector,
 //     punto: { lat, lon } | null,                                // del teléfono del jefe de salida
@@ -92,6 +97,7 @@ export const TIPOS_DOCUMENTO = {
   checklist: 'Checklist de salida',
   registro: 'Registro de jornada',
   ficha: 'Ficha de inscripción y aceptación de riesgos',
+  previo: 'Documento firmado en la reserva',
   incidente: 'Registro de incidente',
   equipamiento: 'Revisión de equipamiento',
   evaluacion: 'Evaluación de guías'
@@ -904,7 +910,32 @@ function evaluacion(d, { dato }, _, doc) {
   };
 }
 
-const ARMADORES = { checklist, registro, ficha, incidente, equipamiento, evaluacion };
+// Lo que la familia firmó al reservar en la página web. El original es un archivo aparte: acá va de
+// dónde salió y su huella, para comprobar que es el mismo.
+function previo(d, { dato }, _, doc) {
+  const archivo = objeto(d.archivo);
+  return {
+    resultado: {
+      icono: 'check_circle',
+      tono: 'bien',
+      texto: 'Firmado al reservar',
+      detalle: 'El documento original está en el archivo'
+    },
+    secciones: [
+      seccion('Reserva', [
+        dato('Niño o niña', nombreDe(d.nino)),
+        dato('Semana', d.bloque),
+        dato('Apoderado', nombreDe(doc.firmadoPor)),
+        dato('Fecha de la reserva', mayuscula(instante(doc.creadoEn))),
+        dato('Número de reserva', '', txt(d.reserva)),
+        dato('Traído a la plataforma', mayuscula(instante(d.traidoEn))),
+        dato('Huella del archivo', '', txt(archivo.sha256))
+      ])
+    ]
+  };
+}
+
+const ARMADORES = { checklist, registro, ficha, previo, incidente, equipamiento, evaluacion };
 // Advertencia que va arriba del documento, según lo que contiene.
 function avisoConfidencial(tipo, datos, deFamilia) {
   if (tipo === 'ficha' || tipo === 'incidente')
@@ -919,18 +950,29 @@ function firmaDe(doc) {
   const nombre = nombreDe(quien);
   const cuando = instante(doc.creadoEn);
   const trazo = doc.firma && typeof doc.firma === 'object' ? doc.firma : null;
+  const antes = objeto(objeto(doc.datos).previa);
+  const reservada = fechaSimple(fechaDe(txt(antes.en) || null));
+  // Dónde está la firma cuando no se dibujó en este documento.
+  const enOtro =
+    doc.tipo === 'previo'
+      ? 'La firma está en el documento original.'
+      : txt(antes.docId) &&
+        `Confirmada por quien ya firmó el documento de la reserva${reservada && ` el ${reservada}`}. Su firma está en ese documento.`;
+  const verbo = doc.tipo === 'previo' || trazo ? 'Firmado' : 'Confirmado';
   return {
     trazo,
+    enOtro: (!trazo && enOtro) || '',
     nombre,
     // Viene ya tapado en la copia de la familia: «12.***.***-5» no se vuelve a formatear.
     rut: txt(quien.rut).includes('*') ? txt(quien.rut) : rutDe(quien.rut),
     cargo: txt(quien.cargo),
-    texto: !trazo
-      ? 'Documento sin firma'
-      : union(
-          [`Firmado por ${nombre || 'una persona sin nombre registrado'}`, hora(doc.creadoEn)],
-          ' a las '
-        ),
+    texto:
+      !trazo && !enOtro
+        ? 'Documento sin firma'
+        : union(
+            [`${verbo} por ${nombre || 'una persona sin nombre registrado'}`, hora(doc.creadoEn)],
+            ' a las '
+          ),
     cuando: mayuscula(cuando)
   };
 }
@@ -949,7 +991,9 @@ export function seccionesDeDocumento(documento) {
   const bajada =
     doc.tipo === 'ficha'
       ? union([nombreDe(objeto(datos.datos)), txt(datos.bloque)], ', ')
-      : union([mayuscula(fechaEntera(fecha)), lugar], ', ');
+      : doc.tipo === 'previo'
+        ? union([nombreDe(datos.nino), txt(datos.bloque)], ', ')
+        : union([mayuscula(fechaEntera(fecha)), lugar], ', ');
   return {
     titulo: txt(doc.titulo) || TIPOS_DOCUMENTO[doc.tipo] || 'Documento',
     bajada,
@@ -979,7 +1023,7 @@ const equipoPublico = equipo =>
 //   administración los revisa antes, porque pueden nombrar a otro niño.
 export function copiaParaFamilia(tipo, datos, { nid = null } = {}) {
   const d = objeto(datos);
-  if (tipo === 'ficha') return structuredClone(d);
+  if (tipo === 'ficha' || tipo === 'previo') return structuredClone(d);
   if (tipo === 'checklist')
     return structuredClone({
       ...elegir(d, [
@@ -1075,10 +1119,11 @@ export function documentoParaFamilia(documento) {
   if (!doc.familia || typeof doc.familia !== 'object') return null;
   const quien = objeto(doc.firmadoPor);
   // La ficha la firma la propia familia; los demás los firma alguien del equipo y su RUT se tapa.
-  const rut = doc.tipo === 'ficha' ? txt(quien.rut) : ocultarRut(quien.rut);
+  const deUnNino = ['ficha', 'previo'].includes(doc.tipo);
+  const rut = deUnNino ? txt(quien.rut) : ocultarRut(quien.rut);
   return {
     ...elegir(doc, ['id', 'tipo', 'titulo', 'fecha', 'lugar', 'creadoEn', 'firma', 'huella']),
-    ...(doc.tipo === 'ficha' && { nid: doc.nid }),
+    ...(deUnNino && { nid: doc.nid }),
     firmadoPor: { nombre: nombreDe(quien), cargo: txt(quien.cargo), rut },
     datos: doc.familia,
     copia: 'familia'

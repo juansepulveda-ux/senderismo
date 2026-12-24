@@ -320,6 +320,7 @@ function lectura(app, doc) {
           >${[d.firma.cargo, d.firma.rut && `RUT ${d.firma.rut}`].filter(Boolean).join(' · ')}</span
         >
         <span>${d.firma.cuando}</span>
+        ${d.firma.enOtro && html`<span>${d.firma.enOtro}</span>`}
       </div>
       ${
         d.pie.huella &&
@@ -343,7 +344,7 @@ function lectura(app, doc) {
       }
     </section>
     ${boton({
-      texto: 'Descargar PDF',
+      texto: doc.tipo === 'previo' ? 'Ver el original' : 'Descargar PDF',
       icono: 'download',
       tipo: 'secundario',
       accion: 'pdf',

@@ -5,6 +5,7 @@ import { enviar, pedir } from '../../base/api.js';
 import { nuevoOp } from '../../base/cola.js';
 import { valoresDe } from '../../base/vista.js';
 import { edad, esFecha } from '../../comun/fechas.js';
+import { esFirmaPrevia } from '../../comun/firma.js';
 import { formatearRut, validarRut } from '../../comun/rut.js';
 
 export const SECCIONES = { 1: 'datos', 2: 'salud', 3: 'retiro' };
@@ -42,6 +43,9 @@ export const autorizadoNuevo = () => ({
 });
 const paraServidor = (paso, seccion) =>
   paso === 3 ? { autorizados: seccion.autorizados.map(({ clave, ...a }) => a) } : seccion;
+
+/** Quien confirma ya firmó el documento de la reserva: no se le pide la firma otra vez. */
+export const yaFirmo = f => esFirmaPrevia(f.servidor?.previo, f.riesgos ?? {});
 
 export async function cargarFicha(app, nid) {
   const previa = fichas.get(nid);
@@ -333,7 +337,7 @@ export function revisar(f, paso, hoy) {
       formatearRut(r.apoderadoRut) === formatearRut(f.secciones[1].rut),
       'Firma con tu RUT, no con el del niño o la niña.'
     );
-    exigir('firma', !f.firma, 'Falta tu firma.');
+    exigir('firma', !f.firma && !yaFirmo(f), 'Falta tu firma.');
   }
   return e;
 }

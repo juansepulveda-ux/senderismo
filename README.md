@@ -43,6 +43,17 @@ clave `MODULOS_ERP_KEY` que ya usa Módulos. Con eso también se eligen los inst
 **Equipo → Elegir de SACRA** (tabla `team_members`, solo personas activas). Las clases tienen que ser de tipo CAMP y de la sucursal
 Muro Mall Sport.
 
+### Conectar las reservas de la página web
+
+Trae a los niños, su apoderado y el documento que ya firmaron al reservar, para no pedirles otra firma.
+Solo lee. En Vercel, **Settings → Environment Variables**, agrega:
+
+- `SUPABASE_URL`: la dirección del proyecto, como `https://codigo.supabase.co`.
+- `SUPABASE_SECRET_KEY`: una clave secreta creada solo para esto en Supabase, **Settings → API Keys**.
+  Lee toda la base: no va en el repositorio ni en un chat. Si se filtra, se borra ahí mismo.
+
+Después **Redeploy**, y en la plataforma: **Semanas → la semana → Niños → Reservas de la web**.
+
 ## Cómo funciona en terreno
 
 - **Ubicación:** la comparte el teléfono del jefe de salida, cuando lo activa, y se corta al llegar.

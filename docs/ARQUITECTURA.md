@@ -36,7 +36,8 @@ Prettier son solo herramientas de desarrollo. El CSS compilado se guarda en el r
 6. **Las claves de `modulosmuro` en Redis son de solo lectura** para esta plataforma.
 7. **El repositorio es público**: nada de datos reales de niños, familias, teléfonos personales ni
    claves. Las pruebas y la demostración usan personas inventadas.
-8. **Sin variables nuevas.** Solo `ADMIN_PASSWORD`. Lo demás se crea solo y vive en Redis.
+8. **Sin variables nuevas.** Solo `ADMIN_PASSWORD`. Lo demás se crea solo y vive en Redis. La excepción
+   son las reservas de la web: su clave lee toda esa base, así que va en Vercel y no en Redis.
 9. Toda hora se muestra en `America/Santiago`. Se guarda en ISO UTC.
 10. Un texto de usuario se escapa siempre. No hay `innerHTML` con datos sin pasar por `html```.
 
@@ -47,6 +48,7 @@ Prettier son solo herramientas de desarrollo. El CSS compilado se guarda en el r
 | `ADMIN_PASSWORD`                                                                            | La persona dueña, en Vercel. Mínimo 10 caracteres.         |
 | `KV_REST_API_URL`/`KV_REST_API_TOKEN` o `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` | Vercel, al conectar la base Redis de `modulosmuro`         |
 | `ERP_URL`, `ERP_MODULOS_KEY`                                                                | Opcionales. Si no están, se pegan una vez en Ajustes.      |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`                                                       | Opcionales. Para traer las reservas de la página web.      |
 | `DATA_NAMESPACE`, `MODULOS_NAMESPACE`                                                       | Opcionales. Por defecto `senderismo:v1` y `modulosmuro:v1` |
 
 Con `VERCEL_ENV=preview` el prefijo pasa a `senderismo:pruebas`, para que una rama de prueba no
@@ -184,6 +186,12 @@ RUT corresponde a hermanos de la misma semana, ve a todos.
   quitadas: [{ tipo, texto }],                         // alertas borradas al firmar de nuevo
   versiones: [{ docId, en }] }
 ```
+
+**Lo que ya se firmó al reservar.** `lib/reservas-web.js` trae de la página web (solo lectura) a los
+niños, su apoderado y el archivo que firmaron. Queda sellado como un documento `previo` del niño, con la
+fecha original y el sha256 del archivo, y en `nino.previo: { docId, en, nombre, rut }`. Si quien
+confirma la ficha es esa misma persona (mismo RUT), marca las casillas y confirma sin dibujar su firma:
+la ficha lleva `firma: null` y `datos.previa: { docId, en }`. Otra persona tiene que firmar.
 
 Si la familia corrige algo después de firmar, los cambios quedan en `correccion` y vale lo firmado
 hasta que firme otra vez: queda un documento nuevo y el anterior se conserva. También puede
@@ -368,10 +376,10 @@ minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entr
 ### 6.3 `api/admin` (cookie `cc_admin`)
 
 `POST entrar {clave, nombre}`. `GET ?ver=` `inicio` (en vivo: igual al estado del equipo más
-alertas), `semanas`, `semana&id=`, `ninos&id=`, `documentos&id=<sid|todas>`, `equipo`,
+alertas), `semanas`, `semana&id=`, `ninos&id=`, `reservas-web&id=`, `documentos&id=<sid|todas>`, `equipo`,
 `equipamiento`, `ajustes`, `auditoria`, `incidente&id=`, `sesion`. `POST`: `crear-semana`, `guardar-semana`, `guardar-dia`,
 `activar-semana`, `terminar-semana`, `renovar-enlace`, `sacra-clases`, `sacra-actualizar`,
-`guardar-nino`, `importar-lista`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
+`guardar-nino`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
 `restablecer-clave`, `guardar-certificado`, `guardar-item`, `revisar-item`,
 `firmar-revision`, `guardar-ajustes`, `probar-erp`, `quitar-erp`, `subir-documento`, `resguardo`,
 `compartir-incidente`, `familia-avisada`, `responder`, `leido`, `mensaje`, `foto`, `avisos`, `salir`.

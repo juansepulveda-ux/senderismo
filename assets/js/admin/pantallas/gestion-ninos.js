@@ -43,6 +43,7 @@ import {
   telefonoLegible
 } from './gestion-comun.js';
 import { abrirSacraSemana } from './gestion-sacra.js';
+import { pantallaReservas } from './gestion-reservas.js';
 
 const FICHA = {
   firmada: { texto: 'Firmada', tono: 'bien' },
@@ -195,6 +196,13 @@ const camposNino = d =>
 const porConfirmar = n =>
   n.porConfirmar && insignia({ texto: 'Por confirmar', tono: 'atencion', icono: 'call' });
 
+// Mientras no confirma la ficha, para saber que no hay que pedirle otra firma.
+const firmoAlReservar = n =>
+  n.activo &&
+  n.previo &&
+  n.ficha.estado !== 'firmada' &&
+  insignia({ texto: 'Firmó al reservar', tono: 'bien', icono: 'check' });
+
 function resumenDelNino(n) {
   const f = n.ficha;
   const entrada = n.acceso.ultima
@@ -208,6 +216,7 @@ function resumenDelNino(n) {
       ${insignia({ ...FICHA[f.estado], texto: `Ficha: ${minuscula(FICHA[f.estado].texto)}` })}
       ${!n.activo && insignia({ texto: 'Retirado', tono: 'apagado' })}
       ${n.origen === 'sacra' && insignia({ texto: 'Viene de SACRA', tono: 'apagado' })}
+      ${n.previo && insignia({ texto: 'Firmó al reservar', tono: 'bien', icono: 'check' })}
     </div>
     ${
       n.alertas.length > 0 &&
@@ -236,7 +245,7 @@ function resumenDelNino(n) {
       })
     }
     ${
-      (f.docId || n.recordatorio) &&
+      (f.docId || n.previo || n.recordatorio) &&
       html`<div class="flex flex-wrap gap-gutter-sm">
         ${
           f.docId &&
@@ -246,6 +255,16 @@ function resumenDelNino(n) {
             tipo: 'secundario',
             medida: 'corto',
             accion: 'ver-ficha'
+          })
+        }
+        ${
+          n.previo &&
+          boton({
+            texto: 'Ver lo que firmó al reservar',
+            icono: 'description',
+            tipo: 'secundario',
+            medida: 'corto',
+            accion: 'ver-previo'
           })
         }
         ${
@@ -342,6 +361,11 @@ function abrirNino(app, sid, nino) {
         abrirPdf({
           url: `/api/archivo?tipo=pdf&id=${nino.ficha.docId}`,
           nombre: `Ficha de ${nino.corto}`
+        }),
+      'ver-previo': () =>
+        abrirPdf({
+          url: `/api/archivo?tipo=pdf&id=${nino.previo.docId}`,
+          nombre: `Firma de la reserva de ${nino.corto}`
         }),
       async retirar() {
         await hoja.cerrar();
@@ -481,7 +505,7 @@ const listaNinos = ninos =>
               >`
           : html`<span class="text-attention">Sin apoderado</span>`,
         html`<span class="flex flex-col items-start gap-gutter-xs"
-          >${insignia(FICHA[n.ficha.estado])}${porConfirmar(n)}</span
+          >${insignia(FICHA[n.ficha.estado])}${porConfirmar(n)}${firmoAlReservar(n)}</span
         >`,
         html`<span class="${n.activo && n.acceso.puede ? 'whitespace-nowrap' : ''}"
           >${ingreso(n)}</span
@@ -507,7 +531,7 @@ const listaNinos = ninos =>
           detalleTono: n.activo && !n.acceso.puede ? 'atencion' : 'normal',
           extra: html`<span class="flex flex-wrap gap-gutter-xs">
               ${n.activo && insignia({ ...FICHA[n.ficha.estado], texto: `Ficha: ${minuscula(FICHA[n.ficha.estado].texto)}` })}
-              ${porConfirmar(n)}
+              ${porConfirmar(n)} ${firmoAlReservar(n)}
             </span>
             ${alertasCortas(n)}`,
           accion: 'abrir',
@@ -539,6 +563,13 @@ function vistaNinos(app) {
         accion: 'sacra'
       }),
       boton({
+        texto: 'Reservas de la web',
+        icono: 'description',
+        tipo: 'secundario',
+        medida: 'admin',
+        href: `${ruta}/ninos/reservas`
+      }),
+      boton({
         texto: 'Pegar una lista',
         icono: 'content_copy',
         tipo: 'secundario',
@@ -550,12 +581,23 @@ function vistaNinos(app) {
   });
   if (!ninos.length)
     return html`${cabeza}
-      <div class="grid md:grid-cols-3 gap-gutter-lg">
+      <div class="grid md:grid-cols-2 gap-gutter-lg">
         ${[
           {
             titulo: 'Traer desde SACRA',
             texto: 'Lo más rápido. Trae a los inscritos en las clases CAMP del Muro Mall Sport.',
             boton: { texto: 'Traer desde SACRA', icono: 'sync', accion: 'sacra' }
+          },
+          {
+            titulo: 'Reservas de la web',
+            texto:
+              'Trae a los niños con sus apoderados y el documento que ya firmaron al reservar.',
+            boton: {
+              texto: 'Ver las reservas',
+              icono: 'description',
+              href: `${ruta}/ninos/reservas`,
+              tipo: 'secundario'
+            }
           },
           {
             titulo: 'Pegar una lista',
@@ -830,5 +872,6 @@ export const pantallasNinos = {
       }
     })
   },
-  '/semanas/:id/ninos/lista': pantallaPegar
+  '/semanas/:id/ninos/lista': pantallaPegar,
+  '/semanas/:id/ninos/reservas': pantallaReservas
 };

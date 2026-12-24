@@ -163,6 +163,7 @@ function vista(app, ruta) {
                 })
               }
               <p class="font-body text-body-sm ${SUAVE} text-pretty">${d.firma.texto}</p>
+              ${d.firma.enOtro && html`<p class="font-body text-body-sm ${SUAVE} text-pretty">${d.firma.enOtro}</p>`}
               ${pares(
                 [
                   { nombre: 'RUT', valor: d.firma.rut },

@@ -264,7 +264,7 @@ function vistaDia(app, { params: { fecha } }) {
 
 const GRUPOS = {
   dia: { texto: 'Del día', tipos: ['checklist', 'registro'] },
-  fichas: { texto: 'Fichas', tipos: ['ficha'] },
+  fichas: { texto: 'Fichas', tipos: ['ficha', 'previo'] },
   incidentes: { texto: 'Incidentes', tipos: ['incidente'] }
 };
 

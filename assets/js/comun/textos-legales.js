@@ -95,6 +95,7 @@ export const PRIVACIDAD = {
       parrafos: [
         'De tu hijo o hija: nombre, RUT, fecha de nacimiento, nacionalidad, experiencia y los datos de salud que tú escribes en la ficha.',
         'De la familia: nombre, RUT, teléfono y correo de los apoderados, dirección, contacto de emergencia, personas autorizadas a retirar y tu firma.',
+        'Si reservaste en la página web: lo que escribiste ahí y el documento que firmaste.',
         'Del campamento: asistencia, a qué hora y a quién se entregó, mensajes, fotos si las autorizas, y los documentos firmados del día.'
       ]
     },

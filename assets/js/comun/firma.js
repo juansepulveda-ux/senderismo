@@ -1,6 +1,25 @@
 // Firma hecha con el dedo: { w, h, trazos: [[x,y,x,y,…], …] } con enteros (contrato 5.6).
 // Módulo puro: lo usan el servidor (validar, dibujar en el PDF) y las pantallas (dibujar en SVG).
 
+import { limpiarRut } from './rut.js';
+import { claveNombre } from './semana.js';
+
+const documento = v =>
+  limpiarRut(v) ||
+  String(v ?? '')
+    .replace(/[\s.-]/g, '')
+    .toUpperCase();
+
+/**
+ * ¿Quien confirma es la misma persona que firmó el documento de la reserva? previo: { nombre, rut },
+ * de nino.previo. La firma de otra persona no vale por la suya.
+ */
+export const esFirmaPrevia = (previo, { apoderado, apoderadoRut } = {}) =>
+  Boolean(previo) &&
+  (previo.rut
+    ? documento(previo.rut) === documento(apoderadoRut)
+    : claveNombre(previo.nombre) === claveNombre(apoderado));
+
 export const limitesFirma = Object.freeze({
   trazos: 60,
   puntos: 4000,

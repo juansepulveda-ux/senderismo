@@ -46,6 +46,7 @@ import {
 } from '../lib/ninos.js';
 import { guardarCertificado } from '../lib/personas.js';
 import { k } from '../lib/redis.js';
+import { traerReserva, verReservas } from '../lib/reservas-web.js';
 import { conexion, probarConexion } from '../lib/sacra.js';
 import {
   crearSemana,
@@ -86,6 +87,7 @@ const VER = {
   semanas: (q, { origen }) => verSemanas(origen),
   semana: (q, { origen }) => verSemana(q.id, origen),
   ninos: (q, { origen }) => verNinos(q.id, origen),
+  'reservas-web': q => verReservas(q.id),
   documentos: async q => verDocumentos(q.id || (await semanaActiva())?.id || 'todas'),
   incidente: q => verIncidente(q.id),
   equipo: () => verEquipo(),
@@ -186,6 +188,7 @@ const ACCIONES = {
       : agregarNino(c.id, objeto(c.nino), actor, { op }),
   'confirmar-ficha': (c, { actor, op }) => confirmarFicha(c.id, c.nid, c, actor, { op }),
   'importar-lista': lista,
+  'traer-reserva': (c, { actor, op }) => traerReserva(c.id, c.reserva, actor, { op }),
   'retirar-nino': (c, { actor, op }) => retirarNino(c.id, c.nid, actor, { op, motivo: c.motivo }),
   'reponer-nino': (c, { actor, op }) => reponerNino(c.id, c.nid, actor, { op }),
 

@@ -447,6 +447,21 @@ export const EJEMPLOS_DATOS = {
     firmadoPor: { id: 'p1', nombre: 'Paula Soto', rut: '11111111-1', cargo: 'Mamá' },
     datos: datosFicha
   },
+  previo: {
+    id: 'd000000previ',
+    titulo: 'Documento firmado en la reserva',
+    fecha: '2026-11-12',
+    nid: 'n1',
+    creadoEn: '2026-11-12T15:20:00.000Z',
+    firmadoPor: { id: null, nombre: 'Paula Soto', rut: '11111111-1', cargo: 'Apoderado' },
+    datos: {
+      nino: { nombre: 'Martina Soto Pérez' },
+      bloque: 'Semana 2',
+      reserva: 'reserva-de-prueba',
+      traidoEn: '2027-01-05T14:00:00.000Z',
+      archivo: { aid: 'a00000000001', tipo: 'application/pdf', peso: 1000, sha256: 'a'.repeat(64) }
+    }
+  },
   incidente: {
     id: 'd00incidente',
     titulo: 'Registro de incidente',

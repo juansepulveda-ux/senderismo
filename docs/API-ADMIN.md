@@ -239,6 +239,23 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
   `false`: se puede cambiar el resto, pero no el tipo ni el lugar.
 - `personas` incluye a quien ya no está activo si tiene un día asignado esta semana.
 
+### `ver=reservas-web&id=`
+
+Las reservas de la página web para elegir qué traer a la semana `id`. Se leen de Supabase en el momento
+(`SUPABASE_URL` y `SUPABASE_SECRET_KEY`); sin ellas responde `conectada: false`.
+
+```js
+{
+  semana: { id, nombre, desde, hasta }, conectada: true,
+  sugerida: 'Semana 2',             // la de igual nombre, o null
+  grupos: [{ titulo: 'Semana 2', fechas: '11 al 15 de enero', reservas: [{
+    id, en, pagada: true, apoderado: 'Paula Soto', conDocumento: true,
+    lista: false,                   // true: ya se trajo completa
+    avisos: [], ninos: [{ nombre, estado: 'nuevo' }]   // nuevo | esta | traido
+  }] }]
+}
+```
+
 ### `ver=ninos&id=`
 
 ```js
@@ -250,6 +267,8 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
     origen: 'manual',               // manual | sacra
     sacraId: null, editado: ['nombre'],   // lo corregido a mano: SACRA no lo pisa
     faltaEnSacra: null,             // o la fecha desde que ya no aparece
+    previo: { docId, en, nombre, rut },   // solo si firmó al reservar en la página web
+    reservas: ['id'],               // las que ya se trajeron, para no repetirlas
     apoderados: [{ id: 'p1', nombre: 'Paula Soto', relacion: 'Mamá', telefono: '+56911111111', correo: null, rut: '12000001-2' }],
     activo: true, retiradoEn: null, nota: '', creadoEn: '…', agregadoPor: 'admin',
     ficha: { estado: 'pendiente', paso: 1, firmadaPor: null, firmadaEn: null, docId: null, corrigiendo: false },
@@ -499,6 +518,7 @@ niños sigue igual. Nada más depende de SACRA. Lo corregido a mano no se pisa n
 | `guardar-nino`   | `id, nid, nino`              |                                              | iguales; en `nino` va solo lo que cambió                                   |
 | `retirar-nino`   | `id, nid, motivo?`           |                                              | 409 `presente`: hoy está con el equipo y todavía no se entrega             |
 | `reponer-nino`   | `id, nid`                    |                                              | 409 `cupo`                                                                 |
+| `traer-reserva`  | `id, reserva`                | `nuevos, completados, documento, avisos`     | 503 y 502 `web-…`: no se pudo leer la base o el documento                  |
 | `importar-lista` | `id, texto`                  | la vista previa (abajo)                      | 400 `lista`                                                                |
 | `importar-lista` | `id, texto, confirmar: true` | `agregados, repetidos, errores` (cantidades) | 400 `sin-nuevos`, 409 `cupo`                                               |
 

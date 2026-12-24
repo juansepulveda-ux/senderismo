@@ -184,6 +184,7 @@ function vistaDocumento(app, ruta) {
               <span class="font-body text-body-sm text-light-on-surface-variant"
                 >${v.firma.texto || v.firma.cuando}</span
               >
+              ${v.firma.enOtro && html`<span class="font-body text-body-sm text-light-on-surface-variant">${v.firma.enOtro}</span>`}
             </p>`
         })
       }

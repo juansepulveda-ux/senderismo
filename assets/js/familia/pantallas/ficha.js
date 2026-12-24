@@ -44,7 +44,8 @@ import {
   leerFormulario,
   MAXIMO_AUTORIZADOS,
   olvidarFicha,
-  revisar
+  revisar,
+  yaFirmo
 } from './ficha-datos.js';
 
 export { soltarFichas } from './ficha-datos.js';
@@ -309,7 +310,18 @@ const textoCompleto = () =>
     </div>`
   });
 
+const firmaDeReserva = previo =>
+  nota({
+    icono: 'check_circle',
+    tono: 'bien',
+    titulo: 'No tienes que firmar de nuevo',
+    texto: html`Tu firma está en el documento de la reserva, del ${fechaSinDia(fechaDe(previo.en))}.
+      Marca las casillas y confirma.
+      <a class="underline font-semibold" href="#/documento/${previo.docId}">Ver ese documento</a>`
+  });
+
 function paso4(f, app) {
+  const { previo } = f.servidor;
   const r = f.riesgos;
   const errores = f.errores[4] ?? {};
   return html`${tarjeta({
@@ -357,10 +369,20 @@ function paso4(f, app) {
       enTarjeta: true,
       extra: { ...anotar, autocomplete: 'off', maxlength: 40 }
     })}
-    ${cuadroFirma({
-      titulo: r.apoderado ? `Firma de ${r.apoderado}` : 'Tu firma',
-      error: errores.firma
-    })}`
+    ${
+      yaFirmo(f)
+        ? firmaDeReserva(previo)
+        : html`${
+            previo &&
+            nota({
+              texto: `El documento de la reserva lo firmó ${previo.nombre}. Como confirmas tú, firma acá.`
+            })
+          }
+          ${cuadroFirma({
+            titulo: r.apoderado ? `Firma de ${r.apoderado}` : 'Tu firma',
+            error: errores.firma
+          })}`
+    }`
   })}
   ${
     !app.conectado &&
@@ -464,7 +486,7 @@ function vistaPaso(app, { params }) {
     >
       ${cuerpo}
       <div class="flex flex-col gap-gutter-sm">
-        ${boton({ texto: paso === 4 ? 'Firmar y enviar' : 'Seguir', envia: true })}
+        ${boton({ texto: paso < 4 ? 'Seguir' : yaFirmo(f) ? 'Confirmar y enviar' : 'Firmar y enviar', envia: true })}
         ${
           correccion &&
           paso < 4 &&
@@ -643,13 +665,15 @@ function acciones(app, { params }) {
     repetir: () => cargarFicha(app, nid),
     'texto-completo': textoCompleto,
     anotar({ elemento, formulario }) {
+      const antes = paso === 4 && yaFirmo(f);
       leerFormulario(f, paso, formulario);
       anotarCambio(app, f, paso);
+      const otraFirma = paso === 4 && yaFirmo(f) !== antes;
       const grupo = elemento.closest('[data-campo]')?.dataset.campo;
       const tenia = f.errores[paso]?.[grupo];
       if (tenia) delete f.errores[paso][grupo];
       // Escribir no redibuja, salvo que cambie algo a la vista: en un teléfono lento se nota.
-      if (tenia || elemento.type === 'radio') app.dibujar();
+      if (tenia || otraFirma || elemento.type === 'radio') app.dibujar();
     },
     seguir({ formulario }) {
       leerFormulario(f, paso, formulario);
@@ -698,6 +722,7 @@ function acciones(app, { params }) {
     },
     async firmar({ formulario }) {
       leerFormulario(f, 4, formulario);
+      const confirma = yaFirmo(f);
       f.firma = f.lienzo?.valor() ?? f.firma;
       if (!revisarPaso()) return;
       if (navigator.onLine === false) return avisarSinSenal();
@@ -711,7 +736,7 @@ function acciones(app, { params }) {
           cuando: app.ahora().toISOString(),
           nid,
           riesgos: { ...f.riesgos, version: VERSION_TEXTOS },
-          firma: f.firma
+          firma: yaFirmo(f) ? null : f.firma
         });
       } catch (error) {
         if (error.sinSenal) return avisarSinSenal();
@@ -721,7 +746,7 @@ function acciones(app, { params }) {
       app.memoria.fichaFirmada = nid;
       await olvidarFicha(app, nid);
       app.rutas.ir(`#/ficha/${nid}`, { reemplazar: true });
-      avisar('Ficha firmada y enviada');
+      avisar(confirma ? 'Ficha confirmada y enviada' : 'Ficha firmada y enviada');
     }
   };
 }
@@ -759,6 +784,11 @@ export const pantallas = {
     alDibujar(app, { params }, raiz) {
       const f = fichaEn(params.nid);
       const cuadro = raiz.querySelector('[data-firma]');
+      if (f?.lienzo && !cuadro) {
+        // Cambió quién confirma y el cuadro ya no está.
+        f.lienzo.destruir();
+        f.lienzo = null;
+      }
       if (!f || !cuadro || f.lienzo) return;
       f.lienzo = activarFirma(raiz, {
         inicial: f.firma,
