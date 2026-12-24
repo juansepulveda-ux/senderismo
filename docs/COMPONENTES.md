@@ -205,3 +205,38 @@ servicio.revisar(); // al terminar la ruta
 Los datos no pasan por `sw.js`: `/api/` nunca se guarda ahí. Lo que tenga que verse sin señal se
 guarda con `guardado.guardar(clave, valor)` y se borra con `guardado.borrarDatos()` al salir, que
 deja intacta la cola.
+
+## Las pantallas del equipo y de administración
+
+`assets/js/equipo/app.js` y `assets/js/admin/app.js` ya tienen el armazón: sesión, estado, cola, rutas y
+barra de conexión. Las pantallas se agregan en `pantallas/` y no tocan el armazón.
+
+```js
+// equipo/pantallas/terreno.js y resto.js · admin/pantallas/vivo.js y gestion.js
+export const pantallas = {
+  '/ninos/:id': {
+    titulo: 'Ficha', // texto, o función de la ruta
+    pestana: 'ninos', // equipo: qué pestaña se marca. Sin esto no hay barra abajo
+    seccion: 'semanas', // administración: qué sección del menú se marca
+    oscuro: false, // equipo: modo ruta
+    ver: ruta => ({ ver: 'ninos', id: ruta.params.id }), // administración: qué pedir → app.datos
+    vista: (app, ruta) => ({ encabezado, contenido }), // administración: solo el contenido
+    acciones: (app, ruta) => ({ marcar: ({ datos }) => … }), // objeto o función
+    alEntrar(app, ruta, raiz) {}, // una vez, ya dibujada
+    alDibujar(app, ruta, raiz) {}, // después de cada dibujo: firma, mapa
+    alSalir(app, ruta) {} // soltar mapa, firma, pantalla encendida
+  }
+};
+// Solo equipo. Adelanta en pantalla lo que todavía está en la cola: cambia `estado` (una copia).
+export const locales = {
+  asistencia(estado, datos, item) {
+    estado.dia.asistencia[datos.nid] = { estado: datos.estado, en: item.cuando, por: item.de };
+  }
+};
+```
+
+- Una vista solo lee y devuelve HTML: se llama muchas veces (cada 30 segundos, con cada cambio). Lo que
+  dura mientras la app está abierta va en `app.memoria`.
+- Terreno: `app.hacer(accion, datos, { rotulo, urgente })`, por la cola. Firmar o lo que necesita la
+  respuesta: `app.enviar(accion, { op, … })`, con la misma `op` al reintentar.
+- `app.ahora()` en vez de `new Date()`: el reloj del teléfono puede estar malo.

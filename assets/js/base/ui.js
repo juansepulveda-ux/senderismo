@@ -1427,7 +1427,7 @@ export const pantallaCarga = (texto = 'Cargando…') =>
   </main>`;
 
 const SECCIONES_ADMIN = [
-  { id: 'hoy', texto: 'Hoy en vivo', icono: 'location_on' },
+  { id: 'inicio', texto: 'Hoy en vivo', icono: 'location_on' },
   { id: 'semanas', texto: 'Semanas', icono: 'schedule' },
   { id: 'documentos', texto: 'Documentos', icono: 'description' },
   { id: 'equipo', texto: 'Equipo', icono: 'group' },
@@ -1436,7 +1436,7 @@ const SECCIONES_ADMIN = [
 ];
 /**
  * Marco de administración: menú lateral en computador y fila de secciones arriba en teléfono.
- * persona: { nombre, cargo }. contadores: { hoy: 2 }.
+ * persona: { nombre, cargo }. contadores: { inicio: 2 }.
  */
 export const marcoAdmin = ({ activa, persona, contenido, aviso, contadores = {} }) => {
   const enlaces = clase => {
