@@ -27,13 +27,14 @@ import {
 } from '../base/ui.js';
 import { escuchar, montar } from '../base/vista.js';
 import { horaDe } from '../comun/fechas.js';
+import { locales as localesJornada, pantallas as pantallasJornada } from './pantallas/jornada.js';
 import { locales as localesResto, pantallas as pantallasResto } from './pantallas/resto.js';
 import { locales as localesTerreno, pantallas as pantallasTerreno } from './pantallas/terreno.js';
 import { crearUbicacion } from './ubicacion.js';
 
 const raiz = document.getElementById('app');
-const PANTALLAS = { ...pantallasTerreno, ...pantallasResto };
-const LOCALES = { ...localesTerreno, ...localesResto };
+const PANTALLAS = { ...pantallasTerreno, ...pantallasJornada, ...pantallasResto };
+const LOCALES = { ...localesTerreno, ...localesJornada, ...localesResto };
 const INGRESO = '/entrar';
 const INICIO = '#/hoy';
 

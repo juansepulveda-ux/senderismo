@@ -212,7 +212,7 @@ deja intacta la cola.
 barra de conexión. Las pantallas se agregan en `pantallas/` y no tocan el armazón.
 
 ```js
-// equipo/pantallas/terreno.js y resto.js · admin/pantallas/vivo.js y gestion.js
+// equipo/pantallas/terreno.js, jornada.js y resto.js · admin/pantallas/vivo.js y gestion.js
 export const pantallas = {
   '/ninos/:id': {
     titulo: 'Ficha', // texto, o función de la ruta
