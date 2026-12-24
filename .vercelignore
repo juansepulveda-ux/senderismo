@@ -1,0 +1,11 @@
+# Con «/» al principio: solo la carpeta de la raíz. Sin ella, «docs/» también dejaría fuera assets/docs.
+/docs/
+/tests/
+/scripts/
+/estilos/
+/salida/
+/.github/
+/README.md
+/env.example
+/tailwind.config.cjs
+/eslint.config.js

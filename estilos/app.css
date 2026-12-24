@@ -1,0 +1,339 @@
+/* Fuente del CSS. El archivo que usa la app es assets/css/app.css: se crea con «npm run css». */
+@font-face {
+  font-family: 'Montserrat';
+  src: url('/assets/fonts/montserrat.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('/assets/fonts/source-code-pro.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: theme('colors.light-surface');
+    color: theme('colors.light-on-surface');
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* El toque se nota con el estilo «presionado», no con el gris del navegador. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Al estirar la página se ve el fondo del documento: en modo ruta también es oscuro. */
+  html.modo-ruta {
+    background: theme('colors.dark-surface');
+    color: theme('colors.dark-on-surface');
+    color-scheme: dark;
+  }
+  html.modo-ruta body {
+    background: theme('colors.dark-surface');
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.light-primary');
+    outline-offset: 2px;
+  }
+  .modo-ruta :focus-visible {
+    outline-color: theme('colors.dark-primary');
+  }
+  /* El título recibe el foco al cambiar de pantalla: es para el lector, no lleva borde. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+  ::selection {
+    background: theme('colors.light-tertiary-container');
+    color: theme('colors.light-on-tertiary-container');
+  }
+}
+
+@layer components {
+  /* Reemplaza a .material-symbols-outlined: mismo comportamiento, pero en SVG. */
+  .icono {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  .boton {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .boton:active:not(:disabled),
+  .fila-tocable:active {
+    filter: brightness(0.94);
+  }
+  .boton-oscuro:active:not(:disabled) {
+    filter: brightness(1.25);
+  }
+  .fila-tocable:active {
+    background: theme('colors.light-surface-container-low');
+  }
+
+  /* Ocupado: mismo tamaño, sin texto y con una rueda. Lo pone escuchar() mientras se envía. */
+  .boton[aria-busy='true'] {
+    position: relative;
+    pointer-events: none;
+  }
+  .boton[aria-busy='true'] > * {
+    opacity: 0;
+  }
+  .boton[aria-busy='true']::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 10px);
+    top: calc(50% - 10px);
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+  }
+
+  /* Agranda la zona de toque de los controles bajos sin cambiar cómo se ven. */
+  .toque-amplio {
+    position: relative;
+  }
+  .toque-amplio::before {
+    content: '';
+    position: absolute;
+    inset: -6px -4px;
+  }
+
+  /* Pantalla de carga: la explicación aparece sola si la app no alcanzó a partir. */
+  .si-demora {
+    visibility: hidden;
+    animation: mostrar 0s 12s forwards;
+  }
+
+  .sin-barra {
+    scrollbar-width: none;
+  }
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Interruptor: una casilla de verdad con forma de interruptor. El color prendido es currentColor. */
+  .interruptor {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 24px;
+    border: 0;
+    border-radius: 9999px;
+    background: theme('colors.light-outline') none;
+    cursor: pointer;
+    transition: background-color 100ms ease-out;
+  }
+  .interruptor::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 100ms ease-out;
+  }
+  .interruptor:checked,
+  .interruptor:checked:hover,
+  .interruptor:checked:focus {
+    background: currentColor none;
+  }
+  .interruptor:checked::before {
+    transform: translateX(20px);
+  }
+  .interruptor:focus {
+    box-shadow: none;
+  }
+  .interruptor:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .opcion-si,
+  input:checked + .opcion > .opcion-no {
+    display: none;
+  }
+  input:checked + .opcion > .opcion-si {
+    display: inline-block;
+  }
+
+  /* Hojas y diálogos (<dialog>) */
+  .hoja,
+  .dialogo {
+    border: 0;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .hoja::backdrop,
+  .dialogo::backdrop {
+    background: rgb(30 27 23 / 0.55);
+  }
+  .hoja {
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+    animation: subir 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .hoja-cuerpo {
+    padding-top: 8px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .dialogo {
+    width: calc(100% - 32px);
+    max-width: 398px;
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: auto;
+    border-radius: 16px;
+    animation: aparecer 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .avisos-flotantes {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: calc(80px + max(10px, env(safe-area-inset-bottom)));
+    width: calc(100% - 32px);
+    max-width: 398px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  /* Con la barra para escribir abajo, sube para no taparla. */
+  body:has([data-clave='compositor']) > .avisos-flotantes {
+    bottom: calc(164px + max(10px, env(safe-area-inset-bottom)));
+  }
+  .aviso-flotante {
+    pointer-events: auto;
+    animation: subir-poco 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  dialog > .avisos-flotantes {
+    bottom: 24px;
+  }
+
+  /* Lienzo de firma: el dedo dibuja, la página no se mueve. */
+  .lienzo-firma {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+  }
+}
+
+@layer utilities {
+  /* Las clases de color ganan salvo aquí: un botón desactivado se ve igual sea del tipo que sea. */
+  .boton:disabled {
+    background-color: theme('colors.light-surface-container-high');
+    color: theme('colors.light-on-surface-variant');
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+  /* Error en un campo: lo pone campo() o mostrarErrores() con aria-invalid. */
+  input[aria-invalid='true'],
+  select[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-width: 2px;
+    border-color: theme('colors.attention');
+  }
+  .boton-oscuro:disabled {
+    background-color: theme('colors.dark-surface-container-high');
+    color: theme('colors.dark-outline');
+  }
+}
+
+/* El iPhone acerca la página al escribir en un campo de menos de 16 px. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@keyframes mostrar {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes subir {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes subir-poco {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* La rueda detenida parecería un error: queda como puntos fijos. */
+  .boton[aria-busy='true']::after {
+    animation: none;
+    border-style: dotted;
+    border-right-color: currentColor;
+  }
+}
+@media print {
+  nav,
+  .avisos-flotantes {
+    display: none !important;
+  }
+}
