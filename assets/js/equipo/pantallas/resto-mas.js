@@ -40,7 +40,10 @@ const seccion = (titulo, contenido, pie) =>
 // ------------------------------------------------------------------------------------- la persona
 
 const VENCE = {
-  vigente: (c, hoy) => [`Vigente hasta el ${fechaSola(c.vence, hoy)}`, 'normal'],
+  vigente: (c, hoy) => [
+    c.vence ? `Vigente hasta el ${fechaSola(c.vence, hoy)}` : 'No vence',
+    'normal'
+  ],
   'por-vencer': c => [
     c.dias === 0
       ? 'Vence hoy'

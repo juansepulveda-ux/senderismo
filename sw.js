@@ -9,7 +9,7 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = 'f12534cc672b57be';
+const VERSION = '070b614199b83a10';
 const ARCHIVOS = {
   '/': 'a01b99d205a784f4',
   '/admin': 'aad6cae3663b46dd',
@@ -24,11 +24,11 @@ const ARCHIVOS = {
   '/assets/img/icono-512.png': '6b3607a521c4c093',
   '/assets/js/admin/app.js': 'fa7b3e9c28939863',
   '/assets/js/admin/pantallas/gestion-ajustes.js': '0874c0b81c1829e4',
-  '/assets/js/admin/pantallas/gestion-certificados.js': '5dfaf554db8f21f9',
+  '/assets/js/admin/pantallas/gestion-certificados.js': '44c8de5f19f45cd0',
   '/assets/js/admin/pantallas/gestion-comun.js': '61d8ad1895436be4',
   '/assets/js/admin/pantallas/gestion-dia.js': 'd63693482314acd8',
   '/assets/js/admin/pantallas/gestion-equipamiento.js': '3cd64c4b43be44a2',
-  '/assets/js/admin/pantallas/gestion-equipo.js': 'd7a5cbf01a401b2e',
+  '/assets/js/admin/pantallas/gestion-equipo.js': 'bf0dcabef4a0ea6b',
   '/assets/js/admin/pantallas/gestion-inventario.js': '8b166090b4de0bbb',
   '/assets/js/admin/pantallas/gestion-ninos.js': 'c04853332cb9f6af',
   '/assets/js/admin/pantallas/gestion-reservas.js': 'd6783e79fbe0f796',
@@ -90,7 +90,7 @@ const ARCHIVOS = {
   '/assets/js/equipo/pantallas/resto-equipamiento.js': '5de4109ad863051b',
   '/assets/js/equipo/pantallas/resto-evaluacion.js': 'a7ba4af1989e47e1',
   '/assets/js/equipo/pantallas/resto-jornadas.js': '22f3564a0af013ad',
-  '/assets/js/equipo/pantallas/resto-mas.js': '743a80fe447bd284',
+  '/assets/js/equipo/pantallas/resto-mas.js': '58ab049b1b282d51',
   '/assets/js/equipo/pantallas/resto-protocolos.js': '84e6e28ea057eec4',
   '/assets/js/equipo/pantallas/resto.js': '39063568a5257d77',
   '/assets/js/equipo/pantallas/terreno-comun.js': 'd17bf817b7830010',

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { leer } from '../lib/almacen.js';
 import { carpeta } from '../lib/carpeta.js';
-import { ingresar, ponerClave } from '../lib/personas.js';
+import { certificadosDe, ingresar, ponerClave } from '../lib/personas.js';
 import { k } from '../lib/redis.js';
 import { crearServidor } from '../scripts/dev-server.js';
 import { CLAVE_ADMIN, cookieDe, entrar, prepararPrueba } from './ayuda.js';
@@ -146,6 +146,38 @@ test('corregir la fecha conserva el archivo; también se puede cambiar o quitar'
   assert.equal((await bajar({ tipo: 'certificado', tid, id: d.id })).estado, 404);
   // Lo reemplazado no se pierde.
   assert.equal((await bajar({ tipo: 'certificado', tid, id })).estado, 200);
+});
+
+test('un título no vence: siempre vigente, sin alertas, y no reemplaza a otro', async () => {
+  const tid = e.tids.camila;
+  const sinFecha = await hacer('guardar-certificado', { tid, tipo: 'Título' });
+  assert.deepEqual([sinFecha.estado, sinFecha.cuerpo.codigo], [400, 'vence']);
+  const a = await bien('guardar-certificado', nuevo(tid, { tipo: 'Título', vence: null }));
+  const b = await bien('guardar-certificado', nuevo(tid, { tipo: 'Título', vence: null }));
+  await bien('guardar-certificado', nuevo(tid));
+  const suyos = async () => {
+    const { certificados: todos } = (await leer(k('equipo'))).personas[tid];
+    return certificadosDe({ certificados: todos }, '2050-01-01');
+  };
+  assert.deepEqual(
+    (await suyos()).map(c => [c.tipo, c.vence, c.dias, c.estado]).slice(-2),
+    Array(2).fill(['Título', null, null, 'vigente'])
+  );
+  // Corregir solo el nombre no le inventa una fecha; también se le puede poner una, o sacarla.
+  const c = await bien('guardar-certificado', { tid, id: a.id, tipo: 'Título técnico' });
+  assert.equal((await suyos()).find(x => x.id === c.id).vence, null);
+  const d = await bien('guardar-certificado', { tid, id: b.id, vence: '2028-01-10' });
+  assert.equal((await suyos()).find(x => x.id === d.id).estado, 'vencido');
+  const f = await bien('guardar-certificado', { tid, id: d.id, vence: null });
+  assert.equal((await suyos()).find(x => x.id === f.id).estado, 'vigente');
+  const { trozos } = await carpeta('todas');
+  const zip = abrirZip(Buffer.concat(await Array.fromAsync(trozos)));
+  const planilla = [...(zip.entries?.() ?? Object.entries(zip))].find(([n]) =>
+    n.endsWith('certificados.csv')
+  );
+  assert.ok(
+    String(planilla[1].datos ?? planilla[1]).includes('"Título técnico";"No vence";"Vigente"')
+  );
 });
 
 test('solo administración llega a estos archivos', async () => {

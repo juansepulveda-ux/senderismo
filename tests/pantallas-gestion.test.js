@@ -237,7 +237,16 @@ describe('administración, configuración', { skip: saltar }, () => {
     await b.hoja.getByRole('button', { name: 'Ver el archivo' }).click();
     await b.hoja.locator('iframe[src^="blob:"], [data-accion=abrir-pdf]').first().waitFor();
     await b.keyboard.press('Escape');
-    await b.hoja.locator('[name=vence]').waitFor();
+    // Un título no vence: la fecha desaparece y se guarda sin ella.
+    const noVence = b.hoja.getByRole('checkbox', { name: /No vence/ });
+    await noVence.check();
+    await b.hoja.locator('[name=vence]').waitFor({ state: 'detached' });
+    await noVence.uncheck();
+    assert.equal(await b.hoja.locator('[name=vence]').inputValue(), '2030-01-10');
+    await noVence.check();
+    await b.hoja.getByRole('button', { name: 'Guardar' }).click();
+    await b.getByText('No vence, con su archivo').click();
+    assert.ok(await noVence.isChecked());
     await b.keyboard.press('Escape');
 
     await a.ir('/ajustes/sacra', 'Conexión con SACRA');

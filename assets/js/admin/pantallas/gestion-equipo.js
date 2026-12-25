@@ -646,7 +646,7 @@ function vistaPersonaSola(app, ruta) {
                 fila({
                   clave: c.id,
                   titulo: c.tipo,
-                  detalle: `${c.vence < dia ? 'Venció' : 'Vence'} el ${fechaConAnio(c.vence)}${c.archivo ? ', con su archivo' : ''}`,
+                  detalle: `${c.vence ? `${c.vence < dia ? 'Venció' : 'Vence'} el ${fechaConAnio(c.vence)}` : 'No vence'}${c.archivo ? ', con su archivo' : ''}`,
                   fin: insignia({
                     ...CERTIFICADO[c.estado],
                     texto:
@@ -664,7 +664,7 @@ function vistaPersonaSola(app, ruta) {
               { enTarjeta: true, etiqueta: 'Certificados' }
             )
           : parrafo(
-              'Todavía no hay certificados anotados. Agrega el de primeros auxilios y los demás que tenga, con su vencimiento.'
+              'Todavía no hay certificados anotados. Agrega el de primeros auxilios y los demás que tenga, como su título.'
             )
       })}
       ${tarjeta({

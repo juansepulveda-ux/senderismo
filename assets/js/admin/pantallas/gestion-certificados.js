@@ -5,6 +5,7 @@ import { abrirPdf, bajar } from '../../base/compartir.js';
 import {
   avisar,
   boton,
+  casilla,
   confirmar,
   esqueleto,
   fila,
@@ -271,6 +272,7 @@ export const abrirCertificado = (app, p, c) =>
     base: {
       tipo: c?.tipo ?? '',
       vence: c?.vence ?? '',
+      noVence: Boolean(c) && !c.vence,
       archivo: c?.archivo ? { nombre: c.archivo.nombre } : null
     },
     vista: d =>
@@ -281,15 +283,24 @@ export const abrirCertificado = (app, p, c) =>
         ejemplo: 'Ej.: WFR, primeros auxilios',
         extra: { maxlength: 80 }
       })}
-      ${campoDe(d, {
-        nombre: 'vence',
-        etiqueta: 'Fecha en que vence',
-        tipo: 'date',
-        ayuda: 'La app te avisa 30 días antes. Cuando lo renueve, cambia esta fecha.'
-      })}`,
+      ${casilla({
+        nombre: 'noVence',
+        texto: 'No vence, como un título',
+        marcada: d.noVence,
+        accion: 'no-vence'
+      })}
+      ${
+        !d.noVence &&
+        campoDe(d, {
+          nombre: 'vence',
+          etiqueta: 'Fecha en que vence',
+          tipo: 'date',
+          ayuda: 'La app te avisa 30 días antes. Cuando lo renueve, cambia esta fecha.'
+        })
+      }`,
     revisar: d => ({
       ...(!d.tipo.trim() && { tipo: 'Escribe qué certificado es.' }),
-      ...(!d.vence && { vence: 'Elige la fecha en que vence.' })
+      ...(!d.noVence && !d.vence && { vence: 'Elige la fecha en que vence, o marca que no vence.' })
     }),
     campos: { falta: 'tipo', largo: 'tipo' },
     pedido: (_, d) => [
@@ -298,7 +309,7 @@ export const abrirCertificado = (app, p, c) =>
         tid: p.id,
         ...(c && { id: c.id }),
         tipo: d.tipo,
-        vence: d.vence,
+        vence: d.noVence ? null : d.vence,
         ...pedidoArchivo(d, c)
       }
     ],
@@ -310,6 +321,10 @@ export const abrirCertificado = (app, p, c) =>
         const elegido = await elegirDeSacra(app, p);
         if (!elegido) return;
         b.datos.archivo = { sacraId: elegido.id, nombre: elegido.nombre };
+        dibujar();
+      },
+      'no-vence'({ elemento }) {
+        b.datos.noVence = elemento.checked;
         dibujar();
       },
       'ver-archivo': () => verArchivo(p, c),
