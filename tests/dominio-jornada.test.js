@@ -14,6 +14,7 @@ import {
   etaSugerida,
   faseDe,
   puntosChecklist,
+  ninosPorGuia,
   ratioCumple,
   requisitosCierre,
   requisitosSalida,
@@ -120,7 +121,7 @@ test('fases de un día de cerro y de uno en el muro', () => {
   );
 });
 
-test('1 guía cada 6 niños', () => {
+test('1 guía cada 6 niños, y cada 5 en roca', () => {
   assert.deepEqual(
     [
       [3, 18],
@@ -129,9 +130,13 @@ test('1 guía cada 6 niños', () => {
       [2, 13],
       [0, 0],
       [1, 0]
-    ].map(([g, n]) => ratioCumple(g, n)),
+    ].map(([g, n]) => ratioCumple(g, n, ninosPorGuia({ lugarId: 'mall-sport' }))),
     [true, false, true, false, false, true]
   );
+  const roca = { lugarId: 'jurassic' };
+  assert.equal(ninosPorGuia(roca), 5);
+  assert.equal(ninosPorGuia(roca, { tipoReal: 'muro' }), 6);
+  assert.equal(ratioCumple(3, 16, ninosPorGuia(roca)), false);
 });
 
 test('requisitos para salir: dicen qué falta y nombran al niño sin ficha', () => {

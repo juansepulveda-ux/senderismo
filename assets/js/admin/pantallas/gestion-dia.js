@@ -17,7 +17,7 @@ import {
 } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
 import { fechaLarga } from '../../comun/fechas.js';
-import { guiasNecesarios } from '../../comun/jornada.js';
+import { guiasNecesarios, ninosPorGuia } from '../../comun/jornada.js';
 import { NOMBRES_HITOS } from '../../comun/programa.js';
 import { FUNCIONES, cuantos, faltasDeDia } from '../../comun/semana.js';
 import {
@@ -236,11 +236,13 @@ const FUNCION = {
 function tarjetaEquipo(f, d, solo) {
   const puestos = Object.fromEntries(d.equipo.map(p => [p.id, p]));
   const cerro = d.tipo === 'cerro';
+  const tope = ninosPorGuia(d);
+  const necesarios = guiasNecesarios(f.ninos, tope);
   const faltan = [
     ...faltasDeDia({ tipo: d.tipo, equipo: d.equipo }),
-    ...(cerro && d.equipo.length && guiasNecesarios(f.ninos) > d.equipo.length
+    ...(cerro && d.equipo.length && necesarios > d.equipo.length
       ? [
-          `Con ${cuantos(f.ninos, 'niño', 'niños')} tienen que ir ${guiasNecesarios(f.ninos)} personas del equipo: 1 cada 6`
+          `Con ${cuantos(f.ninos, 'niño', 'niños')} tienen que ir ${necesarios} personas del equipo: 1 cada ${tope}`
         ]
       : [])
   ];

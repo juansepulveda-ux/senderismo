@@ -175,7 +175,7 @@ function arregloDe(app, clave) {
 }
 
 const EXPLICACION = {
-  ratio: 'Se marca solo al cerrar la lista, con 1 guía cada 6 niños.',
+  ratio: 'Se marca solo al cerrar la lista, con 1 guía cada 6 niños, o cada 5 en roca.',
   fichas: 'Se marca solo cuando firman las familias de los niños presentes.',
   roles: 'Se marca solo cuando cada función tiene a alguien.',
   tiempo: 'Se marca solo al consultar el tiempo de hoy.'

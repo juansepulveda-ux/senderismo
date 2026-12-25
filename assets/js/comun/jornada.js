@@ -23,7 +23,15 @@ import {
   nombrePila
 } from './semana.js';
 
-export const NINOS_POR_GUIA = 6; // PPMR 2.7 y ficha técnica: 1 guía cada 6 participantes.
+// PPMR 2.7 y ficha técnica: 1 guía cada 6 participantes. En roca, SERNATUR fija un máximo de 5 (NCh3018:2025,
+// 6.1.2, obligatoria por la Res. Ex. 271 de 2026). Si ese día se queda en el muro, vuelve a ser 6.
+const NINOS_POR_GUIA = 6;
+const NINOS_POR_GUIA_ROCA = 5;
+const LUGARES_ROCA = ['jurassic'];
+export const ninosPorGuia = (plan, dia) =>
+  LUGARES_ROCA.includes(plan?.lugarId) && dia?.tipoReal !== 'muro'
+    ? NINOS_POR_GUIA_ROCA
+    : NINOS_POR_GUIA;
 export const HITOS = ['salida', 'cumbre', 'bajada', 'llegada'];
 export const MURO = 'Muro Mall Sport';
 export const TEXTO_CIERRE = 'Terminó la jornada. Ya puedes ver los documentos de hoy.';
@@ -126,8 +134,10 @@ export function ultimaPausa(dia) {
 
 // ---- Guías ---------------------------------------------------------------------------------------
 
-export const guiasNecesarios = ninos => Math.ceil(ninos / NINOS_POR_GUIA);
-export const ratioCumple = (guias, ninos) => guias > 0 && guias >= guiasNecesarios(ninos);
+// tope: niños por guía ese día, de ninosPorGuia().
+export const guiasNecesarios = (ninos, tope) => Math.ceil(ninos / tope);
+export const ratioCumple = (guias, ninos, tope) =>
+  guias > 0 && guias >= guiasNecesarios(ninos, tope);
 
 // Para el registro de jornada: «1 guía cada 5 niños».
 export const textoRatio = (guias, ninos) =>
@@ -211,17 +221,18 @@ function requisitoEquipo(plan, dia, ninos) {
   const guias = equipoDe(plan).length;
   const n = ninosEsperados(dia, ninos);
   const sinRol = funcionesFaltantes(plan).map(f => f.toLowerCase());
-  const faltan = guiasNecesarios(n) - guias;
+  const tope = ninosPorGuia(plan, dia);
+  const faltan = guiasNecesarios(n, tope) - guias;
   const conteo = `${cuantos(guias, 'guía', 'guías')} para ${cuantosNinos(n)}`;
-  let detalle = `${conteo}. Cumple 1 cada ${NINOS_POR_GUIA}.`;
+  let detalle = `${conteo}. Cumple 1 cada ${tope}.`;
   if (!jefeDe(plan)) detalle = 'Falta asignar jefe de salida.';
   else if (faltan > 0)
-    detalle = `${conteo}. ${faltan === 1 ? 'Falta 1 guía' : `Faltan ${faltan} guías`}: el mínimo es 1 cada ${NINOS_POR_GUIA}.`;
+    detalle = `${conteo}. ${faltan === 1 ? 'Falta 1 guía' : `Faltan ${faltan} guías`}: el mínimo es 1 cada ${tope}.`;
   else if (sinRol.length) detalle = `Falta asignar ${enLista(sinRol)}.`;
   return {
     clave: 'equipo',
     texto: 'Equipo y roles',
-    ok: Boolean(jefeDe(plan)) && ratioCumple(guias, n) && !sinRol.length,
+    ok: Boolean(jefeDe(plan)) && ratioCumple(guias, n, tope) && !sinRol.length,
     detalle
   };
 }
@@ -287,7 +298,7 @@ export function puntosChecklist({ plan, dia, ninos, excepcionFichas }) {
   const resumen = resumenTiempo(tiempo);
   const automaticos = {
     ratio: {
-      ok: ratioCumple(guias, n) && asistencia.ok,
+      ok: ratioCumple(guias, n, ninosPorGuia(plan, dia)) && asistencia.ok,
       detalle:
         `${cuantos(guias, 'guía', 'guías')} para ${cuantosNinos(n)}` +
         (asistencia.ok ? '' : '. Falta cerrar la lista')

@@ -241,7 +241,7 @@ En un día de cerro hay **un jefe de salida y los demás son asistentes**. Adem�
 reparten tres funciones que pide el protocolo: primeros auxilios, comunicaciones y equipos.
 
 **Requisitos para salir al cerro** (el servidor los exige, no solo la pantalla): jefe de salida y
-funciones asignadas; al menos 1 guía cada 6 niños presentes; asistencia cerrada; fichas firmadas de
+funciones asignadas; al menos 1 guía cada 6 niños presentes (cada 5 en Jurassic, por la norma de escalada en roca); asistencia cerrada; fichas firmadas de
 todos los presentes (o excepción con motivo escrito, que queda en el documento); 12 puntos del
 checklist; decisión firmada. En días de muro solo se exige asistencia y, al final, entrega y
 registro de jornada.

@@ -1,0 +1,1574 @@
+% Documentos oficiales del Climbing Camp, versión genérica (sirve para cualquier temporada).
+% Lo único que se completa cada vez está en «DATOS QUE SE COMPLETAN». Vacío = queda la línea para
+% escribir a mano. Compilar con pdflatex, dos veces.
+%   1 FTA · 2 PPMR · 3 PRE · 4 PME · 5 REC (con ficha bilingüe) · 6 RTP · 7 PDO · 8 PCC
+\documentclass[9pt, letterpaper, twocolumn]{extarticle}
+
+% --- Links y QR ---
+\usepackage[hidelinks]{hyperref}
+\usepackage{qrcode}
+
+% --- Configuración de Idioma y Fuente ---
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\usepackage{tgcursor}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{dblfloatfix} % mejora colocación de floats doble columna
+
+% --- Autoref en español (Tabla/Figura/Sección) ---
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+}
+\addto\extrasspanish{\def\tableautorefname{Tabla}}
+\providecommand*{\figureautorefname}{Figura}
+\providecommand*{\sectionautorefname}{Sección}
+\providecommand*{\subsectionautorefname}{Sección}
+\providecommand*{\subsubsectionautorefname}{Sección}
+
+% --- Márgenes y Diseño ---
+\usepackage{geometry}
+\geometry{includehead, top=0.6cm, bottom=1.5cm, left=1.3cm, right=1.3cm}
+\usepackage{parskip}
+\setlength{\parskip}{4pt}
+\setlength{\columnsep}{0.8cm}
+\raggedbottom
+
+% --- Gráficos ---
+\usepackage{graphicx}
+\usepackage{amssymb}
+
+% --- Colores ---
+\usepackage{xcolor}
+\definecolor{primaryColor}{RGB}{0, 51, 102}
+\definecolor{grayBg}{RGB}{240, 240, 240}
+
+% Matriz de riesgo
+\usepackage{colortbl}
+\definecolor{riesgoBajo}{RGB}{144, 238, 144}
+\definecolor{riesgoMedio}{RGB}{255, 255, 153}
+\definecolor{riesgoAlto}{RGB}{255, 165, 0}
+\definecolor{riesgoCritico}{RGB}{255, 102, 102}
+
+% --- Tablas y Listas ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=2pt, leftmargin=1.2em}
+\setlist[enumerate]{noitemsep, topsep=2pt, leftmargin=1.2em}
+
+% --- Forzar tablas donde van ---
+\usepackage{float}
+
+% --- Cajas y Títulos ---
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+
+% =========================
+% NUMERACIÓN CONSISTENTE
+% Sección: 1.0, 2.0, 3.0...
+% Sub-sección: 1.1, 1.2...
+% =========================
+\renewcommand{\thesection}{\arabic{section}.0}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+
+% Tablas/figuras reinician por documento (StartDoc), numeración simple
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+% Estilo de títulos
+\titleformat{\section}{\color{primaryColor}\small\bfseries\uppercase}{\thesection}{0.6em}{}[\hrule]
+\titleformat{\subsection}{\color{primaryColor}\small\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\color{primaryColor}\footnotesize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{1pt}
+
+% --- Encabezados ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\includegraphics[width=4.2cm]{logo.png}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\setlength{\headheight}{0.85cm}
+\setlength{\headsep}{0.45cm}
+
+% =========================
+% DATOS QUE SE COMPLETAN
+% =========================
+\newcommand{\Version}{VerB}
+\newcommand{\Elaboro}{}            % quién lo elaboró
+\newcommand{\Aprobo}{}             % nombre de quien aprueba en prevención de riesgos
+\newcommand{\FechaAprobacion}{}    % por ejemplo 28-12-2026
+\newcommand{\RegistroSernatur}{}   % número de inscripción del prestador
+\newcommand{\Poliza}{}             % compañía y número de póliza
+\newcommand{\JefeDeGuias}{}
+\newcommand{\Base}{}               % quién hace de Base y su teléfono
+
+\newcommand{\Vacio}{}
+\newcommand{\Dato}[2]{\ifx#1\Vacio\rule[-1pt]{#2}{0.4pt}\else #1\fi}
+\newcommand{\Linea}[1]{\rule[-1pt]{#1}{0.4pt}}
+
+% --- Macros consistentes ---
+\newcommand{\SetDocHeader}[3]{%
+  \fancyhead[R]{\scriptsize #1}%
+  \fancyfoot[L]{\scriptsize #2}%
+  \fancyfoot[C]{\scriptsize Página \thepage\ de \pageref{#3}}%
+}
+
+\newcommand{\StartDoc}[4]{%
+  \clearpage
+  \setcounter{page}{1}%
+  \setcounter{table}{0}%
+  \setcounter{figure}{0}%
+  \setcounter{section}{\numexpr#1-1\relax}%
+  \SetDocHeader{#2}{#3}{#4}%
+}
+
+\newcommand{\DocTitle}[2]{%
+\vspace*{-0.1cm}
+\begin{center}
+{\large \textbf{\color{primaryColor}#1}\par}\vspace{0.1cm}
+{\normalsize \textbf{#2}}\\[0.1cm]
+\end{center}
+\vspace{0.2cm}
+}
+
+\newcommand{\ControlDocumentalBox}{%
+\begin{tcolorbox}[colback=white, colframe=primaryColor, title=Control documental, boxrule=0.5pt]
+\footnotesize
+\textbf{Elaboró:} \Dato{\Elaboro}{4.5cm}\\[3pt]
+\textbf{Aprobó} (Prevención de Riesgos): \Dato{\Aprobo}{3.6cm}\\[3pt]
+\textbf{Fecha de aprobación:} \Dato{\FechaAprobacion}{2.2cm} \quad \textbf{Firma:} \Linea{2cm}\\[3pt]
+\textbf{Vigencia:} rige desde su aprobación y hasta que lo reemplace una versión nueva. Se revisa antes de cada temporada, después de un incidente y cuando cambian un lugar, una actividad o la norma.
+\end{tcolorbox}
+}
+
+% =========================
+\begin{document}
+\footnotesize
+
+% =========================================================
+% 1.0 FICHA TÉCNICA
+% =========================================================
+\StartDoc{1}{Ficha Técnica Climbing Camp}{FTA-CC.\Version\ | Chileclimbers}{LastPage-FTA}
+\DocTitle{FICHA TÉCNICA CLIMBING CAMP}{SENDERISMO Y ESCALADA}
+
+\section{Ficha técnica}
+
+\subsection{Nombre de la actividad}
+\textbf{Climbing Camp} (Campamento de Escalada y Aventura).
+\begin{itemize}
+    \item \textbf{Senderismo o hiking} (NCh2975).
+    \item \textbf{Escalada en roca} (NCh3018), modalidad boulder.
+    \item \textbf{Escalada en muro artificial} y boulder, en recinto propio.
+\end{itemize}
+\textbf{Inscripción en el Registro de SERNATUR, N°:} \Dato{\RegistroSernatur}{2.5cm}
+
+\subsection{Ubicación administrativa}
+\begin{itemize}
+    \item \textbf{Región:} Metropolitana de Santiago.
+    \item \textbf{Provincia:} Santiago.
+    \item \textbf{Comunas:} Las Condes y Lo Barnechea.
+\end{itemize}
+
+\subsection{Lugar de realización}
+La actividad se desarrolla combinando instalaciones \textit{indoor} y salidas a terreno:
+\begin{enumerate}
+    \item \textbf{Base Operativa:} Muro Mall Sport (Av. Las Condes 13.451).
+    \item \textbf{Salida de senderismo}, a uno de estos dos cerros de Las Condes:
+    \begin{itemize}
+        \item \textbf{Cerro Las Varas}, San Carlos de Apoquindo.
+        \item \textbf{Morro las Papas}, Parque Natural La Plaza Sur.
+    \end{itemize}
+    El cerro de cada semana se informa a las familias antes de la salida.
+    \item \textbf{Salida de escalada en roca:} Jurassic, sector Huinganal, final de Av. Juan Pablo II, Lo Barnechea.
+\end{enumerate}
+
+\subsection{Descripción de la actividad}
+Programa educativo y recreativo orientado a niños y adolescentes, centrado en iniciación y práctica de escalada deportiva y vida al aire libre.
+
+\textbf{Características principales:}
+\begin{itemize}
+    \item \textbf{Indoor:} Técnica, seguridad y nudos en muro artificial.
+    \item \textbf{Outdoor:} Senderismo/orientación, escalada y educación ambiental (mínimo impacto).
+    \item \textbf{Enfoque:} Autoconfianza, trabajo en equipo y seguridad.
+\end{itemize}
+
+\subsection{Duración del programa}
+Formato semanal de \textbf{5 días consecutivos} (Lunes a Viernes), \textbf{de 08:30 a 16:00}. Tres días en el muro, uno de senderismo y uno de escalada en roca.\\
+\textit{Las fechas de cada semana se publican en la inscripción.}
+
+\subsection{Época de realización}
+Temporada estival (verano): \textbf{Enero y Febrero}.
+
+\subsection{Limitaciones y restricciones}
+\begin{itemize}
+    \item \textbf{Salud:} Condición compatible con actividad física. Declaración de Salud firmada por apoderado (alergias, condiciones preexistentes o lesiones).
+    \item \textbf{Edad:} Niños y adolescentes desde 6 a 13 años.
+    \item \textbf{Conducta:} Adhesión estricta a normas de seguridad. Suspensión ante conductas peligrosas o bullying.
+    \item \textbf{Autorización:} todo menor participa con la ficha firmada por su padre, madre o tutor legal.
+    \item \textbf{Peso:} se respeta el rango de peso que indica el fabricante de cada equipo (arnés, autoasegurador).
+\end{itemize}
+
+\subsection{Experiencia y capacidad técnica}
+\textbf{Nivel Iniciación / Básico.} No se requiere experiencia previa. Enseñanza progresiva desde cero.
+
+\subsection{Equipo personal (participante)}
+\begin{itemize}
+    \item Mochila pequeña (15 L aprox.).
+    \item Agua: mínimo 1 L; en días de cerro, 2 a 2,5 L.
+    \item Bloqueador solar (SPF 50+) y jockey/sombrero.
+    \item Lentes de sol con filtro UV.
+    \item Zapatillas de trekking o deportivas con buena suela.
+    \item Ropa deportiva cómoda (pantalón/short, poleras).
+    \item Capa de abrigo ligera (cortaviento/polerón).
+    \item Colación/snack saludable.
+\end{itemize}
+
+\subsection{Equipo del guía (prestador)}
+\begin{itemize}
+    \item Equipo técnico certificado.
+    \item Botiquín de primeros auxilios.
+    \item Sistemas de comunicación (celular y radio)
+    \item Listas de contacto y declaraciones médicas.
+    \item Tablet con acceso a sitio web mediante 5G.
+\end{itemize}
+
+\subsection{Información de seguros}
+\textbf{SÍ incluye seguro.} Seguro de Accidentes Personales para participantes inscritos, de 500 UF.\\
+\textbf{Compañía y póliza:} \Dato{\Poliza}{4cm}\\
+\textbf{Actividades que cubre la póliza:} \Linea{3cm}
+
+\subsection{Servicios incluidos y no incluidos}
+\textbf{INCLUYE:}
+\begin{itemize}
+    \item Instrucción especializada.
+    \item Equipo técnico de seguridad (arnés, casco, cuerdas si aplica).
+    \item Ticket de entrada a instalaciones.
+    \item Seguro de accidentes.
+\end{itemize}
+
+\textbf{NO INCLUYE:}
+\begin{itemize}
+    \item Transporte.
+    \item Alimentación, salvo el almuerzo que indique el programa publicado.
+    \item Vestimenta personal.
+\end{itemize}
+
+\subsection{Número de participantes}
+\begin{itemize}
+    \item \textbf{Mínimo:} 5 (apertura de bloque).
+    \item \textbf{Máximo:} 20 por semana.
+\end{itemize}
+
+\subsection{Cantidad de guías (ratio)}
+\begin{itemize}
+    \item \textbf{Muro y senderismo:} 1 guía/monitor cada 6 participantes.
+    \item \textbf{Escalada en roca:} 1 guía cada 5 participantes.
+\end{itemize}
+Con el mínimo (5 participantes) van 2 guías; con el máximo (20 participantes), 4 guías.
+
+\subsection{Acciones del participante}
+\begin{enumerate}
+    \item Puntualidad en los horarios.
+    \item Seguir instrucciones de monitores.
+    \item Mantenerse en zonas delimitadas.
+    \item Usar correctamente EPP cuando corresponda.
+    \item Respetar compañeros y entorno natural.
+    \item Informar malestar o riesgo de inmediato.
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{center}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=12pt, width=0.92\linewidth]
+\centering
+{\Large \textbf{\color{primaryColor}Acceso rápido a link web}}\\[6pt]
+\qrcode[height=2cm]{https://www.chileclimbers.cl/senderismo}\\[6pt]
+\end{tcolorbox}
+\end{center}
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+\label{LastPage-FTA}
+
+
+% =========================================================
+% 2.0 PLAN DE PREVENCIÓN Y MANEJO DE RIESGOS (PPMR)
+% =========================================================
+\StartDoc{2}{Plan de Prevención y Manejo de Riesgos (D.S. 19/2018, art. 34)}{PPMR-CC.\Version\ | Chileclimbers}{LastPage-PPMR}
+\DocTitle{PLAN DE PREVENCIÓN Y MANEJO DE RIESGOS}{SENDERISMO Y ESCALADA}
+
+\section{Plan de prevención y manejo de riesgos}
+
+\subsection{Generalidades}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Disponibilidad e información previa]
+\textbf{Disponibilidad:} Este documento se mantiene disponible para participantes y apoderados.\\
+\textbf{Información previa:} Se informa obligatoriamente antes del inicio mediante briefing de seguridad (normas, riesgos, medidas y criterios de suspensión).
+\end{tcolorbox}
+
+\subsection{Criterios para evaluar el nivel de riesgo (entorno y personas)}
+\textit{Referencia normativa: D.S. 19/2018, art. 34 N° 2.3, a).}\\
+Se utiliza matriz \textbf{Probabilidad (P) x Consecuencia (C)} con escala 1--4.\\
+\textbf{Cálculo:} $R=P\times C$. \quad
+\textbf{Rangos:} \textbf{Bajo} (1--3), \textbf{Medio} (4--7), \textbf{Alto} (8--11), \textbf{Crítico} (12--16).\\
+\textbf{Criterio operativo:} \textbf{Alto} requiere controles reforzados y decisión \textit{Go/No-Go}; \textbf{Crítico} implica \textbf{No-Go/Suspensión}.\\
+Factores evaluados: \textbf{(i) entorno o medio natural} y \textbf{(ii) personas} (participantes/guías/personal).\\
+\textbf{Referencia:} ver \autoref{tab:ppmr-matriz}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Matriz de Evaluación de Riesgos (4x4) -- Referencia}
+\label{tab:ppmr-matriz}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{\begin{tabular}[c]{@{}c@{}}PROBABILIDAD\\ (P)\end{tabular}} & \multicolumn{4}{c|}{\textbf{CONSECUENCIA (C)}} \\ \cline{2-5}
+& \textbf{1. Leve} & \textbf{2. Moderada} & \textbf{3. Grave} & \textbf{4. Catastrófica} \\ \hline
+\textbf{1. Rara} &
+\cellcolor{riesgoBajo}\textbf{1 (Bajo)} &
+\cellcolor{riesgoBajo}\textbf{2 (Bajo)} &
+\cellcolor{riesgoBajo}\textbf{3 (Bajo)} &
+\cellcolor{riesgoMedio}\textbf{4 (Medio)} \\ \hline
+\textbf{2. Poco Probable} &
+\cellcolor{riesgoBajo}\textbf{2 (Bajo)} &
+\cellcolor{riesgoMedio}\textbf{4 (Medio)} &
+\cellcolor{riesgoMedio}\textbf{6 (Medio)} &
+\cellcolor{riesgoAlto}\textbf{8 (Alto)} \\ \hline
+\textbf{3. Probable} &
+\cellcolor{riesgoBajo}\textbf{3 (Bajo)} &
+\cellcolor{riesgoMedio}\textbf{6 (Medio)} &
+\cellcolor{riesgoAlto}\textbf{9 (Alto)} &
+\cellcolor{riesgoCritico}\textbf{12 (Crítico)} \\ \hline
+\textbf{4. Muy Probable} &
+\cellcolor{riesgoMedio}\textbf{4 (Medio)} &
+\cellcolor{riesgoAlto}\textbf{8 (Alto)} &
+\cellcolor{riesgoCritico}\textbf{12 (Crítico)} &
+\cellcolor{riesgoCritico}\textbf{16 (Crítico)} \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Evaluación del riesgo y riesgo residual]
+\textbf{Riesgo inicial:} se estima antes de controles (P y C “sin medidas”).\\
+\textbf{Riesgo residual (RR):} es el nivel \textbf{después de aplicar} controles/medidas; se \textbf{re-evalúa} P y C considerando que los controles están activos.\\
+\textbf{Criterio de aceptación:} si el RR queda \textbf{Alto o Crítico}, se refuerzan medidas o se aplica \textbf{No-Go/Suspensión}.
+\end{tcolorbox}
+
+\subsection{Riesgos, causas, consecuencias y medidas asociadas al entorno o medio natural}
+\textit{Referencia normativa: art. 34 N° 2.3, b).}\\
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Riesgos del entorno o medio natural]
+\begin{itemize}
+  \item Altas temperaturas y exposición solar.
+  \item Terreno accidentado.
+  \item Fauna local.
+  \item Incendios forestales.
+  \item Vientos fuertes.
+  \item Falta de agua.
+  \item Condiciones climáticas imprevistas.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Causas asociadas (entorno)]
+\begin{itemize}
+  \item Exposición prolongada al sol y falta de protección adecuada.
+  \item Senderos erosionados / terreno irregular.
+  \item Presencia de fauna autóctona e insectos.
+  \item Descuidos humanos (conductas de riesgo / no seguir indicaciones).
+  \item Condiciones meteorológicas cambiantes.
+  \item Falta de previsión para el abastecimiento de agua.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Consecuencias posibles (entorno)]
+\begin{itemize}
+  \item Deshidratación, golpes de calor, quemaduras solares.
+  \item Lesiones físicas (caídas, esguinces, contusiones).
+  \item Reacciones alérgicas.
+  \item Evacuación preventiva del grupo.
+  \item Hipotermia/accidentes por cambios climáticos.
+  \item Riesgo vital (escenario extremo).
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Medidas de control / mitigación / respuesta (entorno)]
+\begin{itemize}
+  \item Planificar horarios adecuados.
+  \item Uso obligatorio de protección solar (SPF 50+) y reaplicación.
+  \item Proveer e insistir en hidratación (pausas programadas).
+  \item Evaluar senderos y ajustar ruta/ritmo.
+  \item Capacitación sobre fauna local (no manipular / distancia).
+  \item Prohibir fuego abierto y monitorear alertas.
+  \item Monitorear condiciones meteorológicas antes y durante.
+\end{itemize}
+\end{tcolorbox}
+
+\textbf{Referencia:} ver \autoref{tab:ppmr-entorno}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Evaluación (Entorno): riesgo inicial y riesgo residual posterior a controles}
+\label{tab:ppmr-entorno}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth} p{0.14\textwidth} X p{0.14\textwidth}@{}}
+\toprule
+\textbf{Riesgo (Entorno)} & \textbf{Inicial (P,C,R)} & \textbf{Controles (control/mitigación/respuesta)} & \textbf{Residual (P,C,R)} \\ \midrule
+Altas temp./sol &
+P3, C3, R9 \textbf{(Alto)} &
+Horarios adecuados; SPF50+ y reaplicación; pausas sombra; hidratación; monitoreo signos; retorno/derivación si síntomas &
+P2, C2, R4 \textbf{(Medio)} \\ \addlinespace
+Terreno accidentado &
+P3, C3, R9 \textbf{(Alto)} &
+Evaluación senderos; calzado exigido; bastones; guía puntero/cola; ritmo controlado; botiquín; evacuación si aplica &
+P2, C2, R4 \textbf{(Medio)} \\ \addlinespace
+Fauna local &
+P2, C3, R6 \textbf{(Medio)} &
+Briefing; distancia/no manipular; revisión alergias; medicamentos del participante; activar red médica si corresponde &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Incendios forestales &
+P2, C4, R8 \textbf{(Alto)} &
+Prohibir fuego; monitorear alertas; rutas escape/punto reunión; evacuación temprana; contacto Bomberos/autoridad &
+P1, C4, R4 \textbf{(Medio)} \\ \addlinespace
+Vientos fuertes &
+P2, C3, R6 \textbf{(Medio)} &
+Monitoreo meteo; evitar exposición; ajustar ruta; suspender si compromete marcha segura &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Falta de agua &
+P2, C3, R6 \textbf{(Medio)} &
+Checklist (1L mín.); agua extra guía; pausas hidratación; \textbf{No-Go} si no hay mínimo &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Clima imprevisto &
+P2, C3, R6 \textbf{(Medio)} &
+Monitoreo antes/durante; capas; retorno anticipado; suspensión por tormenta eléctrica/lluvia intensa &
+P1, C3, R3 \textbf{(Bajo)} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Riesgos, causas, consecuencias y medidas asociadas a las personas}
+\textit{Referencia normativa: art. 34 N° 2.3, b).}\\
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Riesgos asociados a las personas]
+\begin{itemize}
+  \item Falta de preparación física.
+  \item Falta de conocimiento del entorno.
+  \item Conductas negligentes.
+  \item Deshidratación o alimentación inadecuada.
+  \item Uso de equipo inadecuado.
+  \item Fatiga.
+  \item Falta de comunicación.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Causas asociadas (personas)]
+\begin{itemize}
+  \item Participantes no informados o no adherencia a instrucciones.
+  \item Subestimación del hike / ritmo no controlado.
+  \item Desconocimiento del terreno.
+  \item Falta de coordinación en grupos grandes.
+  \item Equipamiento personal incompleto o inadecuado.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Consecuencias posibles (personas)]
+\begin{itemize}
+  \item Accidentes por agotamiento / fatiga.
+  \item Pérdida de orientación / separación del grupo.
+  \item Incremento de lesiones.
+  \item Deshidratación severa.
+  \item Aumento del tiempo total de la actividad y exposición a riesgos.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Medidas de control / mitigación / respuesta (personas)]
+\begin{itemize}
+  \item Chequeo previo (edad, salud, equipo personal, agua).
+  \item Charla informativa obligatoria (normas, ruta, conducta).
+  \item Lista de equipamiento requerida y verificación en punto de encuentro.
+  \item División en subgrupos según ratio, guía puntero y guía cola.
+  \item Pausas planificadas (hidratación y control de estado).
+  \item Botiquín y medios de comunicación por grupo.
+\end{itemize}
+\end{tcolorbox}
+
+\textbf{Referencia:} ver \autoref{tab:ppmr-personas}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Evaluación (Personas): riesgo inicial y riesgo residual posterior a controles}
+\label{tab:ppmr-personas}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth} p{0.14\textwidth} X p{0.14\textwidth}@{}}
+\toprule
+\textbf{Riesgo (Personas)} & \textbf{Inicial (P,C,R)} & \textbf{Controles (control/mitigación/respuesta)} & \textbf{Residual (P,C,R)} \\ \midrule
+Preparación insuficiente &
+P2, C3, R6 \textbf{(Medio)} &
+Chequeo previo; ritmo por grupo; pausas; retorno anticipado con guía si corresponde &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Falta de conocimiento del entorno &
+P2, C3, R6 \textbf{(Medio)} &
+Charla informativa; norma “siempre en grupo”; guía puntero/cola; conteos periódicos &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Conductas negligentes &
+P2, C3, R6 \textbf{(Medio)} &
+Reglas claras; supervisión activa; detener conducta temeraria; posible retiro del participante &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Deshidratación / alimentación &
+P3, C3, R9 \textbf{(Alto)} &
+Lista obligatoria; control de consumo; pausas hidratación; reserva guía; \textbf{No-Go} si falta mínimo &
+P2, C2, R4 \textbf{(Medio)} \\ \addlinespace
+Equipo inadecuado &
+P2, C3, R6 \textbf{(Medio)} &
+Verificación previa (agua/calzado); alternativa segura o no iniciar si crítico &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Fatiga &
+P2, C3, R6 \textbf{(Medio)} &
+Ritmo controlado; pausas; observación de signos; ajuste de ruta/retorno &
+P1, C3, R3 \textbf{(Bajo)} \\ \addlinespace
+Falta de comunicación &
+P2, C3, R6 \textbf{(Medio)} &
+Celular + walkie talkie; check-in; punto encuentro; protocolo de contacto &
+P1, C3, R3 \textbf{(Bajo)} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Riesgos asociados al medio de transporte utilizado}
+\textit{Referencia normativa: art. 34 N° 2.3, e).}\\
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Declaración de transporte]
+\textbf{La actividad NO contempla transporte provisto por el prestador.}\\
+Los traslados de llegada/retiro son responsabilidad del apoderado.\\
+\textbf{Control del prestador:} punto/horario definidos y procedimiento de entrega/retiro formal del menor (apoderado o autorizado).
+\end{tcolorbox}
+
+\subsection{Riesgos meteorológicos, geográficos y similares (identificación y evaluación)}
+\textit{Referencia normativa: art. 34 N° 2.3, d).}\\
+Condiciones que pueden afectar el desarrollo: lluvias intensas, tormenta eléctrica, fuertes vientos, baja visibilidad, temperatura extrema; pendientes, suelos sueltos, deslizamientos e inundaciones.\\
+\textbf{Referencia:} ver \autoref{tab:ppmr-meteo}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Evaluación meteo-geográfica: condición, riesgo, controles y criterio de decisión}
+\label{tab:ppmr-meteo}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth} X X p{0.20\textwidth}@{}}
+\toprule
+\textbf{Condición} & \textbf{Riesgo principal} & \textbf{Control / Respuesta} & \textbf{Criterio} \\ \midrule
+Tormenta eléctrica & exposición a rayos, pánico, desorientación &
+Suspender; evitar cumbres/árboles altos; refugio seguro; retorno inmediato; recuento &
+\textbf{No-Go} \\ \addlinespace
+Lluvia intensa & resbalones, hipotermia, rutas inseguras &
+Suspender/retornar; capas; ruta alternativa; recuentos; priorizar seguridad &
+\textbf{No-Go} si intensa \\ \addlinespace
+Viento fuerte & caídas, pérdida de estabilidad &
+Ajustar ruta; evitar exposición; suspensión si compromete marcha segura &
+\textbf{No-Go} si severo \\ \addlinespace
+Pendiente/suelo suelto & caída distinto nivel &
+Evaluar tramo; paso controlado; bastones; guía puntero/cola; pausas seguras &
+Controles reforzados \\ \addlinespace
+Baja visibilidad & desorientación/separación &
+Ajuste horario/ruta; puntos de control; retorno anticipado; check-in frecuente &
+Controles reforzados \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Condiciones relevantes de la actividad (participantes, guías, modalidad, emplazamiento, idioma)}
+\textit{Referencia normativa: art. 34 N° 2.3, c).}\\
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Datos operativos declarados]
+\textbf{Participantes:} mínimo 5 \;--\; máximo 20.\\
+\textbf{Guías/monitores:} 2 (mínimo) \;--\; 4 (máximo).\\
+\textbf{Ratio en muro y senderismo:} 1 guía/monitor cada 6 participantes. De 5 a 12: 2 guías; de 13 a 18: 3; 19 y 20: 4.\\
+\textbf{Ratio en escalada en roca:} 1 guía cada 5 participantes, el máximo que fija SERNATUR para escalada deportiva de un largo (NCh3018:2025, 6.1.2; Res. Ex. 271 de 2026). De 5 a 10: 2 guías; de 11 a 15: 3; de 16 a 20: 4.\\
+\textbf{Modalidad:} grupo guiado, siempre junto, con guía puntero y guía cola en los días de cerro.\\
+\textbf{Emplazamientos:} Muro Mall Sport; Cerro Las Varas o Morro las Papas; Jurassic.\\
+\textbf{Idioma:} Español.
+\end{tcolorbox}
+
+\subsection{Criterios para suspender la actividad}
+\textit{Referencia normativa: art. 34 N° 2.3, f).}\\
+\begin{itemize}
+  \item \textbf{Entorno:} alertas meteorológicas severas; tormenta eléctrica; lluvia intensa (desde 5 mm); viento fuerte; baja visibilidad; temperatura extrema (sobre 35 °C).
+  \item \textbf{Terreno:} deslizamientos, inundaciones, ruta bloqueada/inestable.
+  \item \textbf{Salud:} condición crítica de un participante sin posibilidad de atención inmediata.
+  \item \textbf{Operación:} incumplimiento de requisitos críticos (agua mínima, calzado) sin alternativa segura.
+  \item \textbf{Equipo:} menos guías que los que pide el ratio, o falta de equipo de seguridad en buen estado.
+  \item \textbf{Conducta:} conducta temeraria/negligente que ponga en riesgo al grupo (posible retiro del participante).
+\end{itemize}
+\textbf{Decide:} el jefe de salida, antes de partir y en cualquier momento de la jornada. Si se suspende una salida, la jornada se hace en Muro Mall Sport y se avisa a las familias.
+
+\subsection{Provisión de equipos de seguridad a participantes}
+\textit{Referencia normativa: art. 34 N° 2.3, g).}\\
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Entrega/Control de equipos de seguridad]
+\begin{itemize}
+  \item \textbf{Chequeo previo obligatorio:} agua (1L mínimo), calzado adherente, protección solar, ropa adecuada, mochila.
+  \item \textbf{Briefing:} conducta segura, permanencia en grupo, hidratación, respeto del entorno.
+  \item \textbf{Decisión:} si falta requisito crítico sin alternativa segura $\rightarrow$ \textbf{No inicio (No-Go individual)} o ajuste seguro de la jornada.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Provisión de equipos de primeros auxilios}
+\textit{Referencia normativa: art. 34 N° 2.3, h).}\\
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Botiquines y primeros auxilios]
+\begin{itemize}
+  \item \textbf{Botiquín por grupo:} portátil, con insumos no farmacológicos.
+  \item \textbf{Medicamentos:} el prestador no los guarda ni los administra. Cada participante lleva los suyos, con respaldo médico y declarados en la ficha.
+  \item \textbf{Competencia:} en cada salida va al menos un guía con certificado de primeros auxilios vigente.
+  \item \textbf{Actuación:} evaluación inicial, atención básica, decisión retorno/evacuación, activación de red de emergencia según gravedad.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Sistemas de comunicación y procedimiento de contacto con sitio preestablecido}
+\textit{Referencia normativa: art. 34 N° 2.3, i) y j).}\\
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Sistemas de comunicación]
+\begin{itemize}
+  \item \textbf{Principal:} celulares personales de los guías.
+  \item \textbf{Respaldo:} radios walkie-talkie.
+  \item \textbf{Verificación previa:} batería, señal y prueba de contacto antes de iniciar.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Procedimiento de contacto con Base (check-in obligatorio)]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item Definir \textbf{Base preestablecida} (coordinación operativa) antes de iniciar.
+  \item Ejecutar \textbf{check-in} en 3 hitos: \textbf{inicio / mitad / término}.
+  \item Si falla check-in: Base contacta por celular y radio; si persiste sin respuesta, activa escalamiento (búsqueda/autoridad) según evaluación del riesgo.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Procedimiento para registrar incidentes y/o accidentes}
+\textit{Referencia normativa: art. 34 N° 2.3, k).}\\
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt,
+title=Procedimiento para el Registro de Incidentes y/o Accidentes]
+\textbf{Objetivo:} Establecer un método ordenado para \textbf{identificar, registrar, reportar y dar seguimiento} a los incidentes y/o accidentes ocurridos durante la actividad, con el fin de \textbf{prevenir su repetición} y \textbf{mejorar la seguridad}.\\
+\textbf{Alcance:} Todo el personal.\\
+\textbf{Principio:} Registro obligatorio; base para análisis, acciones correctivas y mejora continua.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt,
+title=Flujo operativo]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item \textbf{Asegurar el área} y \textbf{detener la actividad} si existe riesgo activo.
+  \item \textbf{Atención inmediata:} primeros auxilios / contención / evacuación según corresponda.
+  \item \textbf{Comunicación:} notificar a Coordinación/Base y activar red de emergencia si aplica.
+  \item \textbf{Registro formal:} completar el formulario con \textbf{datos objetivos} (sin juicios de valor).
+  \item \textbf{Seguimiento:} definir acciones correctivas/preventivas con responsable y fecha.
+\end{enumerate}
+\textbf{Plazo recomendado:} 48--72 horas. \\
+\textbf{Responsable:} guía de la jornada y/o coordinación de seguridad.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt,
+title=Campos obligatorios del registro (completar en el formulario)]
+Al ocurrir un incidente o accidente, el responsable deberá registrar, como mínimo, la siguiente información:
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item \textbf{Identificación de la actividad y/o programa:} registrar el nombre de la actividad, programa o evento donde ocurrió el hecho.
+  \item \textbf{Guía responsable:} consignar nombre completo del guía o responsable a cargo al momento del incidente y sus datos de contacto si corresponde.
+  \item \textbf{Fecha y hora del incidente y/o accidente:} registrar de manera exacta fecha y hora del evento.
+  \item \textbf{Ubicación:} señalar el lugar específico, incluyendo \textbf{comuna, región y sector} (sendero, ruta, instalación turística, área natural, etc.).
+  \item \textbf{Cantidad de personas afectadas (guías y participantes):} registrar el número total, diferenciando entre guías y participantes.
+  \item \textbf{Identificación de los afectados:} registrar nombres de las personas afectadas y su rol (guía/participante); si corresponde, incluir edad o identificación interna.
+  \item \textbf{Descripción del incidente y/o accidente:} describir de forma \textbf{clara, objetiva y cronológica} lo ocurrido, \textbf{sin emitir juicios de valor}.
+  \item \textbf{Acción inmediata ejecutada por el prestador:} indicar medidas adoptadas tras el evento (primeros auxilios, suspensión de actividad, comunicación a autoridades, evacuación, etc.).
+  \item \textbf{Causas estimadas que lo originaron:} identificar posibles causas (condiciones del entorno, factores humanos, falla de procedimiento, clima, etc.).
+  \item \textbf{Consecuencias y/o daños (humanos y/o materiales):} registrar lesiones y/o daños materiales, indicando su gravedad de manera general.
+  \item \textbf{Acciones correctivas propuestas y fechas de implementación:} definir acciones correctivas/preventivas para evitar repetición, con fechas estimadas y responsables.
+  \item \textbf{Acceso al registro:} utilizar el enlace oficial del formulario (web) indicado en este documento.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=12pt,
+title=Acceso al Registro de Incidentes]
+\begin{minipage}{0.7\linewidth}
+El equipo lo completa y firma en la plataforma del campamento, donde queda guardado.\\
+\textbf{Respaldo:} chileclimbers.cl/senderismo/registro-incidentes
+\end{minipage}\hfill
+\begin{minipage}{0.24\linewidth}\raggedleft
+\qrcode[height=1.4cm]{https://senderismo-phi.vercel.app/equipo}
+\end{minipage}
+\end{tcolorbox}
+
+\onecolumn
+\subsection{Riesgos propios de la escalada (muro, boulder y roca)}
+\textit{Referencia normativa: art. 34 N° 2.3, b) y c); NCh3018.}\\
+\textbf{Causas principales:} arnés o nudo mal puesto, error al asegurar, caída fuera de la colchoneta, piedra suelta, equipo dañado, cansancio, no seguir la instrucción del guía.\\
+\textbf{Consecuencias posibles:} golpes, torceduras, fracturas, heridas en la piel, trauma por caída de altura.\\
+\textbf{Referencia:} ver \autoref{tab:ppmr-escalada}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Evaluación (Escalada): riesgo inicial y riesgo residual posterior a controles}
+\label{tab:ppmr-escalada}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth} p{0.14\textwidth} X p{0.14\textwidth}@{}}
+\toprule
+\textbf{Riesgo (Escalada)} & \textbf{Inicial (P,C,R)} & \textbf{Controles (control/mitigación/respuesta)} & \textbf{Residual (P,C,R)} \\ \midrule
+Caída de altura en ruta o autoasegurador &
+P2, C4, R8 \textbf{(Alto)} &
+Chequeo cruzado antes de cada subida (documento 8.0); nadie se despega del suelo sin verificación; equipo revisado; un guía controla la zona; \textbf{No-Go} ante cualquier duda &
+P1, C4, R4 \textbf{(Medio)} \\ \addlinespace
+Caída en boulder, muro o roca &
+P3, C3, R9 \textbf{(Alto)} &
+Crashpads alineados y zona de caída despejada; guía haciendo spotting; altura y bloque adecuados al nivel; enseñar a caer; uno a la vez por zona &
+P2, C2, R4 \textbf{(Medio)} \\ \addlinespace
+Caída de piedras u objetos &
+P2, C4, R8 \textbf{(Alto)} &
+Casco en todo el sector de roca; revisar el sector antes de instalarse; área de espera lejos de la pared; no pasar bajo quien escala &
+P1, C4, R4 \textbf{(Medio)} \\ \addlinespace
+Golpe a otra persona o choque &
+P3, C2, R6 \textbf{(Medio)} &
+Área de espera delimitada; circulación separada de la zona de caída; supervisión activa &
+P1, C2, R2 \textbf{(Bajo)} \\ \addlinespace
+Falla o mal estado del equipo &
+P2, C4, R8 \textbf{(Alto)} &
+Revisión antes, durante y después; revisión semanal registrada; retiro y etiqueta NO USAR (documento 4.0) &
+P1, C4, R4 \textbf{(Medio)} \\ \addlinespace
+Enganche de pelo, anillos o ropa &
+P2, C3, R6 \textbf{(Medio)} &
+Pelo tomado; sin anillos, pulseras ni collares; cordones y ropa sueltos guardados &
+P1, C3, R3 \textbf{(Bajo)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+\label{LastPage-PPMR}
+\twocolumn
+
+
+% =========================================================
+% 3.0 PLAN DE EMERGENCIAS
+% =========================================================
+\StartDoc{3}{Plan de Respuesta ante Emergencias}{PRE-CC.\Version\ | Chileclimbers}{LastPage-PRE}
+\DocTitle{PLAN DE RESPUESTA ANTE EMERGENCIAS}{SENDERISMO Y ESCALADA}
+
+\section{Plan de respuesta ante emergencias}
+
+\subsection{Generalidades}
+Establecer los procedimientos y responsabilidades para prevenir, atender y responder eficazmente ante emergencias que puedan ocurrir durante una salida a terreno, resguardando la seguridad de participantes, guías y terceros.
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Principios operativos]
+\begin{itemize}
+  \item \textbf{Seguridad primero:} detener la actividad si existe riesgo activo.
+  \item \textbf{Control del grupo:} conteo permanente y permanencia en zonas seguras.
+  \item \textbf{Comunicación temprana:} activar redes (Base, apoderados, emergencias) según gravedad.
+  \item \textbf{Registro:} documentar incidentes y acciones (base para mejora continua).
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Identificación de responsables}
+Chileclimbers identifica responsables claros para la aplicación y ejecución del plan:
+
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Roles generales]
+\begin{itemize}
+    \item \textbf{Jefe de Guías} (en la jornada, jefe de salida) \\
+    Activa el plan, coordina, toma decisiones y se comunica con organismos de emergencia. Ejecuta la evacuación de ser necesaria.
+    \item \textbf{Guías y Monitores:} \\
+    Ejecutan acciones operativas, primeros auxilios, apoyo en evacuación, resguardo del grupo.
+    \item \textbf{Base:} \\
+    Recibe los avisos del grupo, sigue la salida a distancia y apoya las llamadas.
+\end{itemize}
+Las personas de cada temporada están en la nómina de la sección 3.15; las de cada día, en la plataforma y en el Registro de Jornada.
+\end{tcolorbox}
+
+\subsubsection{Jefe de Guías}
+\begin{itemize}
+    \item Supervisión y gestión general del campamento (actividades, alimentación, logística, materiales, salud, seguridad).
+    \item Gestión administrativa (inscripciones, horarios, documentación).
+    \item Cumplimiento de normativas legales, de seguridad e higiene.
+    \item Comunicación regular con padres/madres/tutores.
+    \item Evaluación de actividades, desempeño del personal y mejoras futuras.
+\end{itemize}
+
+\subsubsection{Guías y/o Monitor}
+\begin{itemize}
+    \item Planificación y organización de actividades recreativas y deportivas (senderismo, juegos, excursiones).
+    \item Seguridad outdoor (uso de equipo, rutas, protocolos, puntos de reunión).
+    \item Supervisión constante del grupo y fomento de convivencia positiva.
+    \item Identificación de riesgos naturales (fauna, flora, clima, terreno) y educación de mínimo impacto.
+    \item Evaluación post-actividad y reporte de incidentes/observaciones.
+    \item \textbf{Salud y Primeros Auxilios:}
+    \begin{itemize}
+        \item Brindar primeros auxilios y coordinar traslado/derivación.
+        \item No se administran medicamentos del prestador. Se ayuda al participante a usar \textbf{el suyo}, según su ficha y su respaldo médico.
+        \item Promoción de hábitos de salud (higiene, hidratación, protección solar).
+        \item Registro de incidencias médicas y acciones tomadas.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Sistemas de comunicación}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Comunicaciones operativas y en emergencia]
+\begin{itemize}
+    \item \textbf{Medio principal:} telefonía móvil (verificación previa de cobertura).
+    \item \textbf{Respaldo:} radio walkie-talkie y SMS (si hay baja cobertura).
+    \item \textbf{Chequeo previo:} funcionamiento, carga/batería y prueba de comunicación antes de cada actividad.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Procedimiento para proveer y prestar primeros auxilios}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Primeros auxilios (secuencia mínima)]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+    \item \textbf{Evaluación inicial} del afectado y \textbf{estabilización} (priorizar seguridad del entorno).
+    \item \textbf{Uso del botiquín} del grupo (insumos no farmacológicos).
+    \item \textbf{Decisión de derivación:} retorno controlado, traslado a centro de salud o activación de SAMU según gravedad.
+    \item \textbf{Comunicación:} informar a Base/coordinación y apoderados según corresponda.
+\end{enumerate}
+\textbf{Si se sospecha una lesión grave} (cabeza, cuello, espalda, fractura), no se mueve a la persona salvo peligro inmediato, y se llama al SAMU (131).\\
+\textbf{Alergia con dificultad para respirar:} se llama al 131 y se traslada de inmediato.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Competencias mínimas del equipo]
+\begin{itemize}
+  \item Capacitación periódica en \textbf{RCP} y atención básica de emergencias.
+  \item Simulacros internos (briefing de roles, contacto Base, evacuación y conteos).
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Procedimiento de evacuación de emergencias}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Evacuación (criterios y ejecución)]
+\begin{itemize}
+    \item Identificación de \textbf{rutas de evacuación seguras} hasta puntos de acceso vehicular.
+    \item Evacuación a pie hasta puntos seguros; traslado \textbf{por vehículo o vía aérea} según gravedad (si es aplicable).
+    \item Coordinación con servicios especializados cuando sea necesario.
+    \item Considerar \textbf{distancias, tiempo y condiciones del terreno} para decidir ruta y ritmo de evacuación.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Organismos y personas a contactar}
+\textbf{Referencia:} ver \autoref{tab:pre-contactos}.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Contactos de emergencia (instituciones y centros de salud)}
+\label{tab:pre-contactos}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}p{0.30\columnwidth} p{0.20\columnwidth} l X@{}}
+\toprule
+\textbf{Institución} & \textbf{Comuna} & \textbf{Fono} & \textbf{Descripción} \\ \midrule
+Bomberos & Todo el país & 132 & Incendios, rescates, emergencias. \\
+Carabineros & Todo el país & 133 & Seguridad pública, apoyo operativo. \\
+SAMU & Todo el país & 131 & Emergencias médicas graves. \\
+PDI & Todo el país & 134 & Investigaciones y apoyo según caso. \\
+CONAF & RM & 130 & Incendios forestales y prevención. \\
+Socorro Andino & Todo el país & 136 & Rescate en montaña. \\
+Rescate aéreo (SAR) & Todo el país & 138 & Búsqueda y salvamento aéreo. \\
+Seguridad municipal & Las Condes & 1402 & Las Varas, Morro las Papas y Mall Sport. \\
+Seguridad municipal & Lo Barnechea & 1405 & Jurassic. \\
+Control Mall Sport & Las Condes & 2 2429 3015 & Paramédicos y seguridad del recinto. \\
+Enel & RM & 600 696 0000 & Riesgo eléctrico (cables caídos, cortes). \\
+Clínica Alemana & Vitacura/Lo Barnechea & 2 2210 1111 & Urgencias generales/pediátricas/trauma. \\
+Clínica Las Condes & Las Condes & 2 2210 4000 & Urgencias y atención especializada. \\
+Clínica U. Andes & Las Condes & 2 2618 3000 & Urgencias, pediatría, traumatología. \\
+Clínica Cordillera & Las Condes & 2 2953 6000 & Atención médica general y urgencias. \\
+Samu Lo Barnechea & Lo Barnechea & 2 2757 3443 & Atención médica general y urgencias. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{Control:} antes de cada temporada se llama a los números de clínicas y seguridad municipal para comprobar que siguen vigentes.
+
+\subsection{Procedimiento de búsqueda}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Búsqueda de participante (secuencia mínima)]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+    \item \textbf{Recuento inmediato} y asegurar al resto del grupo en zona segura.
+    \item Definir \textbf{último punto visto} y \textbf{delimitar área de búsqueda} (segura).
+    \item Comunicación con Jefe de Guías/Base y coordinación con otros grupos.
+    \item Solicitar apoyo externo (Carabineros/Bomberos) si la búsqueda requiere escalamiento.
+\end{enumerate}
+\textbf{Plazo:} la búsqueda inicial del equipo dura 30 minutos como máximo. Si hay peligro, se llama antes.
+\end{tcolorbox}
+
+\subsection{Procedimientos de rescate}
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+    \item \textbf{Asegurar el área} antes de cualquier intervención.
+    \item Rescate guiado del participante priorizando seguridad del afectado y del equipo.
+    \item Coordinación con organismos especializados si es necesario.
+\end{enumerate}
+
+\subsection{Manejo básico de crisis}
+\begin{itemize}
+    \item Comunicación clara y calmada con participantes y apoderados.
+    \item Registro detallado del evento y decisiones tomadas.
+    \item Evaluación posterior (\textit{lecciones aprendidas}) para mejoras y capacitación.
+\end{itemize}
+
+\subsection{Medidas de seguridad y procedimientos ante incendios y catástrofes naturales}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Estructura de respuesta]
+Cada emergencia se gestiona en 4 etapas:\\ \textbf{Preventivas} $\rightarrow$ \textbf{Alerta} $\rightarrow$ \textbf{Actuación} $\rightarrow$ \textbf{Seguimiento}.
+\end{tcolorbox}
+
+\subsubsection{Incendios forestales}
+\textbf{Preventivas:} mantener áreas limpias de material inflamable; señalizar rutas/puntos de reunión; capacitar en uso de extintores; revisar sistemas de alarma/alerta cuando aplique.\\
+\textbf{Alerta:} monitorear reportes y avisos de autoridad; notificar a coordinación y preparar evacuación temprana.\\
+\textbf{Actuación:} evacuar por rutas definidas a punto seguro; contactar Bomberos; uso de extintor solo si es seguro y fuego incipiente.\\
+\textbf{Seguimiento:} registrar evento y acciones; revisar daños; informe interno y mejoras al plan.
+
+\subsubsection{Sismos}
+\textbf{Preventivas:} capacitar “agacharse, cubrirse y sujetarse”; señalizar rutas; revisar instalaciones/equipos; realizar simulacros.\\
+\textbf{Alerta:} activar alarma interna si existe; comunicar pautas al grupo.\\
+\textbf{Actuación:} durante el sismo: agacharse, cubrirse y sujetarse; luego evacuar a zona segura y realizar conteo.\\
+\textbf{Seguimiento:} confirmar estado del grupo; revisar daños; comunicar y registrar para mejora.
+
+\subsubsection{Inundaciones}
+\textbf{Preventivas:} identificar zonas propensas; mantener accesos despejados; proteger documentación/equipo relevante; capacitar evacuación por agua.\\
+\textbf{Alerta:} monitorear alertas meteorológicas y autoridad; activar plan y preparación de salida.\\
+\textbf{Actuación:} evacuar a zonas altas; no cruzar corrientes ni áreas inundadas; conteo permanente.\\
+\textbf{Seguimiento:} verificar seguridad; limpiar/desinfectar si aplica; documentar y actualizar plan.
+
+\subsubsection{Tormentas y vientos fuertes}
+\textbf{Preventivas:} kits de emergencia (agua, linternas, primeros auxilios); capacitación de protección/evacuación.\\
+\textbf{Alerta:} monitorear pronósticos; activar canales internos; ajustar ruta/horarios.\\
+\textbf{Actuación:} resguardar en área segura o evacuar según condición; evitar exposición a árboles/zonas de caída.\\
+\textbf{Seguimiento:} verificar seguridad del grupo; evaluar daños; documentar para actualización del plan.
+
+\subsection{Vías de evacuación: Cerro Las Varas (Las Condes)}
+\begin{itemize}
+    \item \textbf{Acceso principal:} ingreso por Av. La Plaza 500 (intersección con San Carlos de Apoquindo).
+    \item \textbf{Vía primaria de salida:} el mismo sendero principal que desciende hacia la zona urbana.
+    \item \textbf{Zonas seguras:} áreas despejadas hacia Av. La Plaza / Camino Las Flores (según indicación de autoridad).
+    \item \textbf{Objetivo:} alejarse de ladera/cerro hacia zonas con menor exposición a fuego o remoción en masa.
+\end{itemize}
+
+\subsection{Vías de evacuación: Jurassic (Lo Barnechea)}
+\begin{itemize}
+    \item \textbf{Vía principal:} sendero de acceso que conecta con el final de Av. Juan Pablo II; seguir hacia la vía principal.
+    \item \textbf{Zona segura inmediata:} estacionamiento y acceso en Juan Pablo II con Av. Piedra Roja (punto de encuentro inicial).
+    \item \textbf{Resguardo mayor:} evacuación a zonas urbanas consolidadas según autoridad (Bomberos/Carabineros/SENAPRED).
+\end{itemize}
+
+\subsection{Vías de evacuación: Morro las Papas (Las Condes)}
+\begin{itemize}
+    \item \textbf{Acceso:} Parque Natural La Plaza Sur.
+    \item \textbf{Vía primaria de salida:} el mismo sendero de subida, hacia el acceso por donde entró el grupo.
+    \item \textbf{Objetivo:} alejarse de la ladera hacia zonas urbanas, según indicación de la autoridad.
+\end{itemize}
+\textbf{Se completa en terreno antes de la primera salida de la temporada:}\\[3pt]
+Punto donde llega un vehículo: \Linea{4.2cm}\\[4pt]
+Punto de encuentro: \Linea{5.6cm}\\[4pt]
+Vía alternativa: \Linea{6cm}\\[4pt]
+Reconocido por: \Linea{3cm} \; Fecha: \Linea{1.8cm}
+
+\subsection{Vías de evacuación: Muro Mall Sport (Las Condes)}
+\begin{itemize}
+    \item Se sigue el plan de evacuación del recinto y las instrucciones de su personal.
+    \item \textbf{Aviso:} Control Mall Sport, 2 2429 3015. El recinto tiene paramédicos y desfibrilador (DEA).
+    \item El guía baja a quien esté escalando, reúne al grupo, cuenta y sale con la lista.
+\end{itemize}
+Punto de encuentro del grupo: \Linea{5cm}
+
+\subsection{Nómina de la temporada}
+Temporada: \Linea{2.5cm} \quad Base: \Dato{\Base}{3.2cm}
+
+{\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\columnwidth}{|p{0.27\columnwidth}|X|p{0.24\columnwidth}|}
+\hline
+\textbf{Rol} & \textbf{Nombre} & \textbf{Teléfono} \\ \hline
+Jefe de guías & \JefeDeGuias & \\ \hline
+Guía & & \\ \hline
+Guía & & \\ \hline
+Guía & & \\ \hline
+Primeros auxilios & & \\ \hline
+\end{tabularx}}
+
+\begin{table}[H]
+\centering
+\caption{Anexo: Punto de encuentro emergencias (QR)}
+\label{tab:pre-qr-puntos}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, title=Anexo: Punto de encuentro emergencias, boxrule=0.6pt, arc=10pt]
+\begin{center}
+\setlength{\tabcolsep}{18pt}
+\begin{tabular}{cc}
+\textbf{\color{primaryColor}Cerro Las Varas} & \textbf{\color{primaryColor}Jurassic} \\[4pt]
+\qrcode[height=1.8cm]{https://maps.app.goo.gl/rrixz9zeBRFDxifA8} &
+\qrcode[height=1.8cm]{https://maps.app.goo.gl/zDwRah53s2fuDUyt8} \\
+\end{tabular}
+\end{center}
+\end{tcolorbox}
+\end{table}
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+\label{LastPage-PRE}
+
+
+% =========================================================
+% 4.0 PROCEDIMIENTO DE EQUIPAMIENTO Y PLAN DE MANTENCIÓN
+% =========================================================
+\StartDoc{4}{Plan de Mantención y Revisión de Equipamiento}{PME-CC.\Version\ | Chileclimbers}{LastPage-PME}
+\DocTitle{EQUIPAMIENTO Y PLAN DE MANTENCIÓN}{SENDERISMO Y ESCALADA}
+
+\section{Procedimiento de equipamiento y plan de mantención}
+
+\subsection{Objetivos}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=12pt, title=Objetivos]
+Contar con un procedimiento documentado de \textbf{requisitos del equipamiento} y \textbf{plan de mantenimiento} de los mismos,
+asegurando equipos \textbf{operativos}, revisión \textbf{antes--durante--después}, aprobación de equipo propio y \textbf{retiro por vida útil/defecto}.
+\end{tcolorbox}
+
+\subsection{Responsables}
+\begin{itemize}
+  \item \textbf{Guía a cargo (obligatorio):} revisión \textbf{antes--durante--después} y autorización de equipo propio (del participante) \textbf{antes} de iniciar (si aplica).
+  \item \textbf{Encargado de Equipos (por jornada):} coordina chequeo semanal, registro documental.
+  \item \textbf{Coordinación de Seguridad / Jefe de Guías:} define criterios de retiro e investiga fallas recurrentes.
+\end{itemize}
+
+\subsection{Protocolo operativo de revisión}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.5pt, arc=10pt, title=Rutina mínima (obligatoria)]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item \textbf{Semanal (cada lunes de campamento):} revisión completa del equipo de la semana y \textbf{registro en la plataforma}.
+  \item \textbf{Antes del bloque:} inspección visual+funcional, conteo, verificación de compatibilidad (tallas/sistemas) y control de trazabilidad.
+  \item \textbf{Durante:} control por observación; si hay golpe/daño/duda crítica $\rightarrow$ \textbf{retirar de servicio}.
+  \item \textbf{Después:} limpieza/ secado / revisión rápida / almacenamiento y registro de hallazgos.
+  \item \textbf{Equipo propio participante:} el guía \textbf{aprueba o rechaza} antes del inicio (si se rechaza, usa equipo del prestador o no participa del bloque técnico).
+  \item \textbf{Responsable:} Jefe de Guías.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Planificación de dotación de equipos}
+\textbf{Referencia:} cantidades sugeridas para operación estándar semanal (3 días indoor + 2 días outdoor).\\
+\textbf{Criterio:} priorizar \textbf{redundancia}, tallas y disponibilidad de repuestos; mantener margen por rotación y limpieza.
+
+\vspace{-2pt}
+\textbf{Dotación clave para Boulder:}
+\begin{itemize}
+  \item \textbf{Crashpads:} dotación suficiente para cubrir zona de caída y variantes del bloque (mínimo 2 por sector, recomendado 3--5 según grupo/sector).
+  \item \textbf{Spotting:} guías/monitores asignados; \textbf{reubicación de crashpads} durante la progresión del grupo.
+  \item \textbf{Cinta/Delimitación:} para definir área segura de espera y circulación.
+\end{itemize}
+
+\subsection{Requisitos del equipamiento}
+\begin{itemize}
+  \item \textbf{Planificación y exigencia:} lista mínima por jornada definida en la \textbf{Ficha Técnica} y en el \textbf{Plan de prevención y manejo de riesgos}.
+  \item \textbf{Disponibilidad operativa:} equipos en buen estado y tallas suficientes; si no cumple, \textbf{No-Go} para bloque técnico.
+  \item \textbf{Indoor (Top rope):} chequeo cruzado antes de cada subida (documento 8.0).
+  \item \textbf{Indoor (Auto-belay):} arnés correctamente ajustado, verificación de puntos de amarre, inspección visual+funcional y control de compatibilidad con el sistema.
+  \item \textbf{Boulder:} uso obligatorio de \textbf{crashpads} instalados y alineados; zona de caída protegida; área de espera delimitada. En roca, además, \textbf{casco}.
+  \item \textbf{Equipo propio:} debe ser \textbf{aprobado por el guía} antes de comenzar la jornada.
+  \item \textbf{Revisión antes--durante--después:} según protocolo de este documento.
+  \item \textbf{No uso prolongado / transporte:} revisión completa antes de reingresar a servicio (especial atención a costuras, hebillas, deformaciones y elementos sometidos a carga).
+  \item \textbf{Retiro por defecto/vida útil:} etiquetar \textbf{NO USAR}, registrar y \textbf{inutilizar y/o eliminar}.
+\end{itemize}
+
+\subsection{Plan de mantenimiento}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.5pt, arc=10pt, title=Periodicidad y cumplimiento]
+\begin{itemize}
+  \item \textbf{Instrucciones/guía:} se usan guías del fabricante (QRs) + pauta interna de puntos críticos.
+  \item \textbf{Frecuencia mínima:} por bloque (antes/durante/después) + \textbf{semanal (cada lunes)} + post-transporte/post-almacenamiento + post-incidente.
+  \item \textbf{Normativa aplicable:} cumplimiento del Tercer Estándar de Seguridad (D.S. 19/2018, art. 34 N° 3) y criterios del fabricante (inspección/mantención/retiro).
+\end{itemize}
+
+\vspace{4pt}
+\textbf{Registro semanal obligatorio:}
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item Reunir el equipo de la semana.
+  \item Ejecutar inspección completa por tipo de equipo (usar QRs del fabricante).
+  \item Registrar cada equipo en la plataforma: estado, observaciones y acción (aprobado / cuarentena / retiro), y firmar la revisión.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Registro de mantenciones}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=12pt, title=Registro de mantenciones]
+\textbf{Registro obligatorio (web):} \url{https://senderismo-phi.vercel.app/equipo}
+
+\vspace{4pt}
+\begin{center}
+\qrcode[height=2.0cm]{https://senderismo-phi.vercel.app/equipo}\\
+\scriptsize \url{senderismo-phi.vercel.app/equipo}
+\end{center}
+\end{tcolorbox}
+
+\subsection{Control documental}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, title=Control documental, boxrule=0.5pt, arc=10pt]
+\footnotesize
+\textbf{Documento:} Plan de Mantención y Revisión de Equipamiento.\\
+\textbf{Código / Versión:} PME-CC.\Version.\\
+\textbf{Vigencia:} desde su aprobación.\\
+\textbf{Responsable:} Encargado de Equipos / Coordinación de Seguridad.\\
+\end{tcolorbox}
+\ControlDocumentalBox
+
+\label{LastPage-PME}
+
+
+% =========================================================
+% 5.0 HOJA DE RECEPCIÓN (1 COLUMNA)
+% =========================================================
+\clearpage
+\onecolumn
+\StartDoc{5}{Acceso a Ficha de Inscripción y Aceptación de Riesgos}{REC-CC.\Version\ | Chileclimbers}{LastPage-REC}
+\DocTitle{ACCESO A FICHA DE INSCRIPCIÓN Y ACEPTACIÓN DE RIESGOS CLIMBING CAMP}{SENDERISMO Y ESCALADA}
+
+\section{Acceso a ficha de inscripción y aceptación de riesgos}
+
+\subsection{Instrucciones para participantes (obligatorio antes de iniciar)}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt]
+\large \textbf{Instrucciones para participantes (obligatorio antes de iniciar)}\\[4pt]
+\normalsize
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item Abre el enlace privado que te envió el Climbing Camp y escribe el RUT.
+  \item Completa la ficha (datos + salud + contacto de emergencia).
+  \item Lee los riesgos y firma en pantalla. La ficha firmada queda guardada y la puedes descargar en PDF.
+  \item Si no puedes hacerlo en línea, llena la ficha en papel de las páginas siguientes y entrégala en recepción o envíala a \texttt{muromallsport@chileclimbers.cl} o al WhatsApp +56 9 8299 7827.
+\end{enumerate}
+
+\vspace{4pt}
+\textbf{Resguardo documental:} La ficha firmada se almacena en formato digital por un mínimo de \textbf{2 años}.\\
+\textbf{Nota:} Si el participante es menor de 18 años, debe firmar el padre/madre/tutor legal.
+\end{tcolorbox}
+
+\subsection{Antes de firmar, puedes leer}
+La ficha técnica, el plan de prevención y manejo de riesgos y el plan de respuesta ante emergencias. Están en \textbf{Documentos}, dentro de tu enlace, y en \url{https://www.chileclimbers.cl/senderismo}.
+\begin{center}
+\qrcode[height=2cm]{https://www.chileclimbers.cl/senderismo}
+\end{center}
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+
+\clearpage
+\begin{center}
+{\large \textbf{\color{primaryColor}FICHA DE INSCRIPCIÓN Y ACEPTACIÓN DE RIESGOS}}\\
+{\small \textit{Registration and Risk Acceptance Form}}
+\end{center}
+{\footnotesize Versión en papel, español e inglés (D.S. 19/2018, art. 34 N° 2.2). \textit{Paper version, Spanish and English.}}
+
+{\small\renewcommand{\arraystretch}{2.5}
+\newcommand{\Campo}[2]{\textbf{#1}\, {\footnotesize\textit{#2}}}
+\begin{tabularx}{\textwidth}{|X|X|}
+\hline
+\multicolumn{2}{|l|}{\cellcolor{grayBg}\textbf{1. Participante} \textit{Participant}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Nombre completo}{Full name}} \\ \hline
+\Campo{RUT o pasaporte}{ID or passport} & \Campo{Edad y nacimiento}{Age, date of birth} \\ \hline
+\Campo{Nacionalidad}{Nationality} & \Campo{Teléfono}{Phone} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Experiencia en senderismo y escalada}{Hiking and climbing experience}: $\square$ Ninguna \textit{None} \; $\square$ Básica \textit{Basic} \; $\square$ Más \textit{More}} \\ \hline
+\multicolumn{2}{|l|}{\cellcolor{grayBg}\textbf{2. En caso de urgencia} \textit{Emergency contact}} \\ \hline
+\Campo{Nombre y parentesco}{Name, relationship} & \Campo{Teléfono}{Phone} \\ \hline
+\multicolumn{2}{|l|}{\cellcolor{grayBg}\textbf{3. Actividad} \textit{Activity}} \\ \hline
+\multicolumn{2}{|l|}{Climbing Camp: escalada en muro, senderismo y escalada en roca. \textit{Indoor climbing, hiking and rock climbing.}} \\ \hline
+\Campo{Semana (fechas)}{Week (dates)} & \textbf{Horario} \textit{Hours}: 08:30 a 16:00 \\ \hline
+\multicolumn{2}{|l|}{\textbf{Senderismo} \textit{Hiking}: \; $\square$ Cerro Las Varas \; $\square$ Morro las Papas. \; \textbf{Roca} \textit{Rock}: Jurassic, Lo Barnechea} \\ \hline
+\Campo{Guía responsable}{Lead guide} & \Campo{RUT del guía}{Guide's ID} \\ \hline
+\multicolumn{2}{|l|}{\cellcolor{grayBg}\textbf{4. Salud} \textit{Health}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Alergias}{Allergies}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Medicamentos que toma o que no puede recibir}{Medication taken or contraindicated}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Enfermedades, lesiones u operaciones recientes}{Conditions, injuries or recent surgery}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Régimen especial, embarazo u otros}{Special diet, pregnancy or other}} \\ \hline
+\multicolumn{2}{|l|}{\Campo{Seguro o previsión de salud}{Insurance or health coverage}} \\ \hline
+\end{tabularx}}
+
+\clearpage
+\setlength{\parskip}{3pt}
+\begin{center}
+{\large \textbf{\color{primaryColor}ACEPTACIÓN DE RIESGOS}} \; {\small \textit{Risk acceptance}}
+\end{center}
+{\small
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\textbf{Español}\par
+Declaro que he recibido información suficiente sobre la actividad seleccionada, sus condiciones y requisitos, y que comprendo que se trata de una actividad con riesgos inherentes aun cuando existan medidas de seguridad.
+\begin{itemize}
+\item \textbf{Riesgos posibles (ejemplos):} resbalones, caídas, golpes, torceduras, cortes, fatiga, deshidratación, exposición a frío/calor, viento/lluvia y terreno irregular.
+\item \textbf{Condiciones mínimas:} cumplir restricciones informadas (edad, condición física, salud), usar el equipamiento indicado y mantener conducta segura durante toda la actividad.
+\item \textbf{Instrucciones del guía:} seguir instrucciones, protocolos y señalética; entiendo que el prestador puede suspender o desvincular mi participación si mi conducta/condición pone en riesgo la seguridad.
+\item \textbf{Información veraz:} declaro que los datos entregados (salud y contacto de emergencia) son completos y correctos.
+\item \textbf{Emergencias:} autorizo primeros auxilios y coordinación de traslado a un centro de salud si es necesario. En lo no cubierto por seguros, asumo los costos que correspondan.
+\item \textbf{Menores de edad:} si el participante es menor de 18 años, esta ficha debe ser firmada por su tutor legal.
+\end{itemize}
+He leído y comprendo las condiciones de la actividad. Acepto los términos de esta Ficha de Aceptación de Riesgos como tutor legal del menor.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\textbf{English}\par
+I declare that I have received enough information about the selected activity, its conditions and requirements, and that I understand it involves inherent risks even when safety measures are in place.
+\begin{itemize}
+\item \textbf{Possible risks (examples):} slips, falls, bumps, sprains, cuts, fatigue, dehydration, exposure to cold/heat, wind/rain and uneven terrain.
+\item \textbf{Minimum conditions:} to meet the restrictions informed (age, physical condition, health), use the equipment indicated and behave safely throughout the activity.
+\item \textbf{Guide's instructions:} to follow instructions, protocols and signs; I understand that the provider may suspend or end my participation if my conduct or condition puts safety at risk.
+\item \textbf{Truthful information:} I declare that the data provided (health and emergency contact) is complete and correct.
+\item \textbf{Emergencies:} I authorise first aid and arranging transfer to a health centre if necessary. I will bear any costs not covered by insurance.
+\item \textbf{Minors:} if the participant is under 18, this form must be signed by their legal guardian.
+\end{itemize}
+I have read and understand the conditions of the activity. I accept the terms of this Risk Acceptance Form as the minor's legal guardian.
+\end{minipage}
+
+\vspace{6pt}
+{\footnotesize En caso de diferencia, vale el texto en español. \textit{If the texts differ, the Spanish version prevails.}}
+
+\vspace{10pt}
+$\square$ Autorizo fotos en el chat de la semana. \textit{I authorise photos in the week's chat.} (Opcional, \textit{optional})
+
+\vspace{16pt}
+\textbf{Nombre del padre, madre o tutor legal} \textit{(Parent or legal guardian)}: \Linea{7.5cm}\\[14pt]
+\textbf{RUT o pasaporte} \textit{(ID or passport)}: \Linea{4.5cm} \quad \textbf{Fecha} \textit{(Date)}: \Linea{3cm}\\[26pt]
+\textbf{Firma} \textit{(Signature)}: \Linea{7.5cm}
+}
+
+\vspace{8pt}
+{\footnotesize La ficha firmada se guarda al menos 2 años desde la fecha de la firma. \textit{Kept for at least 2 years.}}
+
+\label{LastPage-REC}
+
+% Volver a 2 columnas
+\clearpage
+\twocolumn
+
+
+% =========================================================
+% 6.0 REQUERIMIENTOS TÉCNICOS DEL PERSONAL
+% =========================================================
+\StartDoc{6}{Requerimientos Técnicos del Personal}{RTP-CC.\Version\ | Chileclimbers}{LastPage-RTP}
+\DocTitle{REQUERIMIENTOS TÉCNICOS DEL PERSONAL}{SENDERISMO Y ESCALADA}
+
+\setlength{\parskip}{1.5pt}
+\section{Requerimientos técnicos del personal}
+
+\subsection{Propósito}
+Este anexo resume los \textbf{requerimientos mínimos de competencia} para el personal que ejecuta actividades de turismo aventura,
+asegurando capacidad de \textbf{gestionar la seguridad del grupo y tomar decisiones}, incluyendo la suspensión de la actividad cuando corresponda.
+
+\subsection{Documentación que el personal debe conocer y aplicar}
+Todo el staff debe estar al tanto y operar conforme a los siguientes documentos del programa:
+\begin{itemize}
+  \item \textbf{Ficha Técnica de la Actividad} (condiciones, restricciones, equipo, ratios, seguros, acciones del participante).
+  \item \textbf{Plan de Prevención y Manejo de Riesgos (PPMR)} (matriz, controles, criterios de suspensión, comunicaciones).
+  \item \textbf{Plan de Respuesta ante Emergencias} (primeros auxilios, evacuación, búsqueda, rescate, crisis).
+  \item \textbf{Ficha de Inscripción y Aceptación de Riesgos} (datos, salud, urgencia, firma y resguardo).
+  \item \textbf{Procedimiento de Registro de Incidentes/Accidentes} (plazo, campos mínimos, trazabilidad).
+  \item \textbf{Procedimiento Diario de Operación (PDO-CC.\Version):} completar y firmar el \textbf{Checklist Diario} y el \textbf{Registro de Jornada}, y resguardar los \textbf{2 PDFs}.
+  \item \textbf{Plan de mantención de equipos} y \textbf{Protocolo de chequeo cruzado}.
+\end{itemize}
+
+\subsection{Idoneidad y respaldo}
+Cada guía/monitor debe contar con respaldo documental vigente (carpeta física o digital) que incluya, según aplique:
+\begin{itemize}
+  \item Certificados de estudios técnicos/profesionales relacionados.
+  \item Curso de primeros auxilios vigente, con su fecha de vencimiento (controlada por el prestador).
+  \item Cursos/capacitaciones específicos de la actividad (indoor/outdoor).
+  \item Experiencia demostrable (bitácora, contratos, cartas, registro interno).
+  \item Otros respaldos pertinentes (según rol y funciones).
+\end{itemize}
+
+\subsection{Competencias operativas obligatorias}
+El personal debe demostrar dominio práctico de lo siguiente:
+
+\subsubsection{Gestión del grupo y condiciones de participación}
+\begin{itemize}
+  \item Cumplimiento de \textbf{mínimo/máximo} de participantes por actividad y \textbf{ratio} de guías/monitores.
+  \item Conocer y aplicar \textbf{limitaciones y restricciones} del participante (edad, salud, condición física, conducta).
+  \item Ratio: 1 guía cada 6 participantes en muro y senderismo, \textbf{1 cada 5 en escalada en roca}.
+  \item Instruir acciones del participante: normas, conducta segura, permanencia en grupo, respeto del entorno.
+\end{itemize}
+
+\subsubsection{Equipamiento, EPP y control de material}
+\begin{itemize}
+  \item Conocer EPP requerido para \textbf{participantes} y \textbf{guías} (ropa, hidratación, casco/arnés cuando aplique).
+  \item Conocer equipamiento técnico utilizado: \textbf{técnicas de uso}, inspección y cuidados básicos.
+  \item \textbf{Revisión de material propio del participante:} aprobar o rechazar su uso según condición, compatibilidad y seguridad.
+  \item Mantener registro interno simple de inspecciones/observaciones críticas (cuando aplique).
+\end{itemize}
+
+\subsubsection{Identificación de riesgos, suspensión y manejo básico de crisis}
+\begin{itemize}
+  \item Identificar/evaluar riesgos asociados a la actividad (terreno, clima, fatiga, conducta, equipamiento).
+  \item Aplicar criterios de \textbf{suspensión/desvinculación} ante condiciones inseguras (entorno o conducta).
+  \item Gestión y manejo básico de crisis: comunicación clara, control del grupo, contención y reporte.
+\end{itemize}
+
+\subsubsection{Comunicaciones y emergencias}
+\begin{itemize}
+  \item Conocer y aplicar sistemas de comunicación en operación y en emergencia (celular/radio/SMS según plan).
+  \item Ejecutar procedimientos documentados: \textbf{primeros auxilios}, \textbf{evacuación}, \textbf{búsqueda} y \textbf{rescate}.
+  \item Activación y coordinación con organismos/recursos definidos (SAMU, Bomberos, Carabineros, recintos, centros de salud).
+\end{itemize}
+
+\subsection{Inducción y verificación interna}
+Antes de cada bloque/jornada, el prestador realizará un \textbf{briefing interno} y verificación rápida:
+\begin{itemize}
+  \item Roles asignados (guía líder, primeros auxilios, comunicaciones, equipos).
+  \item Revisión de ratio/listado y fichas médicas relevantes.
+  \item Estado de comunicaciones (batería/señal) y botiquín.
+  \item Condición meteorológica y decisión Go/No-Go.
+\end{itemize}
+
+\subsection{Evaluación de conocimientos y verificación de competencia}
+Con el fin de asegurar que el personal \textbf{conoce y aplica} lo establecido en la documentación del programa, se implementa una
+\textbf{evaluación interna obligatoria} para guías/monitores.
+
+\subsubsection{Objetivo de la evaluación}
+\begin{itemize}
+  \item Verificar comprensión de \textbf{controles críticos} (ratio, EPP, doble chequeo, conteos, comunicación).
+  \item Confirmar dominio de \textbf{criterios Go/No-Go} (suspensión por meteo, seguridad y conducta).
+  \item Confirmar capacidad de respuesta ante \textbf{emergencias} (PA, evacuación, extravío/búsqueda, activación de red).
+  \item Asegurar trazabilidad de \textbf{registros obligatorios} (PDO, checklist, registro jornada, incidentes).
+\end{itemize}
+
+\subsubsection{Modalidad y contenido}
+\begin{itemize}
+  \item \textbf{Instrumento:} formulario web con preguntas de selección múltiple (sets rotativos) y declaración de lectura.
+  \item \textbf{Cobertura mínima:}
+  \begin{itemize}
+    \item Documentos base: Ficha Técnica, PPMR, Plan de Emergencias, Registro de Incidentes, PDO y mantención.
+    \item Controles críticos y procedimientos: ratio y control del grupo, revisión de equipo, comunicaciones, botiquín (sin fármacos del prestador), y registro en plazos definidos.
+    \item Respuesta operativa: primer respondiente, coordinación con recursos del recinto/organismos, búsqueda inicial y escalamiento.
+  \end{itemize}
+  \item \textbf{Evidencia:} generación de \textbf{PDF} del resultado (puntaje + identificación + firma) para resguardo interno.
+\end{itemize}
+
+\subsubsection{Criterio de aprobación (nota mínima)}
+\begin{itemize}
+  \item \textbf{Nota mínima de aprobación:} \textbf{80\%} de respuestas correctas.
+  \item \textbf{Resultado bajo 80\%:} requiere \textbf{reforzamiento inmediato} (briefing dirigido + relectura de documentos) y \textbf{re-evaluación} antes de operar de forma autónoma.
+  \item \textbf{Observación:} el prestador puede exigir \textbf{100\%} en preguntas críticas (según rol), cuando estas impliquen \textbf{No-Go} o riesgo alto/crítico.
+\end{itemize}
+
+\subsubsection{Frecuencia y control}
+\begin{itemize}
+  \item \textbf{Antes del inicio del programa} (habilitación del staff).
+  \item \textbf{Al cambiar versión} de documentos/procedimientos, o cuando se incorporen nuevas actividades/terrenos.
+  \item \textbf{Tras incidentes} relevantes o hallazgos de auditoría interna (refuerzo correctivo).
+\end{itemize}
+
+\subsubsection{Resguardo y trazabilidad}
+\begin{itemize}
+  \item Cada evaluación debe quedar asociada a \textbf{fecha, nombre, rol y set aplicado}.
+  \item El PDF generado se archiva en carpeta interna de \textbf{Control Documental / Personal} (formato digital).
+\end{itemize}
+
+\subsection{Referencias y acceso rápido}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, title=Referencia normativa y recursos, boxrule=0.5pt, arc=10pt]
+\textbf{Ley 20.423}, arts. 34 y 38: registro obligatorio y estándares de seguridad.\\
+\textbf{D.S. 19/2018 (Economía)}, arts. 34 y 35: requisitos del personal, documentos y equipos.\\
+\textbf{Res. Ex. 271/2026 (SERNATUR)}: normas técnicas actualizadas, entre ellas NCh3018:2025, Escalada en roca.\\
+\textbf{Res. Ex. 340/2026 (SERNATUR)}: deja fuera por ahora la NCh2975:2025, Senderismo; sigue rigiendo el art. 35 del D.S. 19.\\
+
+\vspace{2pt}
+\begin{minipage}{0.72\linewidth}
+D.S. 19 en la Biblioteca del Congreso: bcn.cl/leychile, norma 1130452.
+\end{minipage}\hfill\begin{minipage}{0.2\linewidth}\raggedleft\qrcode[height=1.1cm]{https://www.bcn.cl/leychile/N?i=1130452}\end{minipage}
+
+\end{tcolorbox}
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+\label{LastPage-RTP}
+\setlength{\parskip}{4pt}
+
+
+% =========================================================
+% 7.0 PROCEDIMIENTO DIARIO DE OPERACIÓN (1 COLUMNA)
+% =========================================================
+\clearpage
+\onecolumn
+\StartDoc{7}{Procedimiento Diario de Operación}{PDO-CC.\Version\ | Chileclimbers}{LastPage-PDO}
+\DocTitle{PROCEDIMIENTO DIARIO DE OPERACIÓN CLIMBING CAMP}{SENDERISMO Y ESCALADA}
+
+\section{Procedimiento diario de operación}
+
+\subsection{Objetivo y alcance}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=12pt]
+\textbf{Objetivo:} Asegurar control operativo y trazabilidad documental de cada jornada.\\
+Este procedimiento se compone de \textbf{dos registros digitales} distintos, ambos obligatorios, que se llenan y firman en la plataforma del campamento:
+\begin{itemize}
+  \item \textbf{Checklist Diario (web):} confirma controles críticos (equipo, comunicaciones, meteo, hidratación, briefing, conteos y cierre).
+  \item \textbf{Registro de Jornada (web):} deja bitácora operativa (equipo presente, horarios reales, condiciones, observaciones) y genera PDF.
+\end{itemize}
+
+\textbf{Responsable:} Jefe de salida (por jornada).\\
+\textbf{Resultado esperado:} \textbf{2 PDFs} (Checklist + Registro de Jornada) enviados a \texttt{muromallsport@chileclimbers.cl}.
+
+\vspace{8pt}
+\hrule
+\vspace{8pt}
+
+\textbf{\color{primaryColor}Procedimiento de cada jornada (obligatorio)}\\[-2pt]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item \textbf{Antes de salir:} completar el \textbf{Checklist Diario} (base y niños), decidir Go/No-Go y firmar.
+  \item \textbf{Durante:} registrar conteos, pausas de agua y avisos a Base.
+  \item \textbf{Al cierre:} registrar la entrega de cada niño, terminar el checklist y completar y firmar el \textbf{Registro de Jornada}.
+  \item \textbf{Resguardo:} los dos PDF quedan guardados en la plataforma y se envían a \texttt{muromallsport@chileclimbers.cl}.
+\end{enumerate}
+
+\vspace{6pt}
+\textbf{Notas operativas:}
+\begin{itemize}
+  \item Si existe incidente/accidente, además se debe completar el \textbf{Registro de Incidentes} dentro de 48--72h.
+  \item La información debe ser coherente entre ambos registros (equipo presente, horarios reales, sector).
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Acceso rápido (QR)}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=12pt]
+\begin{center}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{ccc}
+\textbf{\color{primaryColor}Plataforma del equipo} & \textbf{\color{primaryColor}Checklist (respaldo)} & \textbf{\color{primaryColor}Jornada (respaldo)} \\[6pt]
+\qrcode[height=2.0cm]{https://senderismo-phi.vercel.app/equipo} &
+\qrcode[height=2.0cm]{https://www.chileclimbers.cl/senderismo/checklist} &
+\qrcode[height=2.0cm]{https://www.chileclimbers.cl/senderismo/registro-jornada/} \\[6pt]
+\scriptsize \url{senderismo-phi.vercel.app/equipo} &
+\scriptsize \url{chileclimbers.cl/senderismo/checklist} &
+\scriptsize \url{chileclimbers.cl/senderismo/registro-jornada} \\
+\end{tabular}
+\end{center}
+Los formularios de respaldo se usan solo si la plataforma no está disponible.
+\end{tcolorbox}
+
+\subsection{Control documental}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, title=Control documental, boxrule=0.5pt, arc=10pt]
+\textbf{Documento:} Procedimiento Diario de Operación (Checklist + Registro de Jornada).\\
+\textbf{Código / Versión:} PDO-CC.\Version.\\
+\textbf{Vigencia:} desde su aprobación.\\
+\textbf{Responsable:} Jefe de Guías / Coordinación de Seguridad.\\
+\textbf{Salida documental:} Checklist (PDF) + Registro de Jornada (PDF).\\
+\textbf{Correo de resguardo:} \texttt{muromallsport@chileclimbers.cl}.
+\end{tcolorbox}
+
+\ControlDocumentalBox
+
+\label{LastPage-PDO}
+
+% =========================================================
+% 8.0 PROTOCOLO DE CHEQUEO CRUZADO
+% =========================================================
+\clearpage
+\twocolumn
+\StartDoc{8}{Protocolo de Chequeo Cruzado}{PCC-CC.\Version\ | Chileclimbers}{LastPage-PCC}
+\DocTitle{PROTOCOLO DE CHEQUEO CRUZADO}{ESCALADA DEPORTIVA (TOP ROPE)}
+
+\section{Protocolo de chequeo cruzado}
+
+\subsection{Referencia}
+\textbf{Código:} PCC-CC.\Version. \quad \textbf{Versión:} \textbf{TOP ROPE} (polea superior ya montada).
+
+\subsection{Objetivo}
+Garantizar la correcta instalación del arnés, encordamiento y sistema de aseguramiento mediante \textbf{chequeo personal} + \textbf{chequeo cruzado verbal y visual}, promoviendo hábitos de seguridad estandarizados.
+
+\subsection{Alcance}
+Profesores, Jefes de sala, Monitores e Instructores de Escalada.
+
+\subsection{Lugar}
+Todas las sucursales y las salidas del Climbing Camp donde se escale con cuerda.
+
+\subsection{Regla crítica}
+\begin{tcolorbox}[colback=white, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Regla]
+\textbf{Nadie se despega del suelo sin verificación cruzada.}
+\end{tcolorbox}
+
+
+
+\subsection{Arnés del escalador/a (A)}
+
+\subsubsection{Identificación y orientación del arnés (A1)}
+\begin{itemize}
+  \item[$\square$] Cinturón y perneras identificados correctamente (no invertidos).
+  \item[$\square$] Anilla ventral/punto central al frente; portamaterial hacia los lados (no hacia atrás).
+  \item[$\square$] Arnés centrado (punto central alineado con el cuerpo).
+\end{itemize}
+
+\subsubsection{Postura del cinturón y ajuste (A2)}
+\begin{itemize}
+  \item[$\square$] Cinturón por encima de las caderas (no bajo).
+  \item[$\square$] Al tirar hacia abajo del cinturón, no se desliza por debajo de las caderas.
+  \item[$\square$] Ajuste firme (máximo 2 dedos de holgura como regla práctica).
+\end{itemize}
+
+\subsubsection{Cintas sin torceduras y hebillas (A3)}
+\begin{itemize}
+  \item[$\square$] Cinta del cinturón plana, sin torceduras en todo el recorrido.
+  \item[$\square$] Perneras planas y simétricas; sin torceduras.
+  \item[$\square$] Hebillas correctamente cerradas: auto-bloqueantes asentadas o doble pasada si aplica.
+  \item[$\square$] Nada de ropa/cordones atrapados en hebillas o cintas.
+\end{itemize}
+
+\subsection{Encordamiento del escalador/a (B)}
+
+\subsubsection{Punto de encordamiento correcto (B1)}
+\begin{itemize}
+  \item[$\square$] Cuerda pasada por los puntos estructurales correctos del arnés (bucle perneras y bucle cintura de encordamiento, según modelo).
+\end{itemize}
+
+\subsubsection{Confección del nudo (B2)}
+\begin{itemize}
+  \item[$\square$] Nudo correcto y bien vestido (hebras paralelas, sin cruces).
+  \item[$\square$] Nudo apretado (se ajusta todo el conjunto).
+  \item[$\square$] Chicote libre suficiente (mínimo un palmo aprox.) y nudo de respaldo si el protocolo del grupo lo usa.
+  \item[$\square$] \textbf{Regla crítica:} el nudo queda pegado al arnés, sin un tramo largo de cuerda entre el punto de encordamiento y el nudo (no debe quedar separado más allá de la zona de la anilla ventral).
+\end{itemize}
+
+\subsection{Asegurador/a (C): arnés + dispositivo + mosquetón}
+
+\subsubsection{Arnés del asegurador/a (C1)}
+\begin{itemize}
+  \item[$\square$] Orientación correcta y centrado.
+  \item[$\square$] Cinturón por encima de caderas; ajuste firme.
+  \item[$\square$] Cintas sin torceduras; hebillas correctamente cerradas.
+\end{itemize}
+
+\subsubsection{Dispositivo y mosquetón (C2)}
+\begin{itemize}
+  \item[$\square$] Dispositivo compatible con el diámetro de cuerda.
+  \item[$\square$] Mosquetón de seguro en la anilla ventral (no portamaterial).
+  \item[$\square$] Mosquetón cerrado y bloqueado (verificación visual + táctil).
+  \item[$\square$] Cuerda montada en el sentido correcto: lado escalador / lado freno.
+  \item[$\square$] Evitar carga transversal: el mosquetón trabaja en su eje mayor.
+  \item[$\square$] Mano de freno lista y siempre en el lado freno.
+\end{itemize}
+
+\subsection{Chequeos específicos TOP ROPE (D)}
+\begin{itemize}
+  \item[$\square$] La cuerda pasa por la instalación superior correcta (descuelgue/maillon/mosquetones según el lugar).
+  \item[$\square$] Sin cruces de cuerda ni rozamiento evidente con aristas u otros objetos.
+  \item[$\square$] Extremo libre de la cuerda controlado; con nudo de tope (doble pescador recomendado).
+\end{itemize}
+
+
+
+\subsection{Secuencia mínima (verbal + visual + táctil)}
+\begin{tcolorbox}[colback=grayBg, colframe=primaryColor, boxrule=0.6pt, arc=10pt, title=Secuencia]
+\begin{enumerate}[label=\bfseries\arabic*., leftmargin=1.2em]
+  \item \textbf{Chequeo personal:} cada integrante revisa su propio arnés/nudo/sistema antes del cruzado.
+  \item \textbf{Chequeo cruzado:} A (escalador/a) y B (asegurador/a) revisan mutuamente:
+  \begin{itemize}
+    \item Arnés (orientación, hebillas, ajuste).
+    \item Encordamiento y nudo (puntos correctos, nudo vestido, chicote, cercanía al arnés).
+    \item Dispositivo/mosquetón (anilla ventral, cierre, bloqueo, sentido cuerda, mano de freno).
+    \item Instalación superior y nudo de tope en extremo libre.
+  \end{itemize}
+  \item \textbf{Confirmación verbal:} ambos declaran \textbf{“Chequeado”} (o frase estándar definida por la organización).
+  \item \textbf{Criterio de no inicio:} si existe duda o un ítem crítico no cumple $\rightarrow$ \textbf{No-Go} hasta corregir y re-chequear.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Control documental}
+\ControlDocumentalBox
+
+\label{LastPage-PCC}
+
+\end{document}

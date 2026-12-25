@@ -9,6 +9,7 @@ import {
   lugarReal,
   presentesDe,
   puntosChecklist,
+  ninosPorGuia,
   ratioCumple,
   requisitosDe,
   siguientePaso,
@@ -46,7 +47,7 @@ export function recalcular(estado) {
     presentes,
     enGrupo: enGrupo(dia),
     guias,
-    ratioOk: ratioCumple(guias, presentes)
+    ratioOk: ratioCumple(guias, presentes, ninosPorGuia(plan, dia))
   });
   if (!dia.condiciones?.length) return;
   const { vientoFuerte } = estado.ajustes;

@@ -100,8 +100,9 @@ export const CONTACTOS_PLAN = [
   {
     clave: 'clinica-uandes',
     nombre: 'Clínica U. Andes',
-    numero: '2 2610 8000',
-    marcar: '+56226108000',
+    // El PRE de 2026 decía 2 2610 8000; el de la Superintendencia de Salud es este.
+    numero: '2 2618 3000',
+    marcar: '+56226183000',
     para: 'Urgencias, pediatría y traumatología',
     comuna: 'Las Condes',
     fuente: 'PRE 3.6'

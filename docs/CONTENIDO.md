@@ -53,6 +53,24 @@ Ordenado por importancia. Lo decide la persona dueña con quien aprueba los plan
 13. **El PRE nombra a las personas del equipo** y sus roles. Si el equipo de 2027 cambia, hay que
     actualizarlo. Los PDF publicados aquí son los mismos de la página, con esos nombres.
 
+### Versión genérica de los documentos (VerB)
+
+`documentos/planes.tex` trae los ocho documentos sin temporada, con los dos cerros del miércoles y los datos
+que se completan juntos al principio del archivo. **La app sigue mostrando los de 2026 hasta que alguien de
+prevención de riesgos firme los nuevos.** Al publicarlos: PDF y páginas en `assets/docs/`, versión en
+`documentos-programa.js`, y las vías de evacuación nuevas (PRE 3.13 y 3.14) en `protocolos.js`.
+
+Qué cambia frente a 2026, además de quitar fechas y nombres:
+
+- **1 guía cada 5 niños en roca.** Lo fija la NCh3018:2025, 6.1.2, obligatoria desde la Res. Ex. 271 de
+  SERNATUR (Diario Oficial, 28-07-2026). La app ya lo exige en Jurassic. La norma no nombra el boulder: se
+  aplicó el límite de escalada deportiva de un largo, que es lo más prudente.
+- La NCh2975:2025, de senderismo, quedó excluida por ahora (Res. Ex. 340, Diario Oficial, 25-09-2026).
+- Cada punto del PPMR cita la letra correcta del artículo 34 del D.S. 19, y hay riesgos de escalada (2.13).
+- Medicamentos, 30 minutos de búsqueda, 5 mm, 35 °C y revisión semanal: una sola regla en todos.
+- Teléfono de la Clínica U. Andes según la Superintendencia de Salud; el del SAPU, con dígitos de más, salió.
+- Ficha en papel en español e inglés, que pide el artículo 34 N° 2.2. La de la app está solo en español.
+
 ## 2. Qué sale de dónde
 
 | En la app                                        | Archivo                                | Fuente                                                           | Estado                                                                             |

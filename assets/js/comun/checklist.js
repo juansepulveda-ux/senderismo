@@ -26,7 +26,7 @@ export const PUNTOS_CHECKLIST = [
     clave: 'ratio',
     grupo: 'base',
     titulo: 'Cantidad de guías y lista del día',
-    detalle: 'Al menos 1 guía cada 6 niños y la lista cerrada',
+    detalle: 'Al menos 1 guía cada 6 niños (cada 5 en roca) y la lista cerrada',
     automatico: true,
     oficial: 'A1',
     tituloOficial: 'Ratio y lista diaria confirmados'
