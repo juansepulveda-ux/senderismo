@@ -29,10 +29,16 @@ export async function copiar(texto) {
 }
 
 // Casi todo es PDF; lo que se firmó en la página web puede ser una imagen.
-const TIPOS = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png' };
+const TIPOS = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif'
+};
 const nombreLimpio = (nombre, extension) =>
   (nombre || 'documento')
-    .replace(/\.(pdf|jpg|png)$/i, '')
+    .replace(/\.(pdf|jpe?g|png|webp|gif)$/i, '')
     .replace(/[\\/:*?"<>|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim() + extension;

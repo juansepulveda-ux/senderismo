@@ -38,6 +38,7 @@ import {
   TARJETA,
   telefonoLegible
 } from './gestion-comun.js';
+import { abrirCertificado } from './gestion-certificados.js';
 import { explicarSacra } from './gestion-sacra.js';
 
 const ACCESO = {
@@ -67,7 +68,7 @@ function resumenCertificados(p) {
   return { texto: 'Al día', tono: 'bien' };
 }
 
-// ---- Agregar, corregir y certificados ------------------------------------------------------------
+// ---- Agregar y corregir ------------------------------------------------------------
 
 const formaDe = p => ({
   nombre: p.nombre,
@@ -171,49 +172,6 @@ function abrirPersona(app, p) {
       if (guardado) guardado.datos.clave = '';
     });
 }
-
-const abrirCertificado = (app, p, c) =>
-  abrirFormulario(app, {
-    clave: `certificado-${p.id}-${c?.id ?? 'nuevo'}`,
-    titulo: c ? c.tipo : 'Agregar certificado',
-    si: c ? 'Guardar' : 'Agregar',
-    base: { tipo: c?.tipo ?? '', vence: c?.vence ?? '' },
-    vista: d =>
-      html`${campoDe(d, {
-        nombre: 'tipo',
-        etiqueta: '¿Qué certificado es?',
-        ejemplo: 'Ej.: WFR, primeros auxilios',
-        extra: { maxlength: 80 }
-      })}
-      ${campoDe(d, {
-        nombre: 'vence',
-        etiqueta: 'Fecha en que vence',
-        tipo: 'date',
-        ayuda: 'La app te avisa 30 días antes. Cuando lo renueve, cambia esta fecha.'
-      })}`,
-    revisar: d => ({
-      ...(!d.tipo.trim() && { tipo: 'Escribe qué certificado es.' }),
-      ...(!d.vence && { vence: 'Elige la fecha en que vence.' })
-    }),
-    campos: { falta: 'tipo', largo: 'tipo' },
-    pedido: (_, d) => ['guardar-certificado', { tid: p.id, ...(c && { id: c.id }), ...d }],
-    listo: 'Certificado guardado',
-    pie: () =>
-      c && boton({ texto: 'Quitar este certificado', tipo: 'secundario', accion: 'quitar' }),
-    acciones: hoja => ({
-      async quitar() {
-        const si = await confirmar({
-          titulo: `¿Quitar «${c.tipo}»?`,
-          texto: `Deja de aparecer en la ficha de ${p.corto}.`,
-          si: 'Quitar'
-        });
-        if (!si) return;
-        await app.enviar('guardar-certificado', { tid: p.id, id: c.id, anulado: true });
-        await hoja.cerrar();
-        avisar('Certificado quitado');
-      }
-    })
-  });
 
 // ---- Elegir de SACRA -----------------------------------------------------------------------------
 
@@ -688,7 +646,7 @@ function vistaPersonaSola(app, ruta) {
                 fila({
                   clave: c.id,
                   titulo: c.tipo,
-                  detalle: `${c.vence < dia ? 'Venció' : 'Vence'} el ${fechaConAnio(c.vence)}`,
+                  detalle: `${c.vence < dia ? 'Venció' : 'Vence'} el ${fechaConAnio(c.vence)}${c.archivo ? ', con su archivo' : ''}`,
                   fin: insignia({
                     ...CERTIFICADO[c.estado],
                     texto:

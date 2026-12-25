@@ -3,6 +3,7 @@
 // Los RUT están fuera de los que se han entregado y los teléfonos no existen. Nada de esto sale a
 // internet: el pronóstico y el ERP de la demostración se responden acá mismo.
 import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { decodificarLinea, desproyectar } from '../assets/js/base/mapa.js';
 import { fechaDe, instanteDe, sumarDias } from '../assets/js/comun/fechas.js';
 import { validarRut } from '../assets/js/comun/rut.js';
@@ -310,9 +311,33 @@ const equipoInventado = () => ({
   missing: []
 });
 
+// Los archivos que cada persona tiene en SACRA: los mismos para todas.
+const DEPOSITO = 'https://chileclimbers.storage.googleapis.com';
+const ARCHIVOS_SACRA = [
+  ['2501', 'Certificado WFR 2026.pdf', 'application/pdf', '2026-11-20T15:00:00.000Z'],
+  ['2490', 'primeros_auxilios_foto.jpg', 'image/jpeg', '2026-10-02T12:30:00.000Z'],
+  ['2300', 'Curriculum.docx', 'application/msword', '2025-03-01T10:00:00.000Z']
+].map(([id, name, type, uploadedAt]) => ({
+  id,
+  name,
+  type,
+  uploadedAt,
+  url: `${DEPOSITO}/team_member_attachments/attachments/000/00${id[0]}/${id.slice(1)}/original/${encodeURIComponent(name)}`
+}));
+const archivoInventado = async ruta =>
+  new Response(
+    await readFile(
+      new URL(
+        ruta.endsWith('.pdf') ? '../assets/docs/ficha-tecnica.pdf' : './foto-demo.jpg',
+        import.meta.url
+      )
+    )
+  );
+
 // Lo que contestaría el ERP con las clases de SACRA. La semana 5 todavía no se crea en la app.
 function erpInventado({ action, from, to }, lunes) {
   if (action === 'modulos-equipo') return equipoInventado();
+  if (action === 'modulos-archivos') return { files: ARCHIVOS_SACRA };
   const classes = Object.keys(NUMEROS_SACRA)
     .flatMap(n =>
       clasesDe(n).map((id, i) => ({
@@ -369,6 +394,8 @@ export function fingirServicios({ lunes }) {
       });
     if (hostname === new URL(ERP.url).hostname)
       return Response.json(erpInventado(JSON.parse(opciones.body), lunes));
+    if (hostname === new URL(DEPOSITO).hostname)
+      return archivoInventado(new URL(String(url)).pathname);
     return anterior(url, opciones);
   };
 }

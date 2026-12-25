@@ -381,13 +381,14 @@ alertas), `semanas`, `semana&id=`, `ninos&id=`, `reservas-web&id=`, `documentos&
 `equipamiento`, `ajustes`, `auditoria`, `incidente&id=`, `sesion`. `POST`: `crear-semana`, `guardar-semana`, `guardar-dia`,
 `activar-semana`, `terminar-semana`, `renovar-enlace`, `sacra-clases`, `sacra-actualizar`,
 `guardar-nino`, `anotar-envio`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `poner-clave`, `invitar-persona`,
-`restablecer-clave`, `guardar-certificado`, `guardar-item`, `revisar-item`,
+`restablecer-clave`, `guardar-certificado`, `sacra-archivos`, `guardar-item`, `revisar-item`,
 `firmar-revision`, `guardar-ajustes`, `probar-erp`, `quitar-erp`, `subir-documento`, `resguardo`,
 `compartir-incidente`, `familia-avisada`, `responder`, `leido`, `mensaje`, `foto`, `avisos`, `salir`.
 
 ### 6.4 `api/archivo` (GET, sesión de cualquiera de las tres apps)
 
-`?tipo=pdf&id=<did>[&s=]`, `foto&id=[&s=]`, `programa&id=`, `carpeta&id=<sid|todas>` (ZIP, solo
+`?tipo=pdf&id=<did>[&s=]`, `foto&id=[&s=]`, `programa&id=`, `certificado&tid=&id=<cid>` y
+`sacra&tid=&id=` (un archivo de esa persona en SACRA, para mirarlo antes de elegirlo; solo administración), `carpeta&id=<sid|todas>` (ZIP, solo
 administración), `respaldo` (todo en JSON, solo administración, sin secretos ni sesiones),
 `manifiesto&app=familia&s=` (sin sesión; no confirma si el enlace existe).
 

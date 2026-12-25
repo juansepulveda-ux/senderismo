@@ -9,12 +9,12 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = '31e8613a42117461';
+const VERSION = 'f12534cc672b57be';
 const ARCHIVOS = {
-  '/': 'dd97612c97e7f0df',
-  '/admin': '61b5acecc7bf8a75',
+  '/': 'a01b99d205a784f4',
+  '/admin': 'aad6cae3663b46dd',
   '/admin.webmanifest': 'b662fc3f49d6c3c4',
-  '/assets/css/app.css': 'f94a5df9fe7eb704',
+  '/assets/css/app.css': '543f9c731c2c17a0',
   '/assets/fonts/inter.woff2': '7607354f1c7c3aff',
   '/assets/fonts/montserrat.woff2': '06b16db7a969135d',
   '/assets/fonts/source-code-pro.woff2': '8b774aaa5137a38e',
@@ -24,10 +24,11 @@ const ARCHIVOS = {
   '/assets/img/icono-512.png': '6b3607a521c4c093',
   '/assets/js/admin/app.js': 'fa7b3e9c28939863',
   '/assets/js/admin/pantallas/gestion-ajustes.js': '0874c0b81c1829e4',
+  '/assets/js/admin/pantallas/gestion-certificados.js': '5dfaf554db8f21f9',
   '/assets/js/admin/pantallas/gestion-comun.js': '61d8ad1895436be4',
   '/assets/js/admin/pantallas/gestion-dia.js': 'd63693482314acd8',
   '/assets/js/admin/pantallas/gestion-equipamiento.js': '3cd64c4b43be44a2',
-  '/assets/js/admin/pantallas/gestion-equipo.js': 'ef3989e70b4eed13',
+  '/assets/js/admin/pantallas/gestion-equipo.js': 'd7a5cbf01a401b2e',
   '/assets/js/admin/pantallas/gestion-inventario.js': '8b166090b4de0bbb',
   '/assets/js/admin/pantallas/gestion-ninos.js': 'c04853332cb9f6af',
   '/assets/js/admin/pantallas/gestion-reservas.js': 'd6783e79fbe0f796',
@@ -47,7 +48,7 @@ const ARCHIVOS = {
   '/assets/js/base/api.js': '1f79ed85770a66ff',
   '/assets/js/base/avisos.js': '0c03fd520e35038e',
   '/assets/js/base/cola.js': '2fc2c53b1c36b34b',
-  '/assets/js/base/compartir.js': '14919e77e2550b0b',
+  '/assets/js/base/compartir.js': '579033373b31b50d',
   '/assets/js/base/confirmar-ficha.js': '518144f488fe7f4a',
   '/assets/js/base/firma-lienzo.js': '411fcc932b609f07',
   '/assets/js/base/foto.js': 'e3122a23bbb6195d',
@@ -115,10 +116,10 @@ const ARCHIVOS = {
   '/assets/js/familia/pantallas/semana.js': '46af0454e0c49fbb',
   '/assets/mapas/jurassic.json': 'f04d0d4934a04678',
   '/assets/mapas/morro-las-papas.json': '24e4231bb8431d75',
-  '/equipo': '83b2ad08cf76c58d',
+  '/equipo': '748afcbc98ffeb9b',
   '/equipo.webmanifest': '5fcd3ba7d6bfd139',
-  '/familia': '55130793fdae2dc6',
-  '/privacidad': '82d47782cda2496c'
+  '/familia': '2f35f0ac25369773',
+  '/privacidad': '4b3e6bbfef2bc495'
 };
 const DOCUMENTOS = {
   '/assets/docs/ficha-tecnica-1.webp': '8c67fa18781bfe95',

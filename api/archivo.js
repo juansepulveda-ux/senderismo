@@ -4,6 +4,8 @@
 //   ?tipo=pdf&id=<did>[&s=][&descargar=1]     las familias mandan siempre s=<enlace>
 //   ?tipo=foto&id=<fid>[&s=]
 //   ?tipo=programa&id=prevencion-y-riesgos[&s=][&descargar=1]
+//   ?tipo=certificado&tid=&id=<cid>          el archivo de un certificado, solo administración
+//   ?tipo=sacra&tid=&id=<archivo>            uno de esa persona en SACRA, para mirarlo antes de elegirlo
 //   ?tipo=carpeta&id=<sid|todas>              ZIP, solo administración
 //   ?tipo=respaldo[&fotos=no]                 JSON, solo administración
 //   ?tipo=manifiesto&app=familia&s=           sin sesión
@@ -17,6 +19,7 @@ import { actorFamilia, exigirFamilia } from '../lib/acceso-familia.js';
 import { actorAdmin, exigirAdmin } from '../lib/admin-sesion.js';
 import { documentosPrograma, leerAjustes } from '../lib/ajustes.js';
 import { cambiar } from '../lib/almacen.js';
+import { archivoDeCertificado, bajarDeSacra } from '../lib/certificados.js';
 import { auditar } from '../lib/auditoria.js';
 import { carpeta, pdfCompleto } from '../lib/carpeta.js';
 import { documentoParaPdf } from '../lib/documentos.js';
@@ -156,6 +159,18 @@ const TIPOS = {
       nombre: `${d.titulo}.pdf`,
       descargar: query.descargar === '1'
     });
+  },
+
+  async certificado({ req, res, query }) {
+    await exigirAdmin(req);
+    const { nombre, tipo, trozos } = await archivoDeCertificado(query.tid, query.id);
+    return porPartes(res, trozos(), { tipo, nombre });
+  },
+
+  async sacra({ req, res, query }) {
+    await exigirAdmin(req);
+    const { bytes, tipo, nombre } = await bajarDeSacra(query.tid, query.id);
+    return enviar(res, bytes, { tipo, nombre });
   },
 
   async carpeta({ req, res, query }) {

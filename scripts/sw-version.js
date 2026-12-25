@@ -59,6 +59,10 @@ export async function calcular() {
   for (const [carpeta, extensiones] of Object.entries(CARPETAS))
     propios.push(...(await recorrer(carpeta, extensiones)));
   const archivos = await huellas({ ...PAGINAS, ...comoRutas(propios) });
+  // Una página se guarda con sus cabeceras (qué se puede cargar): si cambian, hay que bajarla de nuevo.
+  const { headers } = JSON.parse(await readFile(path.join(raiz, 'vercel.json'), 'utf8'));
+  for (const ruta of Object.keys(PAGINAS))
+    archivos[ruta] = huella(JSON.stringify([archivos[ruta], headers]));
   const documentos = await huellas(comoRutas(await recorrer(CARPETA_DOCUMENTOS, TIPOS_DOCUMENTOS)));
   // La versión cambia también si cambia la lógica de sw.js, no solo los archivos.
   const logica = (await readFile(path.join(raiz, 'sw.js'), 'utf8')).replace(BLOQUE, '');

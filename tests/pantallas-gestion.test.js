@@ -215,6 +215,31 @@ describe('administración, configuración', { skip: saltar }, () => {
     assert.equal(await b.hoja.getByRole('checkbox').count(), 1);
     await b.keyboard.press('Escape');
 
+    // Un certificado con su archivo: se mira antes de elegirlo y después se puede volver a ver.
+    const guia = personas.find(x => x.activo && !x.certificados.length);
+    await b.ir(`/equipo/${guia.id}`, guia.nombre);
+    await b.boton('Agregar', { exact: true }).click();
+    await b.hoja.getByRole('button', { name: 'Elegir de SACRA' }).click();
+    await b.hoja.getByText('Curriculum.docx').waitFor();
+    await b.hoja.getByRole('button', { name: /primeros_auxilios_foto/ }).click();
+    await b.hoja.locator('img[src^="blob:"]').waitFor();
+    await b.hoja.getByRole('button', { name: 'Volver a la lista' }).click();
+    await b.hoja.getByRole('button', { name: /Certificado WFR 2026/ }).click();
+    await b.hoja.locator('iframe[src^="blob:"], [data-accion=abrir-pdf]').first().waitFor();
+    await b.sinDesborde();
+    await b.hoja.getByRole('button', { name: 'Usar este archivo' }).click();
+    await b.hoja.getByText('Elegido').waitFor();
+    await b.hoja.locator('[name=tipo]').fill('WFR');
+    await b.hoja.locator('[name=vence]').fill('2030-01-10');
+    await b.hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
+    await b.getByText('Certificado guardado').waitFor();
+    await b.getByText(/con su archivo/).click();
+    await b.hoja.getByRole('button', { name: 'Ver el archivo' }).click();
+    await b.hoja.locator('iframe[src^="blob:"], [data-accion=abrir-pdf]').first().waitFor();
+    await b.keyboard.press('Escape');
+    await b.hoja.locator('[name=vence]').waitFor();
+    await b.keyboard.press('Escape');
+
     await a.ir('/ajustes/sacra', 'Conexión con SACRA');
     assert.ok(!(await a.locator('[name=clave]').inputValue()).includes(ERP.clave.slice(0, 8)));
     await a.boton('Desconectar').click();
