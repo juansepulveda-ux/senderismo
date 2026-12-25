@@ -126,7 +126,7 @@ igual que uno que sí está: la pantalla no puede decir «no existe».
     mensajes: [
       { id: 'm…', en: '…', tipo: 'auto',      // 'auto' | 'equipo' | 'familia'
         de: { id: 't…', nombre: 'Camila', rol: 'jefe' },
-        texto: 'Salimos al cerro Las Varas. Llegada estimada a la cumbre: 11:00.',
+        texto: 'Salimos a Morro las Papas. Llegada estimada a la cumbre: 11:00.',
         foto: null, icono: 'route' }          // foto: '<fid>'
     ],
     cursor: 4, familias: 14, desdeCero: true
@@ -149,7 +149,7 @@ igual que uno que sí está: la pantalla no puede decir «no existe».
   incidentes: [ … ],
   documentos: [
     { id: 'd…', tipo: 'checklist', titulo: 'Checklist de salida', sid: 's…', fecha: '2027-01-13',
-      lugar: 'Cerro Las Varas', nid: null, creadoEn: '…', por: 'Camila Rivas' }
+      lugar: 'Morro las Papas', nid: null, creadoEn: '…', por: 'Camila Rivas' }
   ],
   yoDocs: { … },
   ajustes: { base: { nombre, telefono, radio }, correoResguardo, telefonos: [ … ], lugares: [ … ], vientoFuerte },
@@ -178,8 +178,8 @@ la salida, después de la llegada y en los días de muro.
   sacra: { actualizadaEn: '2027-01-13T10:45:00.000Z', error: null } | null,   // null: lista a mano
   dias: [
     {
-      fecha: '2027-01-13', tipo: 'cerro', titulo: 'Senderismo', lugarId: 'las-varas',
-      lugar: 'Cerro Las Varas', encuentro: 'Muro Mall Sport',
+      fecha: '2027-01-13', tipo: 'cerro', titulo: 'Senderismo', lugarId: 'morro-las-papas',
+      lugar: 'Morro las Papas', encuentro: 'Muro Mall Sport',
       inicio: '08:00', termino: '16:30', retiro: '16:00',
       programa: [{ hora: '09:00', titulo: 'Caminata guiada y orientación', clave: 'salida' }],
       planB: [{ hora: '09:00', titulo: 'Boulder en equipos' }],
@@ -275,7 +275,7 @@ El programa del día está acá, no en `dia`. Si no salieron, el programa que va
   ficha: 'firmada', docId: 'd…',         // 'firmada' | 'borrador' | 'pendiente'
   alertas: [{ tipo: 'alergia', texto: 'Picaduras de insecto', sinFirmar: false }],
   salud: { alergia: { si: true, texto: '…' }, condicion, medicamento, lesion, alimentacion: '', otros: '' } | null,
-  experiencia: 'primera' | 'intermedia' | 'avanzada' | null,
+  experiencia: 'ninguna' | 'intermedia' | 'avanzada' | null,
   fotos: false,                          // null: la familia todavía no dice
   emergencia: { nombre, relacion, telefono } | null,
   apoderados: [{ nombre, relacion, telefono }],

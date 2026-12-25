@@ -90,14 +90,16 @@ function paso1(f, hijo, hoy) {
     ${texto('nacionalidad', 'Nacionalidad', { extra: { maxlength: 60 } })}
     ${segmentos({
       nombre: 'experiencia',
-      leyenda: '¿Cuánta experiencia tiene en cerro o escalada?',
+      leyenda: 'Experiencia en senderismo',
+      columnas: 2,
       valor: s.experiencia,
       error: errores.experiencia,
       accion: 'anotar',
       opciones: [
-        { valor: 'primera', texto: 'Primera vez' },
-        { valor: 'intermedia', texto: 'Algo' },
-        { valor: 'avanzada', texto: 'Bastante' }
+        { valor: 'ninguna', texto: 'Ninguna' },
+        { valor: 'basica', texto: '1 a 3 salidas' },
+        { valor: 'intermedia', texto: 'Frecuente' },
+        { valor: 'avanzada', texto: 'Avanzada' }
       ]
     })}`
   )}
@@ -302,7 +304,6 @@ const textoCompleto = () =>
             ${parrafo(p.texto)}
           </div>`
       )}
-      ${parrafo(RIESGOS.cierre)}
       <p class="font-body text-body-md font-semibold text-light-on-surface text-pretty">
         ${RIESGOS.aceptacion}
       </p>

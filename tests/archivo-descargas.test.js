@@ -110,7 +110,7 @@ test('PDF: con un nombre que se entiende, y para cada quien su versión', async 
     deFamilia.cab('content-disposition'),
     /^inline; filename="[\x20-\x7e]+\.pdf"; filename\*/
   );
-  assert.match(nombreDe(deFamilia), /Checklist.*Cerro Las Varas.*\.pdf$/);
+  assert.match(nombreDe(deFamilia), /Checklist.*Morro las Papas.*\.pdf$/);
   const ficha = await bajar(
     { tipo: 'pdf', id: fichaMartina, s: s.enlace, descargar: '1' },
     familia
@@ -265,7 +265,7 @@ test('la carpeta de fiscalización: ordenada por semana y día, con su índice',
   const zip = abrirZip(r.bytes);
   const nombres = [...zip.keys()];
   const raiz = 'Semana 2 (11 al 15 de enero)';
-  const cerro = `${raiz}/2027-01-13 Miércoles, Cerro Las Varas/`;
+  const cerro = `${raiz}/2027-01-13 Miércoles, Morro las Papas/`;
   assert.equal(nombres.filter(n => n.startsWith(`${raiz}/Fichas/`)).length, 2);
   assert.equal(
     nombres.filter(n => n.startsWith(cerro)).length,

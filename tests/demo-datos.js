@@ -39,7 +39,7 @@ const SEGUNDA = {
       otra: ['Rodrigo Fuentes', 'Papá'],
       condicion: 'Asma leve',
       medicamento: 'Inhalador, va en su mochila',
-      experiencia: 'primera'
+      experiencia: 'ninguna'
     }
   ],
   florencia: ['Florencia Díaz', 9, 'Javier Díaz', 'Papá'],
@@ -234,7 +234,7 @@ function lugarEn(mapa) {
 // Lo que manda el teléfono de la jefa de salida: función que da el punto [t, lat, lon, precisión,
 // altura, batería] de un instante. Un par de metros de desvío, como cualquier GPS.
 export function caminata(fecha) {
-  const lugar = lugarEn('las-varas');
+  const lugar = lugarEn('morro-las-papas');
   const hitos = AVANCE.map(([hora, parte]) => [Date.parse(instanteDe(fecha, hora)), parte]);
   const [[inicio], [fin]] = [hitos[0], hitos.at(-1)];
   const punto = t => {

@@ -4,7 +4,7 @@ import { guardarDia, activarSemana, crearSemana } from '../lib/semanas.js';
 import { agregarNino } from '../lib/ninos.js';
 import { guardarPersona, leerPersonas, actorDe } from '../lib/personas.js';
 import { guardarPaso, firmarFicha } from '../lib/fichas.js';
-import { firmaEjemplo } from './ejemplos-documentos.js';
+import { HORAS_CERRO, firmaEjemplo } from './ejemplos-documentos.js';
 
 export const ADMIN = { tipo: 'admin', id: 'admin', nombre: 'Base de prueba' };
 export const MIERCOLES = '2027-01-13';
@@ -39,7 +39,7 @@ export const DATOS = {
   telefono: '9 1111 1111',
   correo: 'paula@example.com',
   direccion: 'Calle Inventada 123, Las Condes',
-  experiencia: 'primera',
+  experiencia: 'ninguna',
   emergencia: { nombre: 'Paula Soto', relacion: 'Mamá', telefono: '+56911111111' }
 };
 export const no = { si: false, texto: '' };
@@ -87,6 +87,7 @@ export async function escenario({ activar = true } = {}) {
     sid,
     MIERCOLES,
     {
+      ...HORAS_CERRO,
       equipo: [
         { id: camila, rol: 'jefe', funciones: ['comunicaciones'] },
         { id: pedro, rol: 'asistente', funciones: ['auxilios', 'equipos'] }

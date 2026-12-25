@@ -62,7 +62,13 @@ const TIPOS_ALERTA = {
   alimentacion: 'Alimentación'
 };
 export const textoAlerta = a => `${TIPOS_ALERTA[a.tipo] ?? 'Salud'}: ${a.texto}`;
-const EXPERIENCIAS = { primera: 'Primera vez', intermedia: 'Intermedia', avanzada: 'Avanzada' };
+const EXPERIENCIAS = {
+  ninguna: 'Ninguna',
+  basica: 'Básica (1 a 3 salidas)',
+  intermedia: 'Intermedia (frecuente)',
+  avanzada: 'Avanzada',
+  primera: 'Primera vez' // fichas firmadas antes de 2027-2
+};
 
 // ---- Asistencia ----------------------------------------------------------------------------------
 

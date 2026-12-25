@@ -11,7 +11,7 @@ import {
   verEquipo
 } from '../lib/admin-equipo.js';
 import { anotarAviso, compartir } from '../lib/admin-incidentes.js';
-import { verNinos } from '../lib/admin-ninos.js';
+import { anotarEnvio, verNinos } from '../lib/admin-ninos.js';
 import {
   activar,
   actualizarDesdeSacra,
@@ -45,6 +45,7 @@ import {
   retirarNino
 } from '../lib/ninos.js';
 import { guardarCertificado } from '../lib/personas.js';
+import { ponerAlDia } from '../lib/programa-2027.js';
 import { k } from '../lib/redis.js';
 import { traerReserva, verReservas } from '../lib/reservas-web.js';
 import { conexion, probarConexion } from '../lib/sacra.js';
@@ -106,6 +107,8 @@ const VER = {
 async function ver(req, actor) {
   const { ver: que, ...consulta } = req.query || {};
   if (!Object.hasOwn(VER, que)) fallar(404, 'Esa pantalla no existe.', 'ver');
+  // Si no resulta, la pantalla se abre igual y se intenta de nuevo en la próxima.
+  await ponerAlDia().catch(error => console.error('No se puso al día el programa:', error));
   const r = await VER[que](consulta, { actor, origen: origenDe(req) });
   return r.igual ? r : { yo: yoDe(actor), ...r };
 }
@@ -187,6 +190,7 @@ const ACCIONES = {
       ? editarNino(c.id, c.nid, objeto(c.nino), actor, { op })
       : agregarNino(c.id, objeto(c.nino), actor, { op }),
   'confirmar-ficha': (c, { actor, op }) => confirmarFicha(c.id, c.nid, c, actor, { op }),
+  'anotar-envio': (c, { actor, op }) => anotarEnvio(c.id, c.nid, actor, { op }),
   'importar-lista': lista,
   'traer-reserva': (c, { actor, op }) => traerReserva(c.id, c.reserva, actor, { op }),
   'retirar-nino': (c, { actor, op }) => retirarNino(c.id, c.nid, actor, { op, motivo: c.motivo }),

@@ -93,6 +93,7 @@ const evacuacion = () =>
           class="font-body text-body-sm text-light-on-surface-variant -mt-gutter-sm"
           >${via.comuna}</span
         >
+        ${via.falta && nota({ icono: 'warning', tono: 'atencion', texto: via.falta })}
         <dl class="flex flex-col gap-gutter-md">
           ${via.puntos.map(
             p =>
@@ -102,17 +103,20 @@ const evacuacion = () =>
               </div>`
           )}
         </dl>
-        ${boton({
-          texto: 'Ver el punto en el mapa',
-          icono: 'map',
-          tipo: 'secundario',
-          href: via.encuentro,
-          extra: externo
-        })}
-        <p class="font-body text-body-sm text-light-on-surface-variant">
-          El mapa necesita señal. Las vías salen del plan de respuesta ante emergencias
-          (${via.fuente}).
-        </p>`
+        ${
+          via.encuentro &&
+          html`${boton({
+              texto: 'Ver el punto en el mapa',
+              icono: 'map',
+              tipo: 'secundario',
+              href: via.encuentro,
+              extra: externo
+            })}
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              El mapa necesita señal. Las vías salen del plan de respuesta ante emergencias
+              (${via.fuente}).
+            </p>`
+        }`
     })
   )}`;
 

@@ -25,6 +25,7 @@ import {
 } from '../assets/js/comun/jornada.js';
 import { CLAVES_MANUALES } from '../assets/js/comun/checklist.js';
 import { plantillaDia } from '../assets/js/comun/programa.js';
+import { HORAS_CERRO } from './ejemplos-documentos.js';
 import { cambiar, leer } from '../lib/almacen.js';
 import {
   cambiarDia,
@@ -55,6 +56,7 @@ const EQUIPO = [
 ];
 const plan = (indice = 2, cambios = {}) => ({
   ...plantillaDia(indice),
+  ...(indice === 2 && HORAS_CERRO),
   fecha: MIERCOLES,
   jefe: 't1',
   equipo: EQUIPO,
@@ -233,7 +235,7 @@ test('lo que ve la familia en cada momento del cerro', () => {
     [sube.titular, sube.bajada],
     ['Van subiendo al cerro', 'Llegan a la cumbre cerca de las 11:00']
   );
-  assert.equal(sube.encabezado, 'Miércoles 13 · Cerro Las Varas');
+  assert.equal(sube.encabezado, 'Miércoles 13 · Morro las Papas');
 
   const baja = ver(
     {
@@ -277,7 +279,7 @@ test('un día pasado que nadie cerró no sigue «ahora»', () => {
   // Y el día siguiente todavía no empieza, aunque sea la misma hora.
   const antes = diaParaFamilia(plan(), null, new Date('2027-01-12T18:00:00Z'));
   assert.ok(antes.linea.every(l => l.estado === 'falta'));
-  assert.equal(antes.titular, 'Hoy van al cerro Las Varas');
+  assert.equal(antes.titular, 'Hoy van a Morro las Papas');
 });
 
 test('hoy no salen: se ve como un día normal en el muro', () => {
@@ -331,13 +333,13 @@ test('en Jurassic no hay cumbre: ningún texto la nombra', () => {
 test('textos que se publican solos', () => {
   assert.equal(
     textoHito(plan(), 'salida', '11:00'),
-    'Salimos al cerro Las Varas. Llegada estimada a la cumbre: 11:00.'
+    'Salimos a Morro las Papas. Llegada estimada a la cumbre: 11:00.'
   );
   assert.equal(
     textoHito(plan(), 'bajada', '13:00'),
     'Empezamos a bajar. Llegada estimada a Mall Sport: 13:00.'
   );
-  assert.equal(textoHito(plan(), 'salida', null), 'Salimos al cerro Las Varas.');
+  assert.equal(textoHito(plan(), 'salida', null), 'Salimos a Morro las Papas.');
   assert.equal(
     textoEntrega('Martina Soto Pérez', { nombre: 'Paula Soto', relacion: 'Mamá' }, iso('16:12')),
     'Martina se fue con Paula (mamá) a las 16:12.'
@@ -491,7 +493,7 @@ test('la ruta: orden, repeticiones y un solo mensaje por momento', async () => {
   const { mensajes } = await leerChat(e.sid);
   assert.deepEqual(
     mensajes.map(m => m.texto.split('.')[0]),
-    ['Salimos al cerro Las Varas', 'Empezamos a bajar', 'Llegamos a Mall Sport']
+    ['Salimos a Morro las Papas', 'Empezamos a bajar', 'Llegamos a Mall Sport']
   );
   assert.ok(mensajes.every(m => m.tipo === 'auto' && m.de.nombre));
 });

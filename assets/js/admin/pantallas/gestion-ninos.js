@@ -2,7 +2,7 @@
 // lista y recordar a las familias. La ficha de salud la llena la familia: acá solo se ve cómo va.
 import { mensajeDe } from '../../base/api.js';
 import { nuevoOp } from '../../base/cola.js';
-import { abrirPdf } from '../../base/compartir.js';
+import { abrirPdf, copiar } from '../../base/compartir.js';
 import { confirmarFicha, tarjetaPorConfirmar } from '../../base/confirmar-ficha.js';
 import {
   alertaSalud,
@@ -114,7 +114,7 @@ const camposNino = d =>
     opcional: true,
     ejemplo: 'Ej.: 24.123.456-K',
     numeros: true,
-    ayuda: 'Con este RUT entra su familia. Si no lo tienes, pon el del apoderado más abajo.',
+    ayuda: 'Con este RUT entra su familia. También sirve el del apoderado, más abajo.',
     extra: { maxlength: 15 }
   })}
   ${campoDe(d, {
@@ -152,7 +152,7 @@ const camposNino = d =>
             tipo: 'tel',
             ejemplo: 'Ej.: 9 1234 5678',
             opcional: true,
-            ayuda: 'Para llamarle en una emergencia y mandarle el recordatorio.',
+            ayuda: 'Para llamarle en una emergencia y mandarle el enlace para firmar.',
             extra: { maxlength: 20 }
           },
           {
@@ -235,7 +235,8 @@ function resumenDelNino(n) {
       nota({
         icono: 'warning',
         tono: 'atencion',
-        texto: 'Su familia no puede entrar: falta el RUT del niño o el de un apoderado.'
+        texto:
+          'No tenemos su RUT ni el de un apoderado. Su familia puede entrar con el enlace personal: el primer RUT que escriban ahí queda registrado.'
       })
     }
     ${
@@ -268,14 +269,25 @@ function resumenDelNino(n) {
           })
         }
         ${
-          n.recordatorio &&
+          n.recordatorio?.url &&
           boton({
-            texto: 'Recordarle por WhatsApp',
+            texto: 'Enviar para firmar',
             icono: 'send',
             tipo: 'secundario',
             medida: 'corto',
             href: n.recordatorio.url,
+            accion: 'enviado',
             extra: enOtraPestana
+          })
+        }
+        ${
+          n.recordatorio &&
+          boton({
+            texto: 'Copiar el enlace para firmar',
+            icono: 'content_copy',
+            tipo: 'secundario',
+            medida: 'corto',
+            accion: 'copiar-enlace'
           })
         }
       </div>`
@@ -357,6 +369,8 @@ function abrirNino(app, sid, nino) {
           enviar: datos => app.enviar('confirmar-ficha', { ...datos, id: sid, op: nuevoOp() })
         });
       },
+      enviado: () => void anotarEnvio(app, sid, nino.id),
+      'copiar-enlace': () => copiarEnvio(app, sid, nino),
       'ver-ficha': () =>
         abrirPdf({
           url: `/api/archivo?tipo=pdf&id=${nino.ficha.docId}`,
@@ -402,56 +416,89 @@ const abrirRetiro = (app, sid, nino) =>
     listo: `${nino.corto} ya no está en la semana`
   });
 
-// ---- Recordar ------------------------------------------------------------------------------------
+// ---- Enviar para firmar ----------------------------------------------------------------------------
 
-function abrirRecordatorios(app) {
-  const faltan = app.datos.ninos.filter(FILTROS.ficha);
-  const con = faltan.filter(n => n.recordatorio);
-  const sin = faltan.filter(n => !n.recordatorio);
-  const mandados = (app.memoria.recordados ??= new Set());
-  const vista = () =>
-    html`${parrafo(
-      'Se abre WhatsApp con el mensaje escrito para cada familia, con el enlace y su RUT de ingreso. Lo mandas tú: la app no envía nada sola.'
+/** Abrir WhatsApp o copiar cuenta como enviado. Si no se pudo anotar, el mensaje sale igual. */
+function anotarEnvio(app, sid, nid) {
+  return app
+    .enviar('anotar-envio', { id: sid, nid, op: nuevoOp() })
+    .catch(error => console.warn('No se anotó el envío:', error));
+}
+const copiarEnvio = async (app, sid, n) => {
+  if (!(await copiar(n.recordatorio.texto)))
+    return avisar('No se pudo copiar. Prueba desde otro navegador.', { tono: 'atencion' });
+  avisar(`Mensaje para la familia de ${n.corto} copiado`);
+  return anotarEnvio(app, sid, n.id);
+};
+
+function abrirEnvios(app, sid) {
+  const enviados = new Set(app.datos.ninos.filter(n => n.enviado).map(n => n.id));
+  const vista = () => {
+    const faltan = app.datos.ninos.filter(n => n.recordatorio);
+    const orden = [...faltan].sort((a, b) => enviados.has(a.id) - enviados.has(b.id));
+    return html`${parrafo(
+      'Cada familia recibe un enlace personal para llenar la ficha y firmar la declaración desde su teléfono. Se abre WhatsApp con el mensaje escrito y tú tocas enviar.'
     )}
     ${
-      con.length > 0 &&
-      lista(
-        con.map(n =>
-          fila({
-            clave: n.id,
-            titulo: n.nombre,
-            detalle: `${telefonoLegible(n.recordatorio.telefono)} · ${n.acceso.entro ? 'entró, le falta firmar' : 'todavía no entra'}`,
-            fin: boton({
-              texto: mandados.has(n.id) ? 'Abierto' : 'Escribirle',
-              etiqueta: `Escribirle a la familia de ${n.corto}`,
-              icono: mandados.has(n.id) ? 'check' : null,
-              tipo: mandados.has(n.id) ? 'secundario' : 'contraste',
-              medida: 'corto',
-              href: n.recordatorio.url,
-              accion: 'anotar',
-              datos: { id: n.id },
-              extra: enOtraPestana
-            })
-          })
-        )
-      )
-    }
-    ${
-      sin.length > 0 &&
+      app.datos.sinGuia &&
       nota({
         icono: 'warning',
         tono: 'atencion',
-        titulo: 'A estas familias no se les puede escribir todavía',
-        texto: `${sin.map(n => n.corto).join(', ')}. Falta un teléfono o un RUT con que entrar.`
+        texto:
+          'Asigna antes al jefe de salida del miércoles: es el guía responsable que aparece en la declaración. Sin eso dice «Equipo de instructores».'
       })
-    }`;
+    }
+    ${lista(
+      orden.map(n => {
+        const { telefono, url } = n.recordatorio;
+        const listo = enviados.has(n.id);
+        return fila({
+          clave: n.id,
+          titulo: n.nombre,
+          detalle: [
+            telefono ? telefonoLegible(telefono) : 'Sin teléfono: copia el mensaje',
+            n.acceso.entro
+              ? 'entró, le falta firmar'
+              : n.enviado
+                ? `enviado el ${fechaConAnio(fechaDe(n.enviado))}`
+                : listo && 'enviado'
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          detalleTono: telefono ? 'normal' : 'atencion',
+          fin: boton({
+            texto: url ? (listo ? 'Reenviar' : 'Enviar') : 'Copiar',
+            etiqueta: `${url ? 'Enviar' : 'Copiar'} el enlace de ${n.corto}`,
+            icono: url ? 'send' : 'content_copy',
+            tipo: listo ? 'secundario' : 'contraste',
+            medida: 'corto',
+            href: url ?? undefined,
+            accion: url ? 'enviado' : 'copiar',
+            datos: { id: n.id },
+            ...(url && { extra: enOtraPestana })
+          })
+        });
+      }),
+      { etiqueta: 'Familias que faltan' }
+    )}`;
+  };
   const hoja = hojaAdmin({
-    titulo: 'Recordar la ficha de salud',
+    titulo: 'Enviar para firmar',
     contenido: vista(),
     acciones: {
-      anotar({ datos }) {
-        mandados.add(datos.id);
+      enviado({ datos }) {
+        enviados.add(datos.id);
+        anotarEnvio(app, sid, datos.id);
         setTimeout(() => hoja.actualizar(vista()));
+      },
+      async copiar({ datos }) {
+        await copiarEnvio(
+          app,
+          sid,
+          app.datos.ninos.find(n => n.id === datos.id)
+        );
+        enviados.add(datos.id);
+        hoja.actualizar(vista());
       }
     }
   });
@@ -469,7 +516,7 @@ const ingreso = n =>
   !n.activo
     ? `Retirado${n.motivoRetiro ? `: ${n.motivoRetiro}` : ''}`
     : !n.acceso.puede
-      ? 'Falta un RUT para entrar'
+      ? 'Sin RUT: entra con su enlace personal'
       : n.acceso.entro
         ? 'Ya entró'
         : 'No ha entrado';
@@ -648,10 +695,10 @@ function vistaNinos(app) {
         faltan > 0 &&
         html`<div class="col-span-2 md:col-span-1 flex items-center">
           ${boton({
-            texto: 'Recordar a las que faltan',
+            texto: 'Enviar para firmar',
             icono: 'send',
             tipo: 'contraste',
-            accion: 'recordar'
+            accion: 'enviar-firmas'
           })}
         </div>`
       }
@@ -719,7 +766,8 @@ function vistaPegar(app) {
         valor: b.datos.texto,
         ejemplo: EJEMPLO,
         enTarjeta: true,
-        ayuda: 'Solo el nombre es obligatorio, pero cada familia necesita un RUT para entrar.',
+        ayuda:
+          'Solo el nombre es obligatorio. Con el teléfono puedes mandarle el enlace para firmar.',
         extra: { 'data-controlado': true, spellcheck: 'false', wrap: 'off' }
       })}
       ${b.error && nota({ icono: 'warning', tono: 'atencion', alerta: true, texto: b.error })}
@@ -859,7 +907,7 @@ export const pantallasNinos = {
     acciones: (app, { params: { id } }) => ({
       sacra: () => void abrirSacraSemana(app, id),
       agregar: () => abrirNino(app, id, null),
-      recordar: () => abrirRecordatorios(app),
+      'enviar-firmas': () => abrirEnvios(app, id),
       abrir: ({ datos }) =>
         abrirNino(
           app,

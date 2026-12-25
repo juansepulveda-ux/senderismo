@@ -110,21 +110,25 @@ se dejó igual. Sería bueno que la próxima versión de la ficha hable en nombr
 
 ## 4. Otras contradicciones entre documentos
 
-| Tema                        | Qué dice cada uno                                                                                      | Qué usa la app                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| Mínimo de participantes     | FTA: 6. PPMR 2.7: 5                                                                                    | No bloquea por mínimo                             |
-| Horario del viernes         | Página, fechas: desde las 09:00. Página, cronograma, y Ficha: desde las 08:00                          | 08:00                                             |
-| Hora de término             | Página: 16:30. Ficha: 16:00                                                                            | Retiro desde las 16:00, término 16:30             |
-| Días que cubre la Ficha     | Ficha: solo miércoles y viernes. Página: programa de lunes a viernes                                   | Una ficha por niño para los cinco días            |
-| Vacíos del cronograma       | Miércoles, de 14:00 a 15:00; jueves, de 13:30 a 14:00; viernes, sin almuerzo                           | Se deja como está                                 |
-| Agua                        | FTA, PPMR y checklist: mínimo 1 litro. Página: 2 a 2,5 litros en días de cerro                         | Checklist: al menos 1. Qué llevar: 2 o más        |
-| Tormenta                    | PPMR, tabla 4: refugio seguro y retorno inmediato. PRE 3.10.4: resguardar o evacuar según la condición | Resguardar, contar y luego volver según condición |
-| Revisión de equipos         | Página: semanal, los lunes. Eval. (set 2, pregunta 8): mensual, el primer lunes                        | Semanal                                           |
-| Cuándo se hace el checklist | PDO: «obligatorio al finalizar el día». Checklist web y RTP: también antes de salir                    | Se firma antes de salir y se completa al cierre   |
-| Ubicación de Las Varas      | FTA: San Carlos de Apoquindo. Página: «Las Condes, Quinchamalí». Ficha: Hacienda Las Varas             | San Carlos de Apoquindo, acceso Av. La Plaza 500  |
-| Encuentro en Jurassic       | Página y Ficha: Camino Juan Pablo II. PRE 3.12: Av. Juan Pablo II con Av. Piedra Roja                  | El primero para llegar, el segundo en emergencia  |
-| Nombre del programa         | La portada de la página usa otro nombre en inglés                                                      | Climbing Camp                                     |
-| Rol a cargo                 | PRE: jefe de guías. PDO y formularios: jefe de salida                                                  | Jefe de salida                                    |
+| Tema                         | Qué dice cada uno                                                                                      | Qué usa la app                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Mínimo de participantes      | FTA: 6. PPMR 2.7: 5                                                                                    | No bloquea por mínimo                                      |
+| Horario del viernes          | Página, fechas: desde las 09:00. Página, cronograma, y Ficha: desde las 08:00                          | 08:00                                                      |
+| Hora de término              | Página: 16:30. Ficha: 16:00                                                                            | Retiro desde las 16:00, término 16:30                      |
+| Días que cubre la Ficha      | Ficha: solo miércoles y viernes. Página: programa de lunes a viernes                                   | Una ficha por niño para los cinco días                     |
+| Vacíos del cronograma        | Miércoles, de 14:00 a 15:00; jueves, de 13:30 a 14:00; viernes, sin almuerzo                           | Se deja como está                                          |
+| Agua                         | FTA, PPMR y checklist: mínimo 1 litro. Página: 2 a 2,5 litros en días de cerro                         | Checklist: al menos 1. Qué llevar: 2 o más                 |
+| Tormenta                     | PPMR, tabla 4: refugio seguro y retorno inmediato. PRE 3.10.4: resguardar o evacuar según la condición | Resguardar, contar y luego volver según condición          |
+| Revisión de equipos          | Página: semanal, los lunes. Eval. (set 2, pregunta 8): mensual, el primer lunes                        | Semanal                                                    |
+| Cuándo se hace el checklist  | PDO: «obligatorio al finalizar el día». Checklist web y RTP: también antes de salir                    | Se firma antes de salir y se completa al cierre            |
+| Cerro del miércoles          | FTA, PPMR, PRE y Ficha antigua: cerro Las Varas. Página 2027: Morro las Papas, otro cerro              | Morro las Papas. Los planes hay que actualizarlos          |
+| Vías de evacuación del Morro | PRE 3.11 trae solo las de Las Varas                                                                    | La app dice que faltan, no inventa                         |
+| Horario 2027                 | Página 2027: 08:30 a 16:00 todos los días, sin cronograma por hora                                     | Solo llegada y retiro; el resto lo completa administración |
+| Inicio de la caminata        | Página 2027: encuentro en el muro y caminata desde ahí, 4,64 km. Calza solo desde la entrada al parque | Por confirmar. El mapa marca la entrada, aproximada        |
+| Ubicación de Las Varas       | FTA: San Carlos de Apoquindo. Página: «Las Condes, Quinchamalí». Ficha: Hacienda Las Varas             | San Carlos de Apoquindo, acceso Av. La Plaza 500           |
+| Encuentro en Jurassic        | Página y Ficha: Camino Juan Pablo II. PRE 3.12: Av. Juan Pablo II con Av. Piedra Roja                  | El primero para llegar, el segundo en emergencia           |
+| Nombre del programa          | La portada de la página usa otro nombre en inglés                                                      | Climbing Camp                                              |
+| Rol a cargo                  | PRE: jefe de guías. PDO y formularios: jefe de salida                                                  | Jefe de salida                                             |
 
 ### Reglas que solo están en la evaluación
 

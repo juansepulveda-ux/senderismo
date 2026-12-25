@@ -509,25 +509,23 @@ export function pasosPrevios({ semana, ninos, personas }) {
       titulo: 'Agrega a los niños',
       detalle: !ninos.total
         ? 'Tráelos de SACRA, pega una lista o escríbelos'
-        : ninos.sinAcceso
-          ? `${ninosDe(ninos.total)}. A ${ninos.sinAcceso} le${ninos.sinAcceso > 1 ? 's' : ''} falta un RUT: su familia no puede entrar`
-          : `${ninosDe(ninos.total)} de ${cuantos(ninos.familias, 'familia', 'familias')}`,
-      listo: ninos.total > 0 && !ninos.sinAcceso,
-      falta: ninos.total ? `el RUT de ${ninosDe(ninos.sinAcceso)}` : 'agregar a los niños',
+        : `${ninosDe(ninos.total)} de ${cuantos(ninos.familias, 'familia', 'familias')}`,
+      listo: ninos.total > 0,
+      falta: 'agregar a los niños',
       href: `${ruta}/ninos`
     },
     {
-      titulo: 'Manda el enlace a las familias',
+      titulo: 'Manda a firmar a las familias',
       detalle: ninos.total
         ? `${ninos.fichasFirmadas} de ${ninos.total} fichas de salud firmadas`
-        : 'Entran con el RUT del niño y llenan su ficha de salud',
+        : 'Cada una recibe un enlace personal para llenar la ficha y firmar',
       listo: ninos.total > 0 && ninos.fichasFirmadas === ninos.total,
       falta: !ninos.total
-        ? 'mandar el enlace a las familias'
+        ? 'mandar a firmar a las familias'
         : ninos.total - ninos.fichasFirmadas === 1
           ? 'firmar 1 ficha de salud'
           : `firmar ${ninos.total - ninos.fichasFirmadas} fichas de salud`,
-      accion: 'ir-enlace'
+      href: `${ruta}/ninos`
     }
   ];
 }
@@ -897,18 +895,13 @@ const accionesSemana = app => {
       ),
     terminar: () => terminar(app, semana),
     sacra: () => void abrirSacraSemana(app, semana.id),
-    'ir-enlace'() {
-      const tarjetaDestino = document.getElementById('enlace-familias');
-      tarjetaDestino?.scrollIntoView({ block: 'center' });
-      tarjetaDestino?.querySelector('button')?.focus({ preventScroll: true });
-    },
     'copiar-enlace': () => copiarYAvisar(enlace.url, 'Enlace copiado'),
     'copiar-mensaje': () => copiarYAvisar(enlace.texto, 'Mensaje copiado'),
     async renovar() {
       const si = await confirmar({
         titulo: '¿Hacer un enlace nuevo?',
         texto:
-          'El enlace anterior deja de servir de inmediato y todas las familias tienen que entrar de nuevo con el que les mandes. ' +
+          'El enlace anterior y los personales para firmar dejan de servir de inmediato, y todas las familias tienen que entrar de nuevo con los que les mandes. ' +
           'Úsalo si le llegó a alguien que no corresponde.',
         si: 'Hacer un enlace nuevo',
         no: 'Dejar el de ahora'

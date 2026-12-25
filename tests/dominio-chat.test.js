@@ -28,6 +28,7 @@ import {
 } from '../lib/semanas.js';
 import { guardarSuscripcion } from '../lib/webpush.js';
 import { plantillaDia } from '../assets/js/comun/programa.js';
+import { HORAS_CERRO } from './ejemplos-documentos.js';
 
 let p, e, original, avisados;
 beforeEach(async () => {
@@ -314,7 +315,7 @@ test('una foto grande se guarda en partes y las familias la ven solo si se publi
 // ---- Avisos del teléfono -------------------------------------------------------------------------
 
 test('ningún aviso muestra salud, lo que alguien escribió ni el nombre de un niño', () => {
-  const plan = { ...plantillaDia(2), fecha: MIERCOLES };
+  const plan = { ...plantillaDia(2), ...HORAS_CERRO, fecha: MIERCOLES };
   const datos = {
     plan,
     eta: '11:00',
@@ -335,7 +336,7 @@ test('ningún aviso muestra salud, lo que alguien escribió ni el nombre de un n
   }
   assert.equal(
     textoAviso('salida', datos),
-    'Salieron al cerro Las Varas. Llegada estimada a la cumbre: 11:00.'
+    'Salieron a Morro las Papas. Llegada estimada a la cumbre: 11:00.'
   );
   assert.equal(textoAviso('entrega', datos), 'Martina se fue con Paula (mamá) a las 16:12.');
 });

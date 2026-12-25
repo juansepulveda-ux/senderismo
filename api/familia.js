@@ -38,7 +38,7 @@ import {
 // ---- Leer ----------------------------------------------------------------------------------------
 
 const VISTAS = {
-  portada: ({ req, s }) => portada(req, s),
+  portada: ({ req, s, query }) => portada(req, s, query.codigo),
 
   async estado({ req, s, query }) {
     const familia = await exigirFamilia(req, s, clavesEstado);

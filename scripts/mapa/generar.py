@@ -37,10 +37,13 @@ ATRIBUCION = '© OpenStreetMap, Overture Maps · Terrain Tiles'
 # `aprox`: el documento oficial describe el lugar, pero no da coordenadas. Alguien que conozca el
 # terreno debe confirmarlo antes de usarlo como referencia de seguridad.
 ZONAS = {
-    'las-varas': {
-        'nombre': 'Cerro Las Varas',
-        'bbox': (-70.5195, -33.3995, -70.4660, -33.3595),
-        'amplio': (-70.5352, -33.3995, -70.4528, -33.3595),
+    # La ruta oficial (página del programa): 4,64 km, 331,7 m de desnivel y 1201,7 m de altura máxima.
+    # Desde la entrada del parque y de vuelta calza con el sendero al morro hasta los 1200 m, sin
+    # llegar a la cima de 1376 m.
+    'morro-las-papas': {
+        'nombre': 'Morro las Papas',
+        'bbox': (-70.5180, -33.4150, -70.4820, -33.3660),
+        'amplio': (-70.5290, -33.4150, -70.4710, -33.3660),
         'referencias': [
             {
                 'id': 'inicio',
@@ -53,36 +56,28 @@ ZONAS = {
             {
                 'id': 'destino',
                 'tipo': 'cumbre',
-                'nombre': 'Cumbre',
-                'frase': 'la cumbre',
-                'lat': -33.38088,
-                'lon': -70.48174,
-                'alt': 1260,
+                'nombre': 'Morro las Papas aprox.',
+                'corto': 'Morro',
+                'frase': 'el morro',
+                'lat': -33.40950,
+                'lon': -70.49160,
+                'alt': 1200,
+                'aprox': True,
             },
             {
                 'id': 'acceso',
                 'tipo': 'acceso',
-                'nombre': 'Acceso al cerro',
-                'frase': 'el acceso al cerro',
-                'detalle': 'Av. La Plaza 500 con San Carlos de Apoquindo',
-                'lat': -33.38527,
-                'lon': -70.49517,
-            },
-            {
-                'id': 'segura',
-                'tipo': 'segura',
-                'nombre': 'Zona segura aprox.',
-                'frase': 'la zona segura',
-                'detalle': 'Hacia Av. La Plaza con Camino Las Flores',
-                'lat': -33.39600,
-                'lon': -70.50598,
+                'nombre': 'Entrada al parque aprox.',
+                'corto': 'Entrada',
+                'frase': 'la entrada al parque',
+                'detalle': 'Parque Natural La Plaza Sur',
+                'lat': -33.40528,
+                'lon': -70.50217,
                 'aprox': True,
             },
         ],
-        # (desde, hasta, solo por calles): el protocolo entra por Av. La Plaza y sigue el sendero
-        # principal, así que la ruta no puede cortar camino por otros senderos antes del acceso.
         'ruta': [('inicio', 'acceso', True), ('acceso', 'destino', False)],
-        'principal': 'Las Varas',
+        'principal': 'Morro Las Papas',
     },
     'jurassic': {
         'nombre': 'Jurassic Park',

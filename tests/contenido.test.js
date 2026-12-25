@@ -194,13 +194,17 @@ test('los pasos que inventó la maqueta no están', () => {
   assert.doesNotMatch(texto, /100 metros|sin rayos|roca segura|matorral/i);
 });
 
-test('cada lugar de cerro tiene vías de evacuación con su fuente', () => {
+test('cada lugar de cerro tiene vías de evacuación con su fuente, o dice que faltan', () => {
   const cerros = programa.LUGARES.filter(l => l.tipo === 'cerro');
   assert.equal(cerros.length, 2);
   for (const l of cerros) {
     const vias = protocolos.viasEvacuacion(l.id);
-    assert.ok(vias.puntos.length >= 3, l.id);
-    assert.match(vias.fuente, /^PRE 3\.1[12]$/);
+    // Las del Morro no están en el plan vigente: se dice, y no se inventa ninguna.
+    if (vias.falta) assert.deepEqual([l.id, vias.puntos], ['morro-las-papas', []]);
+    else {
+      assert.ok(vias.puntos.length >= 3, l.id);
+      assert.match(vias.fuente, /^PRE 3\.1[12]$/);
+    }
   }
   assert.equal(protocolos.viasEvacuacion('mall-sport'), null);
   assert.equal(protocolos.viasEvacuacion('constructor'), null);
@@ -242,11 +246,11 @@ test('la plantilla tiene cinco días, con miércoles y viernes de cerro', () => 
   assert.deepEqual(
     dias.map(d => [d.dia, d.tipo, d.inicio]),
     [
-      ['lunes', 'muro', '09:00'],
-      ['martes', 'muro', '09:00'],
-      ['miercoles', 'cerro', '08:00'],
-      ['jueves', 'muro', '09:00'],
-      ['viernes', 'cerro', '08:00']
+      ['lunes', 'muro', '08:30'],
+      ['martes', 'muro', '08:30'],
+      ['miercoles', 'cerro', '08:30'],
+      ['jueves', 'muro', '08:30'],
+      ['viernes', 'cerro', '08:30']
     ]
   );
   for (const d of dias) {
@@ -254,26 +258,21 @@ test('la plantilla tiene cinco días, con miércoles y viernes de cerro', () => 
     assert.deepEqual(horas, [...horas].sort(), d.dia);
     assert.ok(unicos(horas), d.dia);
     assert.equal(horas[0], d.inicio, d.dia);
-    assert.ok(horas.at(-1) < d.termino, d.dia);
+    assert.ok(horas.at(-1) <= d.termino, d.dia);
     assert.equal(d.programa.find(p => p.clave === 'retiro').hora, d.retiro, d.dia);
     const l = programa.lugar(d.lugarId);
     assert.deepEqual([l.nombre, l.tipo, l.encuentro], [d.lugar, d.tipo, d.encuentro], d.dia);
   }
 });
 
-test('un día de cerro trae los hitos en orden y un plan B en el muro; uno de muro, no', () => {
+test('las horas que la página no publica no se inventan; un día de cerro trae plan B en el muro', () => {
   for (const d of programa.PLANTILLA_SEMANA) {
     const claves = d.programa.map(p => p.clave).filter(Boolean);
+    assert.deepEqual(claves, ['recepcion', 'retiro'], d.dia);
     if (d.tipo === 'muro') {
-      assert.deepEqual(claves, ['recepcion', 'retiro'], d.dia);
       assert.deepEqual(d.planB, [], d.dia);
       continue;
     }
-    assert.deepEqual(
-      claves,
-      ['recepcion', 'salida', 'cumbre', 'bajada', 'llegada', 'retiro'],
-      d.dia
-    );
     const horas = d.planB.map(p => p.hora);
     assert.ok(horas.length >= 4 && unicos(horas), d.dia);
     assert.deepEqual(horas, [...horas].sort(), d.dia);
@@ -293,7 +292,7 @@ test('plantillaDia entrega una copia: editarla no cambia la plantilla', () => {
   assert.equal(dia.jefe, null);
   dia.programa[0].titulo = 'Cambiado';
   dia.planB.length = 0;
-  assert.equal(programa.plantillaDia(2).programa[0].titulo, 'Recepción en Muro Mall Sport');
+  assert.equal(programa.plantillaDia(2).programa[0].titulo, 'Encuentro en Muro Mall Sport');
   assert.equal(programa.plantillaDia(2).planB.length, 5);
   assert.equal(programa.plantillaDia(5), null);
 });
@@ -365,7 +364,7 @@ const incidente = () => ({
   programa: 'Climbing Camp',
   guia: 'Camila Rivas',
   ocurrio: '2027-01-13T14:22:00Z',
-  lugar: 'Cerro Las Varas',
+  lugar: 'Morro las Papas',
   comuna: 'Las Condes',
   region: 'Metropolitana',
   afectadosNinos: 1,

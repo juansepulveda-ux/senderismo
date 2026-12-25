@@ -30,7 +30,7 @@ import {
   planilla,
   respuestasDe
 } from './demo-datos.js';
-import { firmaEjemplo } from './ejemplos-documentos.js';
+import { HORAS_CERRO, firmaEjemplo } from './ejemplos-documentos.js';
 
 // Momento → hora en que queda el reloj y qué se está mostrando. «dia»: cuántos días después del cerro.
 export const MOMENTOS = {
@@ -236,6 +236,7 @@ function crearDemo({ cerro, lunes }) {
       id: semanas[n].id,
       fecha: sumarDias(lunes[n], i),
       dia: {
+        ...(i === 2 && HORAS_CERRO),
         equipo: Object.entries(FUNCIONES).map(([clave, funciones]) => ({
           id: personas[clave].tid,
           rol: clave === jefe ? 'jefe' : 'asistente',

@@ -56,6 +56,11 @@ Sin sesión. Es lo único que se ve con el enlace solo.
 `estado`: `proxima`, `activa` o `terminada`. Un enlace inventado, uno cambiado y uno vencido
 responden lo mismo: 404 con `{ "error", "codigo": "enlace", "whatsapp" }`.
 
+Con `&codigo=` (el enlace personal, `/s/<enlace>#/firmar/<código>`) agrega `personal`, o `null` si el
+código no es de esta semana o el niño fue retirado:
+`{ "nid", "nino": "Martina", "registra": false }`. `registra`: no hay ningún RUT de esa familia y vale
+el que escriba.
+
 ### `POST entrar`
 
 ```json
@@ -68,6 +73,10 @@ apoderado (se ven todos los suyos de esa semana), con o sin puntos y guion.
 Si no resulta, siempre 401 `rut-no-encontrado` con el mismo texto y el mismo trabajo en la base, sea
 porque el enlace no existe, el RUT está mal escrito, no está en la lista o el niño fue retirado. No
 hay que distinguir los casos en la pantalla. Se puede revisar el dígito verificador antes de enviar.
+
+Con `codigo` (opcional, el del enlace personal) el RUT tiene que ser de ese niño o de un apoderado
+suyo. Si administración no tiene ninguno, el primero que se escribe queda registrado, sirve solo para
+entrar y deja de valer si administración anota otro. El código solo no abre nada.
 
 Límites: 15 fallas por conexión cada 15 minutos y 600 por enlace cada hora. Entrar bien no cuenta.
 
@@ -113,8 +122,8 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
         "fecha": "2027-01-13",
         "tipo": "cerro",
         "titulo": "Senderismo",
-        "lugar": "Cerro Las Varas",
-        "lugarId": "las-varas",
+        "lugar": "Morro las Papas",
+        "lugarId": "morro-las-papas",
         "encuentro": "Muro Mall Sport",
         "mapa": null,
         "inicio": "08:00",
@@ -147,17 +156,17 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
         "a": null
       },
       "diasPresente": 3,
-      "salidas": [{ "fecha": "2027-01-13", "lugar": "Cerro Las Varas" }]
+      "salidas": [{ "fecha": "2027-01-13", "lugar": "Morro las Papas" }]
     }
   ],
   "dia": {
     "fecha": "2027-01-13",
     "tipo": "cerro",
     "tipoReal": "cerro",
-    "lugar": "Cerro Las Varas",
-    "lugarId": "las-varas",
+    "lugar": "Morro las Papas",
+    "lugarId": "morro-las-papas",
     "fase": "ruta",
-    "encabezado": "Miércoles 13 · Cerro Las Varas",
+    "encabezado": "Miércoles 13 · Morro las Papas",
     "titular": "Van subiendo al cerro",
     "bajada": "Llegan a la cumbre cerca de las 11:00",
     "tituloCorto": "Subiendo al cerro",
@@ -186,7 +195,7 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
       "salida": "2027-01-13T12:02:00.000Z",
       "eta": "11:00",
       "destino": "cumbre",
-      "lugarId": "las-varas"
+      "lugarId": "morro-las-papas"
     }
   },
   "chat": {
@@ -224,14 +233,14 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
     "dias": [
       {
         "fecha": "2027-01-13",
-        "titulo": "Miércoles 13, Cerro Las Varas",
+        "titulo": "Miércoles 13, Morro las Papas",
         "docs": [
           {
             "id": "dx15inp8nmu5",
             "tipo": "checklist",
             "titulo": "Checklist de salida",
             "fecha": "2027-01-13",
-            "lugar": "Cerro Las Varas",
+            "lugar": "Morro las Papas",
             "creadoEn": "2027-01-13T11:52:00.000Z",
             "por": "Camila Rivas"
           }
@@ -361,7 +370,7 @@ La copia para familias de un documento de la lista. Se dibuja con
   "tipo": "checklist",
   "titulo": "Checklist de salida",
   "fecha": "2027-01-13",
-  "lugar": "Cerro Las Varas",
+  "lugar": "Morro las Papas",
   "creadoEn": "2027-01-13T11:52:00.000Z",
   "firmadoPor": { "nombre": "Camila Rivas", "cargo": "Jefa de salida", "rut": "15.***.***-7" },
   "firma": { "w": 326, "h": 160, "trazos": [[40, 119, 48, 125]] },
@@ -422,7 +431,7 @@ equipo. Lo que no se puede ver responde 404, igual que lo que no existe.
 | `manifiesto` | `app=familia`, `s`                 | sin sesión                                                                | Manifiesto que abre `/s/<s>`. No dice si el enlace existe   |
 
 - PDF: abrir con un enlace normal (`target="_blank"`), no con `fetch`. Si falla, la pestaña muestra el
-  motivo en texto. El nombre queda como «2027-01-13 Checklist de salida Cerro Las Varas.pdf».
+  motivo en texto. El nombre queda como «2027-01-13 Checklist de salida Morro las Papas.pdf».
 - Fotos: `<img src="/api/archivo?tipo=foto&id=…&s=…">`.
 - Manifiesto: `<link rel="manifest" href="/api/archivo?tipo=manifiesto&app=familia&s=…">`, puesto antes
   de ofrecer instalar.

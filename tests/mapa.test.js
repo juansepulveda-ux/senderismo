@@ -25,7 +25,7 @@ const MURO = [-33.37052, -70.50635];
 const CUMBRE = [-33.38088, -70.48174];
 const leerZona = zona => new URL(`../assets/mapas/${zona}.json`, import.meta.url);
 const zonas = Object.fromEntries(
-  ['las-varas', 'jurassic'].map(z => [z, JSON.parse(readFileSync(leerZona(z), 'utf8'))])
+  ['morro-las-papas', 'jurassic'].map(z => [z, JSON.parse(readFileSync(leerZona(z), 'utf8'))])
 );
 
 const cerca = (a, b, margen, mensaje) =>
@@ -127,14 +127,13 @@ for (const [zona, json] of Object.entries(zonas)) {
 }
 
 test('mapas: lo que nadie confirmó en terreno queda marcado como aproximado', () => {
-  const seguras = Object.values(zonas).flatMap(z =>
-    z.referencias.filter(r => r.tipo === 'segura' || /segura/.test(r.nombre))
-  );
-  assert.equal(seguras.length, 2);
-  for (const r of seguras) {
-    assert.equal(r.aprox, true);
+  const todas = Object.values(zonas).flatMap(z => z.referencias);
+  const aproximadas = todas.filter(r => r.aprox);
+  // La cumbre y la entrada al parque del Morro, y el acceso de Jurassic.
+  assert.equal(aproximadas.length, 3);
+  for (const r of aproximadas)
     assert.match(r.nombre, /aprox/, 'también se dice en el texto que se ve');
-  }
+  assert.ok(todas.every(r => r.aprox || !/segura/.test(r.nombre)));
 });
 
 test('cargarZona: un lugar sin mapa no pide ningún archivo', async () => {

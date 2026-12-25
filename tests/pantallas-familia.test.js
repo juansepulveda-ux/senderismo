@@ -4,6 +4,9 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { leer } from '../lib/almacen.js';
+import { enlacesPersonales } from '../lib/enlace-personal.js';
+import { k } from '../lib/redis.js';
 import { crearServidor } from '../scripts/dev-server.js';
 import { rut } from './demo-datos.js';
 import { sembrar } from './demo.js';
@@ -92,6 +95,26 @@ describe('la app de las familias', { skip: motivo }, () => {
     await pagina.getByText('OpenStreetMap').first().waitFor();
   });
 
+  it('con el enlace personal pone el RUT y queda en la ficha de su hijo; al volver, también', async t => {
+    const s = await servidor('antes');
+    const { martina } = s.demo.ninos;
+    const semana = await leer(k('semana', s.demo.semanas[2].id));
+    const enlace = (await enlacesPersonales(semana, s.url))(martina.nid);
+    const { pagina } = await abrir(t, s, { permitir: [/401/] });
+    await pagina.goto('about:blank');
+    await pagina.goto(enlace);
+    await titulo(pagina, 'Ficha de Martina');
+    await pagina.getByLabel('RUT de Martina o tuyo').fill('22222222-2');
+    await pagina.getByRole('button', { name: 'Llenar y firmar' }).click();
+    await pagina.getByText('No encontramos ese RUT').waitFor();
+    await pagina.getByLabel('RUT de Martina o tuyo').fill(martina.rut);
+    await pagina.getByRole('button', { name: 'Intentar de nuevo' }).click();
+    await pagina.waitForFunction(nid => location.hash.startsWith(`#/ficha/${nid}`), martina.nid);
+    await pagina.goto('about:blank');
+    await pagina.goto(enlace);
+    await pagina.waitForFunction(nid => location.hash.startsWith(`#/ficha/${nid}`), martina.nid);
+  });
+
   it('un RUT que no está no entra ni cuenta nada', async t => {
     const s = await servidor('ruta');
     const { pagina } = await abrir(t, s, { permitir: [/401/] });
@@ -178,7 +201,7 @@ describe('la app de las familias', { skip: motivo }, () => {
     await seguir.click();
     await pagina.getByText('Escribe la dirección').waitFor();
     await pagina.getByLabel('Dirección').fill('Calle Inventada 123, Colina');
-    await pagina.locator('input[name=experiencia][value=primera]').check({ force: true });
+    await pagina.locator('input[name=experiencia][value=ninguna]').check({ force: true });
     await pagina.waitForTimeout(700); // el borrador llega al teléfono
     await pagina.reload();
     await titulo(pagina, 'Datos de');

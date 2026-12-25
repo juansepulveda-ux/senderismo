@@ -1,13 +1,14 @@
 // Textos que acepta y firma la familia. Cada documento firmado debe guardar el texto completo y la
 // versión, para saber siempre qué se firmó. Si cambia una palabra, cambia la versión.
-//   RIESGOS, PRIMEROS_AUXILIOS → palabra por palabra de la ficha oficial de chileclimbers.cl.
+//   RIESGOS, PRIMEROS_AUXILIOS → palabra por palabra de la ficha del Climbing Camp 2027, la que se firma
+//   al reservar en entretenciones-mallsport.vercel.app.
 //   RESUMEN_RIESGOS, CASILLAS, PRIVACIDAD → propuestas para la app (ver docs/CONTENIDO.md).
 
-export const VERSION_TEXTOS = '2027-1';
+export const VERSION_TEXTOS = '2027-2';
 
 export const RIESGOS = {
   titulo: 'Aceptación informada de riesgos y condiciones',
-  fuente: 'Ficha de Inscripción y Aceptación de Riesgos, sección Declaración',
+  fuente: 'Ficha de Inscripción y Aceptación de Riesgos, Climbing Camp 2027',
   inicio:
     'Declaro que he recibido información suficiente sobre la actividad seleccionada, sus condiciones y requisitos, y que comprendo que se trata de una actividad con riesgos inherentes aun cuando existan medidas de seguridad.',
   puntos: [
@@ -48,9 +49,8 @@ export const RIESGOS = {
         'si el participante es menor de 18 años, esta ficha debe ser firmada por su tutor legal.'
     }
   ],
-  cierre:
-    'Esta ficha incluye elementos clave de inscripción y aceptación del riesgo para turismo aventura: identificación, actividad y horario, lugar/trayecto, contacto de urgencia, experiencia, salud, guía responsable, seguro y firma.',
-  aceptacion: 'Declaro que conozco y acepto los riesgos y que participaré voluntariamente.'
+  aceptacion:
+    'He leído y comprendo las condiciones de la actividad. Acepto los términos de esta Ficha de Aceptación de Riesgos como tutor legal del menor.'
 };
 
 export const PRIMEROS_AUXILIOS = {
@@ -70,7 +70,7 @@ export const RESUMEN_RIESGOS = [
 export const CASILLAS_FIRMA = [
   {
     clave: 'acepta',
-    texto: 'Conozco y acepto los riesgos, y los datos que entregué son correctos.',
+    texto: RIESGOS.aceptacion,
     obligatoria: true
   },
   {
@@ -141,7 +141,6 @@ export function textoRiesgosCompleto() {
   return [
     RIESGOS.inicio,
     ...RIESGOS.puntos.map(p => `${p.titulo}: ${p.texto}`),
-    RIESGOS.cierre,
     RIESGOS.aceptacion
   ].join('\n\n');
 }

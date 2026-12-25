@@ -127,7 +127,7 @@ async function firmarFicha(aparato, clave, salud = {}) {
     telefono,
     correo: `${de}@example.com`,
     direccion: 'Calle Inventada 123, Las Condes',
-    experiencia: 'primera',
+    experiencia: 'ninguna',
     emergencia: { nombre, relacion, telefono }
   });
   await paso(2, { alergia: no, condicion: no, medicamento: no, lesion: no, alimentacion: '', otros: '', ...salud }); // prettier-ignore

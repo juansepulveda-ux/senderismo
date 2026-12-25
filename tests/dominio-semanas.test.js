@@ -284,7 +284,7 @@ test('ajustes: valores de fábrica, y la clave del ERP nunca sale', async () => 
   assert.equal(a.tiempo.vientoFuerte, 40);
   assert.deepEqual(
     a.lugares.map(l => l.id),
-    ['mall-sport', 'las-varas', 'jurassic']
+    ['mall-sport', 'morro-las-papas', 'jurassic']
   );
   assert.ok(a.lugares.every(l => Number.isFinite(l.lat) && Number.isFinite(l.lon)));
   assert.equal(a.erp.conectado, false);

@@ -58,7 +58,7 @@ const DETALLES = {
 const datosChecklist = {
   bloque: 'Semana 2',
   programa: 'Senderismo',
-  lugar: 'Cerro Las Varas',
+  lugar: 'Morro las Papas',
   encuentro: 'Muro Mall Sport',
   jefe: 'Camila Rivas',
   participantes: 13,
@@ -119,7 +119,7 @@ const datosChecklist = {
     en: '2027-01-13T11:52:00.000Z',
     motivo: '',
     texto:
-      'Checklist de salida firmado, todo en regla. Está despejado y con 19 °C. Partimos a las 09:00 hacia el cerro Las Varas.'
+      'Checklist de salida firmado, todo en regla. Está despejado y con 19 °C. Partimos a las 09:00 hacia Morro las Papas.'
   },
   excepcionFichas: null,
   notas: ''
@@ -165,8 +165,8 @@ const datosRegistro = {
   tipo: 'cerro',
   programa: 'Senderismo',
   bloque: 'Semana 2',
-  lugar: 'Cerro Las Varas',
-  nombresHitos: NOMBRES_HITOS['las-varas'],
+  lugar: 'Morro las Papas',
+  nombresHitos: NOMBRES_HITOS['morro-las-papas'],
   jefe: 'Camila Rivas',
   participantes: 4,
   ausentes: 1,
@@ -181,7 +181,7 @@ const datosRegistro = {
   retorno: '2027-01-13T16:04:00.000Z',
   cierreEntrega: '16:24',
   tiempo: tiempo(27, 'Despejado', '2027-01-13T17:00:00.000Z'),
-  ruta: 'Mall Sport, Las Varas, Mall Sport',
+  ruta: 'Mall Sport, Morro las Papas, Mall Sport',
   avisosBase: [
     { en: '2027-01-13T12:02:00.000Z', texto: 'Salida' },
     { en: '2027-01-13T14:05:00.000Z', texto: 'Cumbre' },
@@ -228,7 +228,7 @@ const datosFicha = {
     telefono: '+56 9 0000 0010',
     correo: 'paula.soto@ejemplo.cl',
     direccion: 'Pasaje Los Ñirres 123, depto. 45, Las Condes',
-    experiencia: 'primera',
+    experiencia: 'ninguna',
     emergencia: { nombre: 'Paula Soto', relacion: 'Mamá', telefono: '+56 9 0000 0010' }
   },
   salud: {
@@ -274,7 +274,7 @@ const datosFicha = {
   actividad: 'Senderismo y escalada',
   horario: '09:00 a 16:30. Miércoles y viernes, desde las 08:00',
   lugares: [
-    { nombre: 'Cerro Las Varas', encuentro: 'Muro Mall Sport' },
+    { nombre: 'Morro las Papas', encuentro: 'Muro Mall Sport' },
     { nombre: 'Camino Juan Pablo II, sector Jurassic', encuentro: 'Camino Juan Pablo II' }
   ],
   guia: { nombre: 'Camila Rivas', rut: '12345678-5' },
@@ -286,7 +286,6 @@ const datosFicha = {
     version: VERSION_TEXTOS,
     inicio: RIESGOS.inicio,
     puntos: RIESGOS.puntos.map(({ titulo, texto }) => ({ titulo, texto })),
-    cierre: RIESGOS.cierre,
     aceptacion: RIESGOS.aceptacion
   }
 };
@@ -297,7 +296,7 @@ const datosIncidente = {
   guia: 'Camila Rivas',
   guiaContacto: '+56 9 0000 0001',
   ocurrio: '2027-01-13T14:22:00.000Z',
-  lugar: 'Cerro Las Varas, bajada del sendero principal',
+  lugar: 'Morro las Papas, bajada del sendero principal',
   comuna: 'Las Condes',
   region: 'Región Metropolitana',
   sector: 'Segundo mirador',
@@ -423,7 +422,7 @@ export const EJEMPLOS_DATOS = {
     id: 'd00checklist',
     titulo: 'Checklist de salida',
     fecha: '2027-01-13',
-    lugar: 'Cerro Las Varas',
+    lugar: 'Morro las Papas',
     creadoEn: '2027-01-13T11:52:00.000Z',
     firmadoPor: CAMILA,
     datos: datosChecklist
@@ -432,7 +431,7 @@ export const EJEMPLOS_DATOS = {
     id: 'd000registro',
     titulo: 'Registro de jornada',
     fecha: '2027-01-13',
-    lugar: 'Cerro Las Varas',
+    lugar: 'Morro las Papas',
     creadoEn: '2027-01-13T19:31:00.000Z',
     firmadoPor: CAMILA,
     datos: datosRegistro
@@ -466,7 +465,7 @@ export const EJEMPLOS_DATOS = {
     id: 'd00incidente',
     titulo: 'Registro de incidente',
     fecha: '2027-01-13',
-    lugar: 'Cerro Las Varas',
+    lugar: 'Morro las Papas',
     nid: 'n3',
     creadoEn: '2027-01-14T00:10:00.000Z',
     firmadoPor: CAMILA,
@@ -490,4 +489,22 @@ export const EJEMPLOS_DATOS = {
     firmadoPor: PEDRO,
     datos: datosEvaluacion
   }
+};
+
+// El miércoles con todas sus horas, como lo deja administración: la plantilla trae solo la llegada y el
+// retiro, y sin horas de cumbre y de llegada no hay estimaciones que probar.
+export const HORAS_CERRO = {
+  inicio: '08:00',
+  termino: '16:30',
+  retiro: '16:00',
+  programa: [
+    { hora: '08:00', titulo: 'Recepción en Muro Mall Sport', clave: 'recepcion' },
+    { hora: '08:30', titulo: 'Preparación y calentamiento', clave: null },
+    { hora: '09:00', titulo: 'Caminata guiada y orientación', clave: 'salida' },
+    { hora: '11:00', titulo: 'Descanso y colación en la cumbre', clave: 'cumbre' },
+    { hora: '12:00', titulo: 'Retorno a Mall Sport', clave: 'bajada' },
+    { hora: '13:00', titulo: 'Llegada y almuerzo grupal', clave: 'llegada' },
+    { hora: '15:00', titulo: 'Actividad extra', clave: null },
+    { hora: '16:00', titulo: 'Cierre grupal y retiro', clave: 'retiro' }
+  ]
 };

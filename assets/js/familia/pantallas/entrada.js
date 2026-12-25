@@ -1,5 +1,7 @@
 // Entrada (A01): con el enlace de la semana y el RUT del niño o de un apoderado. Antes de entrar solo
 // se sabe qué semana es; si un RUT no resulta, el servidor no dice por qué y la pantalla tampoco.
+// Con el enlace personal de un niño (#/firmar/<código>) también se sabe su primer nombre, y después del
+// RUT se va directo a llenar y firmar su ficha.
 import { mensajeDe, pedir } from '../../base/api.js';
 import { plataforma } from '../../base/instalar.js';
 import {
@@ -17,9 +19,15 @@ import { rangoFechas } from '../../comun/fechas.js';
 import { formatearRut, validarRut } from '../../comun/rut.js';
 import { botonWhatsApp, telefonoLegible } from '../comun.js';
 
-export async function cargarPortada(app) {
+/** El código es el identificador del niño (12 letras) más la firma del servidor. */
+export const ninoDeEnlace = codigo => codigo.slice(0, 12);
+
+export async function cargarPortada(app, codigo) {
+  // Lo guardado puede ser de la ficha de un hermano.
+  if (codigo && app.portada && app.portada.personal?.nid !== ninoDeEnlace(codigo))
+    app.portada = { ...app.portada, personal: undefined };
   try {
-    const portada = await pedir({ ver: 'portada' }, { sinSesion: true });
+    const portada = await pedir({ ver: 'portada', codigo }, { sinSesion: true });
     app.portada = portada;
     app.memoria.fallaPortada = null;
     await app.guardado.guardar('portada', portada);
@@ -75,7 +83,7 @@ function enlaceVencido(app) {
   );
 }
 
-function vista(app) {
+function vista(app, { params: { codigo } = {} } = {}) {
   const { portada, memoria } = app;
   if (portada?.vencido) return maqueta(enlaceVencido(app));
   if (!portada?.semana) {
@@ -102,6 +110,10 @@ function vista(app) {
   const { semana } = portada;
   const { rut = '', error = null } = memoria.entrada ?? {};
   const noEsta = error?.codigo === 'rut-no-encontrado';
+  // undefined: todavía no llega del servidor. null: el enlace no sirve, pero se entra igual con el RUT.
+  const personal = codigo ? portada.personal : null;
+  if (personal === undefined && !memoria.fallaPortada)
+    return maqueta(pantallaCarga('Buscando tu ficha…'));
   return maqueta(
     marco(
       html`<header class="flex flex-col gap-gutter-lg">
@@ -113,20 +125,34 @@ function vista(app) {
             class="w-16 h-16 rounded-lg border border-light-outline-variant"
           />
           <div class="flex flex-col gap-gutter-xs">
-            <h1 class="font-display text-display-lg-mobile text-light-on-surface">Climbing Camp</h1>
+            <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance">
+              ${personal ? `Ficha de ${personal.nino}` : 'Climbing Camp'}
+            </h1>
             <p class="font-headline text-title-lg text-light-on-surface text-balance">
-              ${semana.nombre}, ${rangoFechas(semana.desde, semana.hasta)}
+              ${personal && 'Climbing Camp, '}${semana.nombre},
+              ${rangoFechas(semana.desde, semana.hasta)}
             </p>
             <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
               ${
-                semana.estado === 'terminada'
-                  ? 'Entra para volver a ver los mensajes, las fotos y los documentos.'
-                  : 'Mira en vivo cómo va el día, habla con el equipo y ten los documentos a mano.'
+                personal && semana.estado !== 'terminada'
+                  ? 'Completa sus datos, lee la declaración de riesgos y fírmala con el dedo. Se guarda sola mientras escribes.'
+                  : semana.estado === 'terminada'
+                    ? 'Entra para volver a ver los mensajes, las fotos y los documentos.'
+                    : 'Mira en vivo cómo va el día, habla con el equipo y ten los documentos a mano.'
               }
             </p>
           </div>
         </header>
         <form data-accion="entrar" class="flex flex-col gap-gutter-lg" novalidate>
+          ${
+            codigo &&
+            personal === null &&
+            nota({
+              icono: 'info',
+              texto:
+                'Este enlace personal ya no sirve, pero puedes entrar igual con el RUT. La ficha está en la primera pantalla.'
+            })
+          }
           ${
             memoria.sesionCerrada &&
             nota({
@@ -147,10 +173,16 @@ function vista(app) {
           }
           ${campo({
             nombre: 'rut',
-            etiqueta: 'RUT del niño, de la niña o tuyo',
+            etiqueta: personal
+              ? personal.registra
+                ? 'Tu RUT, como apoderado o apoderada'
+                : `RUT de ${personal.nino} o tuyo`
+              : 'RUT del niño, de la niña o tuyo',
             valor: rut,
             ejemplo: 'Ej.: 24123456K',
-            ayuda: 'Con o sin puntos y guion. Con el tuyo ves a todos tus hijos de esta semana.',
+            ayuda: personal?.registra
+              ? 'Con o sin puntos y guion. Queda registrado para que solo tú puedas volver a entrar.'
+              : 'Con o sin puntos y guion. Con el tuyo ves a todos tus hijos de esta semana.',
             numeros: true,
             extra: {
               autocomplete: 'off',
@@ -170,12 +202,14 @@ function vista(app) {
                 ? `No encontramos ese RUT en la ${semana.nombre}`
                 : 'No pudimos entrar',
               texto: noEsta
-                ? 'Revisa el dígito verificador y que sea la semana correcta. Si el problema sigue, escríbenos por WhatsApp.'
+                ? personal
+                  ? `Prueba con el RUT de ${personal.nino} o con el del apoderado que lo inscribió. Si el problema sigue, escríbenos por WhatsApp.`
+                  : 'Revisa el dígito verificador y que sea la semana correcta. Si el problema sigue, escríbenos por WhatsApp.'
                 : mensajeDe(error)
             })
           }
           ${boton({
-            texto: error ? 'Intentar de nuevo' : 'Ver la semana',
+            texto: error ? 'Intentar de nuevo' : personal ? 'Llenar y firmar' : 'Ver la semana',
             envia: true,
             cargando: Boolean(memoria.entrando)
           })}
@@ -200,7 +234,7 @@ function vista(app) {
 
 const maqueta = completa => ({ completa });
 
-const acciones = app => ({
+const acciones = (app, { params: { codigo } }) => ({
   async entrar({ valores, formulario }) {
     const { memoria } = app;
     const rut = valores.rut ?? '';
@@ -212,7 +246,9 @@ const acciones = app => ({
       });
     mostrarErrores(formulario, {});
     try {
-      await app.entrar(rut);
+      const { personal } = app.portada;
+      if (codigo && personal) memoria.despues = `#/ficha/${personal.nid}`;
+      await app.entrar(rut, codigo && personal ? codigo : undefined);
     } catch (error) {
       if (app.memoria !== memoria) return;
       memoria.entrada = { rut: formatearRut(rut), error };
@@ -220,9 +256,15 @@ const acciones = app => ({
       document.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' });
     }
   },
-  probar: () => cargarPortada(app)
+  probar: () => cargarPortada(app, codigo)
 });
 
 export const pantallas = {
-  '/entrar': { titulo: 'Entrar', vista, acciones, alEntrar: app => cargarPortada(app) }
+  '/entrar': { titulo: 'Entrar', vista, acciones, alEntrar: app => cargarPortada(app) },
+  '/firmar/:codigo': {
+    titulo: 'Firmar la ficha',
+    vista,
+    acciones,
+    alEntrar: (app, { params }) => cargarPortada(app, params.codigo)
+  }
 };

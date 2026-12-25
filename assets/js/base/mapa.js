@@ -6,7 +6,7 @@
 // pantalla). Una vista es { x, y, escala }: el centro en metros y los píxeles por metro.
 
 const RADIO = 6371008.8;
-const ZONAS = ['las-varas', 'jurassic'];
+const ZONAS = ['morro-las-papas', 'jurassic'];
 const ESCALA_MAX = 2;
 const LETRA = 'Inter, system-ui, -apple-system, sans-serif';
 

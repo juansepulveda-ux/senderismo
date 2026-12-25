@@ -389,31 +389,19 @@ export const PROTOCOLOS = [
 ];
 
 // Vías de evacuación por lugar (PRE 3.11 y 3.12). `encuentro` es el enlace del código QR del plan:
-// necesita señal, por eso los puntos van escritos. El plan no trae vías para el Muro Mall Sport.
+// necesita señal, por eso los puntos van escritos. El plan no trae vías para el Muro Mall Sport. `falta`
+// dice que no están y qué hacer.
 export const VIAS_EVACUACION = {
-  'las-varas': {
-    titulo: 'Cerro Las Varas',
+  // El plan vigente (PRE 3.11) describe las del cerro Las Varas, que es otro. No se inventan: hasta que
+  // el plan se actualice, la app lo dice.
+  'morro-las-papas': {
+    titulo: 'Morro las Papas',
     comuna: 'Las Condes',
-    puntos: [
-      {
-        titulo: 'Salida',
-        texto: 'Por el mismo sendero principal, hacia abajo, hasta la zona urbana.'
-      },
-      {
-        titulo: 'Zonas seguras',
-        texto: 'Áreas despejadas hacia Av. La Plaza y Camino Las Flores.'
-      },
-      {
-        titulo: 'Acceso para ayuda',
-        texto: 'Av. La Plaza 500, con San Carlos de Apoquindo.'
-      },
-      {
-        titulo: 'Objetivo',
-        texto: 'Alejarse de la ladera, a un lugar con menos riesgo de fuego o derrumbe.'
-      }
-    ],
-    encuentro: 'https://maps.app.goo.gl/rrixz9zeBRFDxifA8',
-    fuente: 'PRE 3.11'
+    falta:
+      'El plan de emergencias vigente no trae las vías de evacuación de este cerro. Acuérdenlas con el jefe de salida antes de partir.',
+    puntos: [],
+    encuentro: null,
+    fuente: null
   },
   jurassic: {
     titulo: 'Jurassic',

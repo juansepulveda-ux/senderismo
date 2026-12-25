@@ -218,14 +218,14 @@ test('A13 y A07: días presentes, salidas, y los documentos con quién y cuándo
   const de = nid => hijos.find(h => h.id === nid);
   const [martina, vicente] = [de(e.nids.martina), de(e.nids.vicente)];
   assert.deepEqual([martina.diasPresente, vicente.diasPresente], [3, 2]);
-  assert.deepEqual(martina.salidas, [{ fecha: MIERCOLES, lugar: 'Cerro Las Varas' }]);
+  assert.deepEqual(martina.salidas, [{ fecha: MIERCOLES, lugar: 'Morro las Papas' }]);
   assert.equal(martina.hoy.entregado, `${MIERCOLES}T19:12:00.000Z`);
   assert.equal(martina.ficha.firmadaPor, 'Paula Soto');
   assert.equal(vicente.ficha.estado, 'pendiente');
   assert.deepEqual(
     documentos.dias.map(d => [d.titulo, d.docs.map(x => x.tipo).sort()]),
     [
-      ['Miércoles 13, Cerro Las Varas', ['checklist', 'registro']],
+      ['Miércoles 13, Morro las Papas', ['checklist', 'registro']],
       ['Martes 12, Muro Mall Sport', ['registro']],
       ['Lunes 11, Muro Mall Sport', ['registro']]
     ]

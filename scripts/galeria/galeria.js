@@ -332,7 +332,7 @@ const PANTALLAS = {
   '/a03': () =>
     ui.pantalla({
       encabezado: ui.encabezado({
-        sobre: 'Miércoles 13 · Cerro Las Varas',
+        sobre: 'Miércoles 13 · Morro las Papas',
         punto: 'naranja',
         titulo: 'Vienen bajando del cerro',
         bajada: 'Llegan a Mall Sport cerca de las 13:00'
@@ -428,7 +428,7 @@ const PANTALLAS = {
       encabezado: ui.encabezado({
         sobre: 'Semana 2 · Miércoles 13 de enero',
         punto: 'naranja',
-        titulo: 'Cerro Las Varas',
+        titulo: 'Morro las Papas',
         bajada: 'Hola, Camila. Hoy eres jefa de salida.',
         debajo: ui.etapas({ actual: 'antes' })
       }),
@@ -486,7 +486,7 @@ const PANTALLAS = {
       oscura: true,
       encabezado: ui.encabezado({
         oscuro: true,
-        sobre: 'Las Varas · salida 09:02',
+        sobre: 'Morro las Papas · salida 09:02',
         titulo: 'En ruta',
         derecha: html`<div style="text-align:right">
           <div class="font-headline text-headline-lg tabular-nums">1:16</div>
@@ -575,7 +575,7 @@ const PANTALLAS = {
       contadores: { hoy: 2 },
       persona: { nombre: 'Pedro Salas', cargo: 'Coordinación Base' },
       contenido: html`<header>
-          <h1 class="font-headline text-headline-lg">Bajando de Las Varas</h1>
+          <h1 class="font-headline text-headline-lg">Bajando de Morro las Papas</h1>
         </header>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px">
           ${ui.cifra({

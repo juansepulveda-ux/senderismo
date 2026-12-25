@@ -116,6 +116,7 @@ tests/  scripts/dev-server.js
 | `equipo`                                           | doc                   | `{personas:{<tid>:Persona}}`                                                              |
 | `clave:<tid>`                                      | doc                   | clave propia (si la persona no tiene clave en Monitores)                                  |
 | `entradas:<sid>`                                   | doc                   | `{<nid>:{primera, ultima}}`: cuándo entró cada familia                                    |
+| `envios:<sid>`                                     | doc                   | `{<nid>: ISO}`: cuándo se le mandó el enlace para firmar                                  |
 | `clima:<lugar>`                                    | texto, vence solo     | último pronóstico consultado                                                              |
 | `limite:…`                                         | número, vence solo    | intentos por persona, IP o enlace                                                         |
 | `sesion:<huella>`                                  | texto con vencimiento | la llave es HMAC del token, nunca el token                                                |
@@ -143,7 +144,7 @@ inicial del tipo (`s…`, `n…`, `t…`, `d…`, `i…`, `f…`, `a…`, `r…`
   chat: { soloEquipo: true, fotos: true },
   avisos: { asistencia: true, salida: true, cumbre: true, bajada: true, llegada: true, cierre: true },
   dias: { '2027-01-13': {
-     tipo: 'cerro' | 'muro', titulo: 'Senderismo', lugarId: 'las-varas', lugar: 'Cerro Las Varas',
+     tipo: 'cerro' | 'muro', titulo: 'Senderismo', lugarId: 'morro-las-papas', lugar: 'Morro las Papas',
      encuentro: 'Muro Mall Sport', inicio: '08:00', termino: '16:30', retiro: '16:00',
      jefe: '<tid>' | null,      // uno solo; los demás son asistentes
      equipo: [{ id: '<tid>', rol: 'jefe'|'asistente', funciones: ['auxilios'|'comunicaciones'|'equipos'] }],
@@ -176,7 +177,7 @@ RUT corresponde a hermanos de la misma semana, ve a todos.
 
 ```js
 { v, paso: 1..4, estado: 'pendiente'|'borrador'|'firmada', docId, firmadaEn, firmadaPor,
-  datos: { nombre, rut, nacionalidad, nacimiento, telefono, correo, direccion, experiencia: 'primera'|'intermedia'|'avanzada',
+  datos: { nombre, rut, nacionalidad, nacimiento, telefono, correo, direccion, experiencia: 'ninguna'|'intermedia'|'avanzada',
            emergencia: { nombre, relacion, telefono } },
   salud: { alergia: {si, texto}, condicion: {si, texto}, medicamento: {si, texto}, lesion: {si, texto}, alimentacion, otros },
   retiro: { autorizados: [{ id, nombre, relacion, rut, telefono }] },
@@ -345,7 +346,7 @@ administración. Otra persona del equipo recibe `semana: null` y `sinAsignar: tr
 
 ### 6.2 `api/familia` (cookie `cc_familia` + `s=<enlace>` en cada llamada)
 
-`GET ?ver=portada&s=` (sin sesión) → `{ semana: {numero, nombre, desde, hasta, estado}, whatsapp }`. Nada más.
+`GET ?ver=portada&s=` (sin sesión) → `{ semana: {numero, nombre, desde, hasta, estado}, whatsapp }`. Nada más. Con el código de un enlace personal (`lib/enlace-personal.js`) agrega el primer nombre de ese niño.
 
 `POST entrar {s, rut}` → `{ok}`. Mensaje único si no se encuentra. Límite: 15 fallas por IP cada 15
 minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entrar a las familias).
@@ -379,7 +380,7 @@ minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entr
 alertas), `semanas`, `semana&id=`, `ninos&id=`, `reservas-web&id=`, `documentos&id=<sid|todas>`, `equipo`,
 `equipamiento`, `ajustes`, `auditoria`, `incidente&id=`, `sesion`. `POST`: `crear-semana`, `guardar-semana`, `guardar-dia`,
 `activar-semana`, `terminar-semana`, `renovar-enlace`, `sacra-clases`, `sacra-actualizar`,
-`guardar-nino`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
+`guardar-nino`, `anotar-envio`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
 `restablecer-clave`, `guardar-certificado`, `guardar-item`, `revisar-item`,
 `firmar-revision`, `guardar-ajustes`, `probar-erp`, `quitar-erp`, `subir-documento`, `resguardo`,
 `compartir-incidente`, `familia-avisada`, `responder`, `leido`, `mensaje`, `foto`, `avisos`, `salir`.
@@ -397,7 +398,7 @@ administración), `respaldo` (todo en JSON, solo administración, sin secretos n
 | Cierra asistencia         | «Asistencia cerrada: 13 niños están con nosotros.»                                                                                                                       | todas                    |
 | Decide salir              | texto editable al firmar                                                                                                                                                 | todas                    |
 | Decide no salir           | texto editable, con el motivo                                                                                                                                            | todas                    |
-| Salida                    | «Salimos al cerro Las Varas. Llegada estimada a la cumbre: 11:00.»                                                                                                       | todas                    |
+| Salida                    | «Salimos a Morro las Papas. Llegada estimada a la cumbre: 11:00.»                                                                                                        | todas                    |
 | Cumbre / bajada / llegada | «Llegamos a la cumbre.» / «Empezamos a bajar. Llegada estimada a Mall Sport: 13:00.» / «Llegamos a Mall Sport.» En Jurassic, «al sector de escalada» en vez de la cumbre | todas                    |
 | Conteo                    | no se publica; actualiza «Último conteo»                                                                                                                                 | cada familia, en Ahora   |
 | Entrega                   | «Martina se fue con Paula (mamá) a las 16:12.»                                                                                                                           | solo su familia, privado |

@@ -224,7 +224,7 @@ for (const tipo of TIPOS)
 
 test('checklist: los 12 puntos y la decisión, como en la pantalla A08', () => {
   const v = seccionesDeDocumento(documentoEjemplo('checklist'));
-  assert.equal(v.bajada, 'Miércoles 13 de enero de 2027, Cerro Las Varas');
+  assert.equal(v.bajada, 'Miércoles 13 de enero de 2027, Morro las Papas');
   assert.equal(v.resultado.texto, 'Todo en regla para salir');
   assert.equal(v.resultado.detalle, '12 de 12 puntos revisados');
   const de = titulo => v.secciones.find(s => s.titulo === titulo).filas;
@@ -410,7 +410,7 @@ test('fotos en el documento: una dañada no impide el PDF', () => {
 test('el nombre del archivo se entiende y no trae signos raros', () => {
   assert.equal(
     nombreDeArchivo(documentoEjemplo('checklist')),
-    '2027-01-13 Checklist de salida Cerro Las Varas.pdf'
+    '2027-01-13 Checklist de salida Morro las Papas.pdf'
   );
   assert.equal(
     nombreDeArchivo(documentoEjemplo('ficha')),

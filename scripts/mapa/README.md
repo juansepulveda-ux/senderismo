@@ -1,6 +1,6 @@
 # Mapas propios
 
-Genera `assets/mapas/las-varas.json` y `assets/mapas/jurassic.json`. El sitio no consulta ningún
+Genera `assets/mapas/morro-las-papas.json` y `assets/mapas/jurassic.json`. El sitio no consulta ningún
 servicio de mapas: así funciona sin señal y nadie externo se entera de dónde está el grupo.
 
 ## Datos
@@ -32,12 +32,12 @@ Los documentos del programa describen estos lugares, pero no dan coordenadas (su
 a enlaces que no se pudieron abrir). Los que tienen `aprox: true` en `generar.py` son una
 aproximación:
 
-- **Las Varas, zona segura.** El protocolo (PRE 3.11) habla de áreas despejadas «hacia Av. La Plaza /
-  Camino Las Flores». El mapa marca ese cruce.
+- **Morro las Papas, llegada y entrada.** La página del programa publica 4,64 km y una altura máxima de
+  1201,7 m. Desde la entrada del Parque Natural La Plaza Sur, por el sendero, se llega a 1200 m a los
+  2,1 km: ahí está el punto del mapa, y no en la cima (1376 m).
 - **Jurassic, acceso y zona segura.** El protocolo (PRE 3.12) habla del estacionamiento en Juan
   Pablo II con Av. Piedra Roja. El mapa marca donde el camino al sector sale de Av. Paseo Pie Andino,
   cuyo nombre oficial en Overture es «Chicureo - Juan Pablo II - Santa Teresa».
-- **Ruta de referencia (`ruta`).** La calcula el programa por las calles y senderos registrados,
-  entrando por Av. La Plaza. Mide 6,5 km hasta la cumbre, bastante para dos horas con niños, así que
-  puede no ser la que usa el equipo. Por eso el mapa no la muestra salvo que se le pida
-  (`planeado: 'referencia'`).
+- **Ruta de referencia (`ruta`).** La calcula el programa por las calles y senderos registrados. Desde
+  Mall Sport mide 7,6 km hasta el morro, así que puede no ser la que usa el equipo. Por eso el mapa no
+  la muestra salvo que se le pida (`planeado: 'referencia'`).

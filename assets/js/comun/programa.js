@@ -1,7 +1,7 @@
-// Plantilla de la semana. Los horarios y actividades son los del cronograma de la página oficial
-// del programa; los días de semana se cruzaron con la ficha de inscripción. Administración puede
-// cambiar cada día al configurar la semana.
-// La forma de cada día es la de 5.1 en docs/ARQUITECTURA.md, sin fecha, jefe ni equipo.
+// Plantilla de la semana, según la página del programa 2027
+// (entretenciones-mallsport.vercel.app/climbing-camp): cinco días de 08:30 a 16:00. La página no publica
+// un detalle hora por hora, así que acá solo van la llegada y el retiro; administración lo completa si
+// quiere. La forma de cada día es la de 5.1 en docs/ARQUITECTURA.md, sin fecha, jefe ni equipo.
 
 export const LUGARES = [
   {
@@ -14,13 +14,13 @@ export const LUGARES = [
     mapa: null
   },
   {
-    id: 'las-varas',
-    nombre: 'Cerro Las Varas',
+    id: 'morro-las-papas',
+    nombre: 'Morro las Papas',
     tipo: 'cerro',
     comuna: 'Las Condes',
-    direccion: 'San Carlos de Apoquindo, acceso por Av. La Plaza 500',
+    direccion: 'Parque Natural La Plaza Sur',
     encuentro: 'Muro Mall Sport',
-    mapa: null
+    mapa: 'https://maps.google.com/maps?q=Parque+Natural+La+Plaza+Sur'
   },
   {
     id: 'jurassic',
@@ -40,7 +40,7 @@ export function lugar(id) {
 // Cómo se llama cada hito según el lugar. En Jurassic no hay cumbre: ese hito es la llegada al
 // sector de escalada, y así hay que nombrarlo en la pantalla y en los avisos.
 export const NOMBRES_HITOS = {
-  'las-varas': {
+  'morro-las-papas': {
     salida: 'Salida al cerro',
     cumbre: 'Cumbre',
     bajada: 'Bajada',
@@ -54,6 +54,22 @@ export const NOMBRES_HITOS = {
   }
 };
 
+const HORARIO = { inicio: '08:30', termino: '16:00', retiro: '16:00' };
+const llegadaYRetiro = llegada => [
+  { hora: '08:30', titulo: llegada, clave: 'recepcion' },
+  { hora: '16:00', titulo: 'Retiro', clave: 'retiro' }
+];
+// La página dice que los días de cerro se pueden cambiar por el tiempo, sin decir por qué. Es una
+// propuesta con actividades de los otros días. Ojo: el viernes el encuentro es en Juan Pablo II, así
+// que al suspender hay que avisar a las familias que lleguen directo al muro.
+const PLAN_B = [
+  { hora: '08:30', titulo: 'Recepción en Muro Mall Sport' },
+  { hora: '09:00', titulo: 'Boulder en equipos' },
+  { hora: '11:30', titulo: 'Escalada en ruta' },
+  { hora: '13:00', titulo: 'Almuerzo' },
+  { hora: '16:00', titulo: 'Retiro en Muro Mall Sport' }
+];
+
 export const PLANTILLA_SEMANA = [
   {
     dia: 'lunes',
@@ -62,93 +78,41 @@ export const PLANTILLA_SEMANA = [
     lugarId: 'mall-sport',
     lugar: 'Muro Mall Sport',
     encuentro: 'Muro Mall Sport',
-    inicio: '09:00',
-    termino: '16:30',
-    retiro: '16:00',
-    programa: [
-      { hora: '09:00', titulo: 'Recepción, bienvenida y kits', clave: 'recepcion' },
-      { hora: '09:30', titulo: 'Introducción a la escalada deportiva', clave: null },
-      { hora: '11:30', titulo: 'Tirolesa', clave: null },
-      { hora: '12:00', titulo: 'Nociones básicas de senderismo', clave: null },
-      { hora: '12:30', titulo: 'Dinámica de ruta por equipos', clave: null },
-      { hora: '13:30', titulo: 'Almuerzo grupal', clave: null },
-      { hora: '14:30', titulo: 'Actividad extra', clave: null },
-      { hora: '16:00', titulo: 'Cierre grupal y retiro', clave: 'retiro' }
-    ],
+    ...HORARIO,
+    programa: llegadaYRetiro('Recepción en Muro Mall Sport'),
     planB: []
   },
   {
     dia: 'martes',
     tipo: 'muro',
-    titulo: 'Boulder y Airtrail',
+    titulo: 'Boulder',
     lugarId: 'mall-sport',
     lugar: 'Muro Mall Sport',
     encuentro: 'Muro Mall Sport',
-    inicio: '09:00',
-    termino: '16:30',
-    retiro: '16:00',
-    programa: [
-      { hora: '09:00', titulo: 'Recepción y bienvenida', clave: 'recepcion' },
-      { hora: '09:30', titulo: 'Fundamentos de boulder', clave: null },
-      { hora: '10:30', titulo: 'Formación de equipos', clave: null },
-      { hora: '11:00', titulo: 'Airtrail', clave: null },
-      { hora: '12:00', titulo: 'Dinámica de boulder por equipos', clave: null },
-      { hora: '13:00', titulo: 'Almuerzo grupal', clave: null },
-      { hora: '14:00', titulo: 'Actividad extra', clave: null },
-      { hora: '16:00', titulo: 'Cierre grupal y retiro', clave: 'retiro' }
-    ],
+    ...HORARIO,
+    programa: llegadaYRetiro('Recepción en Muro Mall Sport'),
     planB: []
   },
   {
     dia: 'miercoles',
     tipo: 'cerro',
     titulo: 'Senderismo',
-    lugarId: 'las-varas',
-    lugar: 'Cerro Las Varas',
+    lugarId: 'morro-las-papas',
+    lugar: 'Morro las Papas',
     encuentro: 'Muro Mall Sport',
-    inicio: '08:00',
-    termino: '16:30',
-    retiro: '16:00',
-    programa: [
-      { hora: '08:00', titulo: 'Recepción en Muro Mall Sport', clave: 'recepcion' },
-      { hora: '08:30', titulo: 'Preparación y calentamiento', clave: null },
-      { hora: '09:00', titulo: 'Caminata guiada y orientación', clave: 'salida' },
-      { hora: '11:00', titulo: 'Descanso y colación en la cumbre', clave: 'cumbre' },
-      { hora: '12:00', titulo: 'Retorno a Mall Sport', clave: 'bajada' },
-      { hora: '13:00', titulo: 'Llegada y almuerzo grupal', clave: 'llegada' },
-      { hora: '15:00', titulo: 'Actividad extra', clave: null },
-      { hora: '16:00', titulo: 'Cierre grupal y retiro', clave: 'retiro' }
-    ],
-    // Los documentos no traen un plan B. Es una propuesta con actividades oficiales de otros días.
-    planB: [
-      { hora: '09:00', titulo: 'Boulder en equipos' },
-      { hora: '11:30', titulo: 'Escalada en ruta' },
-      { hora: '13:00', titulo: 'Almuerzo grupal' },
-      { hora: '15:00', titulo: 'Actividad extra' },
-      { hora: '16:00', titulo: 'Retiro en Muro Mall Sport' }
-    ]
+    ...HORARIO,
+    programa: llegadaYRetiro('Encuentro en Muro Mall Sport'),
+    planB: PLAN_B
   },
   {
     dia: 'jueves',
     tipo: 'muro',
-    titulo: 'Boulder, Airtrail y Tirolesa',
+    titulo: 'Dinámicas de escalada y almuerzo en Taringüita',
     lugarId: 'mall-sport',
     lugar: 'Muro Mall Sport',
     encuentro: 'Muro Mall Sport',
-    inicio: '09:00',
-    termino: '16:30',
-    retiro: '16:00',
-    programa: [
-      { hora: '09:00', titulo: 'Recepción', clave: 'recepcion' },
-      { hora: '09:30', titulo: 'Boulder colaborativo', clave: null },
-      { hora: '10:30', titulo: 'Airtrail y Tirolesa', clave: null },
-      { hora: '11:30', titulo: 'Reto en ruta', clave: null },
-      { hora: '12:30', titulo: 'Premiación', clave: null },
-      { hora: '13:00', titulo: 'Preparación para el boulder en roca', clave: null },
-      { hora: '14:00', titulo: 'Almuerzo grupal', clave: null },
-      { hora: '15:00', titulo: 'Actividad extra', clave: null },
-      { hora: '16:00', titulo: 'Cierre grupal y retiro', clave: 'retiro' }
-    ],
+    ...HORARIO,
+    programa: llegadaYRetiro('Recepción en Muro Mall Sport'),
     planB: []
   },
   {
@@ -158,46 +122,29 @@ export const PLANTILLA_SEMANA = [
     lugarId: 'jurassic',
     lugar: 'Jurassic',
     encuentro: 'Camino Juan Pablo II',
-    inicio: '08:00',
-    termino: '16:30',
-    retiro: '16:00',
-    programa: [
-      { hora: '08:00', titulo: 'Reunión en el punto de encuentro', clave: 'recepcion' },
-      { hora: '08:30', titulo: 'Traslado al sector', clave: 'salida' },
-      { hora: '09:30', titulo: 'Escalada en roca natural', clave: 'cumbre' },
-      { hora: '13:30', titulo: 'Regreso a Mall Sport', clave: 'bajada' },
-      { hora: '14:30', titulo: 'Cierre final, certificados y foto grupal', clave: 'llegada' },
-      { hora: '16:00', titulo: 'Despedida y retiro', clave: 'retiro' }
-    ],
-    // Propuesta, igual que la del miércoles. Ojo: ese día el encuentro es en Juan Pablo II, así que
-    // al suspender hay que avisar a las familias que lleguen directo al muro.
-    planB: [
-      { hora: '09:00', titulo: 'Recepción en Muro Mall Sport' },
-      { hora: '09:30', titulo: 'Boulder en equipos' },
-      { hora: '11:30', titulo: 'Escalada en ruta' },
-      { hora: '13:00', titulo: 'Almuerzo grupal' },
-      { hora: '14:30', titulo: 'Cierre final, certificados y foto grupal' },
-      { hora: '16:00', titulo: 'Retiro en Muro Mall Sport' }
-    ]
+    ...HORARIO,
+    programa: llegadaYRetiro('Encuentro en Camino Juan Pablo II'),
+    planB: PLAN_B
   }
 ];
 
-// Equipo personal de la ficha técnica, con el agua que recomienda la página para días de cerro.
+// «Sugerencias de ropa y equipo» y «Alimentación e hidratación» de la página del programa.
 export const QUE_LLEVAR_CERRO = [
-  'Agua: 2 litros o más',
-  'Bloqueador SPF 50+, jockey y lentes de sol con filtro UV',
-  'Zapatillas de trekking o deportivas con buen agarre',
-  'Ropa deportiva cómoda y una capa de abrigo ligera',
-  'Mochila chica, de unos 15 litros',
-  'Colación y almuerzo'
+  'Agua: 2 a 2,5 litros',
+  'Bloqueador SPF 50+, jockey o sombrero y lentes con filtro UV',
+  'Zapatillas de trekking con suela adherente y calcetines delgados',
+  'Polera manga corta, pantalón de trekking o short deportivo y una capa ligera extra',
+  'Mochila de 15 litros',
+  'Bastones de trekking',
+  'Colación y almuerzo: frutos secos, fruta, sándwich o barritas'
 ];
 
-// Los documentos dan una sola lista para todo el programa. Esta versión corta es una propuesta.
+// La página da una sola lista para todo el programa. Esta versión corta es una propuesta.
 export const QUE_LLEVAR_MURO = [
-  'Agua: 1 litro o más',
+  'Agua: 1 litro',
   'Ropa deportiva cómoda',
   'Zapatillas deportivas',
-  'Colación y almuerzo'
+  'Colación y almuerzo. El jueves el almuerzo está incluido'
 ];
 
 const copiar = v => JSON.parse(JSON.stringify(v));

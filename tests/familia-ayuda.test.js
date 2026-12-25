@@ -418,11 +418,11 @@ export const PASOS = [
           titulo: 'Checklist de salida',
           sid: s.sid,
           fecha: MIERCOLES,
-          lugar: 'Cerro Las Varas',
+          lugar: 'Morro las Papas',
           datos: {
             bloque: 'Semana 2',
             programa: 'Senderismo',
-            lugar: 'Cerro Las Varas',
+            lugar: 'Morro las Papas',
             encuentro: 'Muro Mall Sport',
             jefe: 'Camila Rivas',
             participantes: 4,
@@ -540,7 +540,7 @@ export const PASOS = [
             titulo: 'Caída de Emilia Fuentes en el mirador',
             sid,
             fecha: MIERCOLES,
-            lugar: 'Cerro Las Varas',
+            lugar: 'Morro las Papas',
             datos,
             firma: firma(),
             firmadoPor: firmante(s),
@@ -616,7 +616,7 @@ export const PASOS = [
     'jornada cerrada',
     async (p, s) => {
       p.reloj(`${MIERCOLES}T19:30:00Z`);
-      await cerrar(s, MIERCOLES, 'Cerro Las Varas', `${MIERCOLES}T19:25:00.000Z`, [
+      await cerrar(s, MIERCOLES, 'Morro las Papas', `${MIERCOLES}T19:25:00.000Z`, [
         s.fotos.publicada,
         s.fotos.interna
       ]);

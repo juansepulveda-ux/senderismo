@@ -54,7 +54,7 @@ export const EMERGENCIA = [
     nombre: 'Seguridad Las Condes',
     numero: '1402',
     marcar: '1402',
-    para: 'Seguridad municipal, cerro Las Varas',
+    para: 'Seguridad municipal, Morro las Papas',
     comuna: 'Las Condes',
     fuente: 'Página del programa, directorio de emergencia'
   },

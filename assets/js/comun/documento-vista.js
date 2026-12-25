@@ -41,7 +41,7 @@
 //     nombresHitos: NOMBRES_HITOS[lugarId] de comun/programa.js,  // en Jurassic no hay cumbre
 //     ratio: '1 guía cada 5 niños', equipo: [como en checklist],
 //     reunion, salida, inicioActividad, cumbre, bajada, finActividad, retorno, cierreEntrega,
-//     tiempo: Tiempo | 'Despejado, 27 °C', ruta: 'Mall Sport, Las Varas, Mall Sport',
+//     tiempo: Tiempo | 'Despejado, 27 °C', ruta: 'Mall Sport, Morro las Papas, Mall Sport',
 //     avisosBase: [{ en, texto }] | 'texto', controles: 'texto',
 //     conteos: [{ en, n, total, completo, texto }], aguas: [{ en, texto }],
 //     seguimiento: lo que devuelve seguimientoOficial() de comun/checklist.js,
@@ -139,7 +139,13 @@ const FUNCIONES = {
   comunicaciones: 'Comunicaciones',
   equipos: 'Equipos'
 };
-const EXPERIENCIAS = { primera: 'Primera vez', intermedia: 'Intermedia', avanzada: 'Avanzada' };
+const EXPERIENCIAS = {
+  ninguna: 'Ninguna',
+  basica: 'Básica (1 a 3 salidas)',
+  intermedia: 'Intermedia (frecuente)',
+  avanzada: 'Avanzada',
+  primera: 'Primera vez' // fichas firmadas antes de 2027-2
+};
 const SIN = 'Sin registro';
 
 const fila = (texto, valor, detalle = '', icono = null) => ({ icono, texto, valor, detalle });

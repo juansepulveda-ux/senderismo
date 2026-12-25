@@ -98,7 +98,7 @@ test('la jornada completa: lo que ve el equipo en cada momento y lo que llega al
   const borrador = (await ver(s.c.camila)).dia.registro;
   assert.equal(borrador.entregas.length, 3);
   assert.equal(borrador.conteos.length, 1);
-  assert.equal(borrador.ruta, 'Mall Sport, Las Varas, Mall Sport');
+  assert.equal(borrador.ruta, 'Mall Sport, Morro las Papas, Mall Sport');
   p.reloj(a('16:41'));
   const cierre = await bien(s.c.camila, 'cerrar-dia', {
     notas: 'Buen ritmo.',

@@ -284,7 +284,7 @@ const crear = datos =>
       docId: sellar(ctx, {
         sid: e.sid,
         fecha: MIERCOLES,
-        lugar: 'Cerro Las Varas',
+        lugar: 'Morro las Papas',
         firma: firma(),
         firmadoPor: { id: e.jefa.id, nombre: 'Camila Rivas', rut: rut(15000001), cargo: 'Guía' },
         ...datos

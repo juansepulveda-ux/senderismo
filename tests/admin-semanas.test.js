@@ -155,15 +155,32 @@ test('ver niños: quién entró, con qué RUT y el recordatorio listo para manda
   assert.equal(de(e.nids.martina).recordatorio, null);
   const aviso = de(e.nids.vicente).recordatorio;
   assert.match(aviso.url, /^https:\/\/wa\.me\/56911111111\?text=/);
-  assert.match(aviso.texto, /ficha de salud/);
+  assert.match(aviso.texto, /firmes su ficha y la declaración de riesgos/);
+  assert.match(aviso.texto, /el RUT de Vicente o el del apoderado que inscribió/);
+  assert.ok(aviso.texto.includes(aviso.enlace));
+  assert.match(aviso.enlace, new RegExp(`/s/${e.enlace}#/firmar/${e.nids.vicente}[0-9a-f]{24}$`));
+  // Al abrir WhatsApp queda anotado, para saber a quién falta mandarle.
+  assert.equal(de(e.nids.vicente).enviado, null);
+  await bien('anotar-envio', { id: e.sid, nid: e.nids.vicente });
+  const despues = await ver('ninos', e.sid);
+  assert.equal(
+    despues.ninos.find(n => n.id === e.nids.vicente).enviado,
+    '2027-01-13T11:00:00.000Z'
+  );
+  assert.equal((await hacer('anotar-envio', { id: e.sid, nid: 'n00000000000' })).estado, 404);
+  assert.equal(r.sinGuia, false);
   assert.ok(!/"(resumen|huella)":"/.test(JSON.stringify(r)), 'viaja una huella de RUT');
 });
 
 test('agrega, corrige, retira y repone a un niño', async () => {
   const { nid } = await bien('guardar-nino', { id: e.sid, nino: { nombre: 'Tomás Rey Luna' } });
   let r = await ver('ninos', e.sid);
-  assert.match(r.avisos[0], /Tomás Rey: falta su RUT/);
+  assert.match(r.avisos[0], /Tomás Rey: no tenemos su RUT/);
   await bien('guardar-nino', { id: e.sid, nid, nino: { rut: rut(24999999) } });
+  // Sin teléfono no hay WhatsApp, pero el enlace se puede copiar.
+  const sin = r.ninos.find(n => n.id === nid).recordatorio;
+  assert.equal(sin.url, null);
+  assert.match(sin.texto, /Para entrar te pide tu RUT/);
   r = await ver('ninos', e.sid);
   assert.deepEqual(r.avisos, []);
   await bien('retirar-nino', { id: e.sid, nid, motivo: 'Se enfermó' });

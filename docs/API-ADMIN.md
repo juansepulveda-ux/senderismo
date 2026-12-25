@@ -95,7 +95,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
   sinSemana: null,                  // sin semana activa: { id, titulo, texto }; id: la que toca activar
   dia: { /* igual que en api/equipo */ },     // null si hoy no hay jornada
   resumen: {                        // lo de arriba de la pantalla; null si hoy no hay jornada
-    titulo: 'Semana 2 · Cerro Las Varas',
+    titulo: 'Semana 2 · Morro las Papas',
     fase: { clave: 'ruta', texto: 'En ruta' },          // antes | ruta | cierre | cerrada
     ninos: { n: 13, total: 13, titulo: 'Niños en ruta', texto: '13 llegaron hoy' },
     base: { hechos: 1, total: 3, falta: 'Cumbre' },     // avisos a Base; null en el muro
@@ -211,7 +211,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
     sacra: { clases: ['101'], actualizadaEn: '…', error: null, inscritos: 14, sucursal: '1 - Muro Mall Sport', tipos: ['CAMP'], avisos: [] },
     dias: [{
       fecha: '2027-01-13', dia: 'Miércoles 13',
-      tipo: 'cerro', titulo: 'Senderismo', lugarId: 'las-varas', lugar: 'Cerro Las Varas',
+      tipo: 'cerro', titulo: 'Senderismo', lugarId: 'morro-las-papas', lugar: 'Morro las Papas',
       encuentro: 'Muro Mall Sport', inicio: '08:00', termino: '16:30', retiro: '16:00',
       programa: [{ hora: '08:00', titulo: 'Recepción en Muro Mall Sport', clave: 'recepcion' }],
       planB: [{ hora: '09:00', titulo: 'Boulder en equipos' }],
@@ -226,7 +226,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
   enlace: { url, vence, vigente, texto },
   ninos: { total: 14, familias: 11, fichasFirmadas: 12, sinAcceso: 0, repetidos: 0 },
   alActivar: null,                  // igual que en ver=semanas
-  lugares: [{ id: 'las-varas', nombre: 'Cerro Las Varas', tipo: 'cerro', encuentro: 'Muro Mall Sport' }],
+  lugares: [{ id: 'morro-las-papas', nombre: 'Morro las Papas', tipo: 'cerro', encuentro: 'Muro Mall Sport' }],
   plantilla: [/* cinco días tipo, para «Volver al programa habitual» */],
   personas: [{ id: 't…', nombre: 'Camila Rivas', corto: 'Camila', iniciales: 'CR', cargo: 'Guía', activo: true, vencidos: ['WFR'] }],
   sacra: { conectado: true }
@@ -280,22 +280,26 @@ Las reservas de la página web para elegir qué traer a la semana `id`. Se leen 
       con: ['RUT de Vicente', 'RUT de Paula Soto (mamá)'],
       entro: false, ultima: null
     },
-    recordatorio: {                 // null si ya firmó, está retirado o no hay teléfono
-      telefono: '+56911111111', texto: 'Hola Paula. …', url: 'https://wa.me/56911111111?text=…'
-    }
+    recordatorio: {                 // null si ya firmó o está retirado
+      enlace: 'https://…/s/<enlace>#/firmar/<código>',   // el personal de este niño
+      telefono: '+56911111111', texto: 'Hola Paula. …',
+      url: 'https://wa.me/56911111111?text=…'   // null sin teléfono: se copia el texto
+    },
+    enviado: null                   // cuándo se le mandó por última vez
   }],
   resumen: {
     total: 14, retirados: 1, familias: 11,
     fichas: { firmadas: 12, borrador: 1, pendientes: 1 },
     sinEntrar: 1, sinAcceso: 0, faltanEnSacra: 0
   },
-  avisos: ['Tomás Rey: falta su RUT o el de un apoderado. Mientras tanto, su familia no puede entrar.'],
+  sinGuia: false,                   // ningún día de cerro tiene jefe: la ficha saldría sin su nombre
+  avisos: ['Tomás Rey: no tenemos su RUT ni el de un apoderado. …'],
   repetidos: [['n…', 'n…']]         // pares que podrían ser el mismo niño
 }
 ```
 
 Los retirados vienen en la lista con `activo: false`. `recordatorio.url` abre WhatsApp: lo manda la
-persona, la app no envía nada sola.
+persona, la app no envía nada sola. Al abrirlo o copiarlo se manda `anotar-envio` (`id`, `nid`).
 
 ### `ver=documentos&id=`
 
@@ -308,7 +312,7 @@ persona, la app no envía nada sola.
   total: 27,                        // firmados, contando las fichas
   documentos: [{                    // lo más nuevo primero; sin las fichas
     id: 'd…', tipo: 'checklist', titulo: 'Checklist de salida', sid: 's…', semana: 'Semana 2',
-    fecha: '2027-01-13', lugar: 'Cerro Las Varas', detalle: 'Miércoles 13 · Cerro Las Varas',
+    fecha: '2027-01-13', lugar: 'Morro las Papas', detalle: 'Miércoles 13 · Morro las Papas',
     nid: null, por: 'Camila Rivas', creadoEn: '2027-01-13T11:22:00.000Z',
     resguardo: null,                // cuándo se envió al correo de resguardo (checklist y registro)
     estado: { clave: 'firmado', texto: 'Firmado 08:22' },
@@ -326,7 +330,7 @@ persona, la app no envía nada sola.
   incidentes: [{
     id: 'i…', sid: 's…', semana: 'Semana 2', titulo: 'Raspón en la rodilla',
     gravedad: 'leve',               // leve | moderada | grave | null
-    ocurrio: '2027-01-13T12:10:00.000Z', fecha: '2027-01-13', lugar: 'Cerro Las Varas',
+    ocurrio: '2027-01-13T12:10:00.000Z', fecha: '2027-01-13', lugar: 'Morro las Papas',
     descripcion: 'Resbaló en la bajada.', accion: 'Se limpió la herida.', guia: 'Camila Rivas',
     porNombre: 'Pedro Salas', firmadoPor: null,
     estado: 'abierto',              // abierto | completo
@@ -418,7 +422,7 @@ firmada). Los tipos, los estados y los motivos de baja, con sus textos, están e
       base: { nombre: 'Base Muro Mall Sport', telefono: '+569…', radio: 'Canal 3' }, whatsapp: '+569…',
       correoResguardo: '…', telefonos: [{ clave: 'extra-1', nombre: '…', numero: '…', marcar: '…', para: '…' }]
     },
-    lugares: [{ id: 'las-varas', nombre: 'Cerro Las Varas', tipo: 'cerro', comuna: 'Las Condes', direccion: '…', encuentro: 'Muro Mall Sport', mapa: null, lat: -33.38088, lon: -70.48174, altura: 1260 }],
+    lugares: [{ id: 'morro-las-papas', nombre: 'Morro las Papas', tipo: 'cerro', comuna: 'Las Condes', direccion: '…', encuentro: 'Muro Mall Sport', mapa: null, lat: -33.38088, lon: -70.48174, altura: 1260 }],
     plantilla: [/* cinco días */],
     llevar: { cerro: ['Agua: 2 litros o más'], muro: ['Agua: 1 litro o más'] },
     tiempo: { vientoFuerte: 40, contacto: '' },
@@ -519,6 +523,7 @@ niños sigue igual. Nada más depende de SACRA. Lo corregido a mano no se pisa n
 | `retirar-nino`   | `id, nid, motivo?`           |                                              | 409 `presente`: hoy está con el equipo y todavía no se entrega             |
 | `reponer-nino`   | `id, nid`                    |                                              | 409 `cupo`                                                                 |
 | `traer-reserva`  | `id, reserva`                | `nuevos, completados, documento, avisos`     | 503 y 502 `web-…`: no se pudo leer la base o el documento                  |
+| `anotar-envio`   | `id, nid`                    | nada más                                     | 404 si el niño no está                                                     |
 | `importar-lista` | `id, texto`                  | la vista previa (abajo)                      | 400 `lista`                                                                |
 | `importar-lista` | `id, texto, confirmar: true` | `agregados, repetidos, errores` (cantidades) | 400 `sin-nuevos`, 409 `cupo`                                               |
 

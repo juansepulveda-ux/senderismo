@@ -36,7 +36,7 @@ import {
   pantallas as pantallasChat
 } from './pantallas/chat.js';
 import { pantallas as pantallasDocumentos } from './pantallas/documentos.js';
-import { pantallas as pantallasEntrada } from './pantallas/entrada.js';
+import { ninoDeEnlace, pantallas as pantallasEntrada } from './pantallas/entrada.js';
 import { guardarAlEsconder, pantallas as pantallasFicha, soltarFichas } from './pantallas/ficha.js';
 import { pantallas as pantallasHijo } from './pantallas/hijo.js';
 import { pantallas as pantallasMapa } from './pantallas/mapa.js';
@@ -48,6 +48,8 @@ export const enlace = decodeURIComponent(location.pathname.match(/^\/s\/([^/]+)\
 const raiz = document.getElementById('app');
 const INGRESO = '/entrar';
 const INICIO = '#/ahora';
+/** El enlace personal de un niño: pide el RUT y va directo a su ficha. */
+const FIRMAR = '/firmar/:codigo';
 const PANTALLAS = {
   ...pantallasEntrada,
   ...pantallasAhora,
@@ -157,9 +159,9 @@ async function partir() {
       }
     },
     /** Entra con un RUT. Si el servidor no lo acepta, lanza su error. */
-    async entrar(rut) {
+    async entrar(rut, codigo) {
       await saliendo;
-      await enviar('entrar', { rut });
+      await enviar('entrar', { rut, ...(codigo && { codigo }) });
       // La sesión nueva reemplaza a la de otra semana: sus datos no se quedan en el teléfono.
       borrarOtros('familia-', `familia-${enlace}`);
       const { memoria } = app;
@@ -252,13 +254,22 @@ async function partir() {
     const ruta = app.rutas?.actual();
     if (!ruta || !app.cola) return;
     const { definicion } = ruta;
-    const libre = ruta.patron === INGRESO;
+    const personal = ruta.patron === FIRMAR;
+    const libre = personal || ruta.patron === INGRESO;
     if (!libre && !dentro) {
       app.memoria.despues ??= pedida();
       app.rutas.ir(INGRESO, { reemplazar: true });
       return;
     }
-    if (libre && dentro && !app.memoria.entrando) {
+    if (personal && dentro && !app.memoria.entrando) {
+      const nid = ninoDeEnlace(ruta.params.codigo);
+      if (!app.estado && !error) calcular();
+      // Ya entró en este teléfono y es su hijo o hija: directo a la ficha.
+      if (app.estado?.hijos.some(h => h.id === nid)) {
+        app.rutas.ir(`#/ficha/${nid}`, { reemplazar: true });
+        return;
+      }
+    } else if (libre && dentro && !app.memoria.entrando) {
       app.rutas.ir(INICIO, { reemplazar: true });
       return;
     }

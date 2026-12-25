@@ -206,7 +206,7 @@ test('incidente: la app propone lo que sabe, se guarda a medias y se firma compl
   assert.equal(i.faltan, r.faltan.length);
   assert.deepEqual(
     [i.datos.guia, i.datos.lugar, i.datos.region, i.datos.afectadosNinos, i.datos.afectadosGuias],
-    ['Camila Rivas', 'Cerro Las Varas', 'Metropolitana', 1, 0]
+    ['Camila Rivas', 'Morro las Papas', 'Metropolitana', 1, 0]
   );
   // El servidor pone los datos del niño, no el teléfono.
   assert.deepEqual(i.datos.personas, [

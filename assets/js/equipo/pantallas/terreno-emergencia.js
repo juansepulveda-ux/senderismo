@@ -705,7 +705,8 @@ function vistaProtocolo(app, clave) {
         tarjeta({
           titulo: `Vías de evacuación, ${vias.titulo}`,
           medida: 'title-lg',
-          contenido: html`<ul class="flex flex-col gap-gutter-md">
+          contenido: html`${vias.falta && nota({ icono: 'warning', tono: 'atencion', texto: vias.falta })}
+            <ul class="flex flex-col gap-gutter-md">
               ${vias.puntos.map(
                 v =>
                   html`<li class="flex flex-col">
