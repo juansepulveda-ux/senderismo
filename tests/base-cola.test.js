@@ -557,6 +557,40 @@ test('GPS: lotes de 300, con el mismo op y los mismos puntos si se repite', asyn
   assert.equal(cola.estado().puntos, 0);
 });
 
+test('GPS: sale cada tantos minutos, junto con lo que se marque, y seguido en una emergencia', async () => {
+  let cada = 5 * 60_000;
+  const { servidor, cola, entorno } = await preparar({ cola: { cadenciaGps: () => cada } });
+  const envios = () => servidor.aplicadas.filter(a => a.accion === 'gps').length;
+  const punto = t => cola.agregarPunto([t, -33.35, -70.47, 8, 1200, 74]);
+  await punto(1);
+  await entorno.pasan(100);
+  assert.equal(envios(), 1, 'el primero no espera');
+  for (let i = 2; i < 10; i++) {
+    await punto(i);
+    await entorno.pasan(15_000);
+  }
+  assert.equal(envios(), 1);
+  await cola.encolar('conteo', { n: 13 });
+  await respirar();
+  assert.equal(envios(), 2, 'el conteo se lleva los puntos que esperaban');
+  await punto(10);
+  await entorno.pasan(1000);
+  assert.equal(envios(), 2);
+  cada = 20_000;
+  await punto(11);
+  await entorno.pasan(20_000);
+  assert.equal(envios(), 3, 'con una emergencia no se espera el turno anterior');
+  cada = 5 * 60_000;
+  await punto(12);
+  await cola.enviarPuntos();
+  await respirar();
+  assert.equal(envios(), 4, '«Enviar ahora»');
+  assert.deepEqual(
+    servidor.aplicadas.filter(a => a.accion === 'gps').flatMap(a => a.puntos.map(p => p[0])),
+    Array.from({ length: 12 }, (_, i) => i + 1)
+  );
+});
+
 test('GPS: sale después de «salida» y antes de «llegada»', async () => {
   const { servidor, cola, entorno } = await preparar();
   servidor.antes = () => {

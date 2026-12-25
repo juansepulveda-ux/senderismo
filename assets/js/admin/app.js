@@ -228,9 +228,13 @@ escuchar(
 );
 sondeo = consulta(cargarVivo, {
   ritmo: () =>
-    app.vivo?.emergencias?.length || (app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen)
+    app.vivo?.emergencias?.length
       ? 'rapido'
-      : 'lento',
+      : app.rutas.actual()?.patron === '/inicio' && app.vivo?.resumen
+        ? 'medio'
+        : 'lento',
+  // Base mira esta pantalla mientras el grupo anda en el cerro: una emergencia no puede tardar.
+  tiempos: { rapido: 10_000, medio: 15_000, lento: 60_000 },
   alFallar(falla) {
     if (!app.vivo) app.error = falla;
     dibujar();

@@ -152,7 +152,7 @@ igual que uno que sí está: la pantalla no puede decir «no existe».
       lugar: 'Morro las Papas', nid: null, creadoEn: '…', por: 'Camila Rivas' }
   ],
   yoDocs: { … },
-  ajustes: { base: { nombre, telefono, radio }, correoResguardo, telefonos: [ … ], lugares: [ … ], vientoFuerte },
+  ajustes: { base: { nombre, telefono, radio }, correoResguardo, telefonos: [ … ], lugares: [ … ], vientoFuerte, ubicacionCada },
   programa: [
     { id: 'prevencion-y-riesgos', sigla: 'PPMR', titulo: 'Plan de prevención y manejo de riesgos',
       version: 'PPMR-SEN2026.VerA', url: '/assets/docs/….pdf', paginas: ['/assets/docs/…-1.webp'],
@@ -551,6 +551,8 @@ apaga solo la propia. 403 `solo-jefe`; 409 `sin-decision`, `sin-ruta`, `ruta-cer
 - 403 `no-transmite` («Ahora transmite Pedro.»), `ruta-cerrada`, `solo-lectura`: apágalo también y
   muestra el mensaje. 400 `puntos`.
 - Las pantallas se enteran como máximo una vez cada 15 segundos.
+- El teléfono junta los puntos y los manda cada `ajustes.ubicacionCada` minutos (Ajustes: 1, 5, 10, 15 o
+  30; al principio, 5), junto con cualquier otra acción, y cada 20 segundos con una emergencia abierta.
 - Con el día ya firmado se guardan aparte: `atrasados: true`.
 
 En la app: primero `ruta` con `salida`, después `transmitir`, y recién ahí los puntos.

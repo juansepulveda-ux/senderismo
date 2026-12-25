@@ -27,7 +27,8 @@ import {
   lineaFamilia,
   lugarReal,
   sinSenal,
-  suspendida
+  suspendida,
+  umbralSenal
 } from '../../comun/jornada.js';
 import {
   SUAVE,
@@ -315,7 +316,7 @@ function ponerMapa(app, raiz) {
         referencias: [conPunto('inicio', parteDe), conPunto('destino', llegaA)].filter(Boolean)
       })
     };
-  const senal = sinSenal(vivo.ultimo, ahoraDe(app));
+  const senal = sinSenal(vivo.ultimo, ahoraDe(app), umbralSenal(vivo.cada));
   const visto = `${app.vivo.rev}|${vivo.ultimo?.t}|${senal?.desde}|${dia.ruta.bajada}`;
   if (app.memoria.mapa.visto === visto) return;
   app.memoria.mapa.visto = visto;
@@ -592,7 +593,7 @@ function vista(app) {
   if (!plan || !resumen) return sinJornadaHoy(app);
 
   const ahora = ahoraDe(app);
-  const senal = enRuta(plan, dia) ? sinSenal(vivo?.ultimo, ahora) : null;
+  const senal = enRuta(plan, dia) ? sinSenal(vivo?.ultimo, ahora, umbralSenal(vivo?.cada)) : null;
   const datos = { plan, dia, senal };
   const { clave, texto } = resumen.fase;
   return html`${cabeza({

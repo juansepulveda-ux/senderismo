@@ -15,16 +15,18 @@ import {
   portada,
   salir
 } from '../lib/acceso-familia.js';
+import { ajustesDe } from '../lib/ajustes.js';
+import { leerVarios } from '../lib/almacen.js';
 import { notificar } from '../lib/avisar.js';
 import { agregarMensaje, agregarPrivado, marcarLeido, mensajeParaFamilia } from '../lib/chat.js';
 import { leerDocumento } from '../lib/documentos.js';
 import { clavesEstado, estadoFamilia } from '../lib/estado-familia.js';
 import {
+  actividadDe,
   descartarCorreccion,
   fichaParaFamilia,
   firmarFicha,
-  guardarPaso,
-  leerFicha
+  guardarPaso
 } from '../lib/fichas.js';
 import {
   AppError,
@@ -34,6 +36,7 @@ import {
   leerCuerpo,
   responder
 } from '../lib/http.js';
+import { k } from '../lib/redis.js';
 
 // ---- Leer ----------------------------------------------------------------------------------------
 
@@ -52,11 +55,21 @@ const VISTAS = {
   async ficha({ req, s, query }) {
     const familia = await exigirFamilia(req, s);
     const nino = hijoDe(familia, query.nid);
+    const [ficha, ajustes, equipo] = await leerVarios([
+      k('ficha', familia.sid, nino.id),
+      k('ajustes'),
+      k('equipo')
+    ]);
+    const actividad = actividadDe({
+      semana: familia.semana,
+      ajustes: ajustesDe(ajustes),
+      personas: equipo?.personas
+    });
     return {
       nid: nino.id,
-      ...fichaParaFamilia(await leerFicha(familia.sid, nino.id), nino, {
-        apoderadoId: apoderadoDe(familia, nino.id)
-      })
+      ...fichaParaFamilia(ficha, nino, { apoderadoId: apoderadoDe(familia, nino.id) }),
+      // El RUT del guía queda en el documento firmado, no se le muestra a la familia.
+      actividad: { ...actividad, guia: { nombre: actividad.guia.nombre } }
     };
   }
 };

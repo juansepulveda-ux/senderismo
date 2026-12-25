@@ -41,6 +41,12 @@ function tarjetaDia(d, estado) {
       ${lugar} · ${d.inicio} a ${d.termino}
     </p>
     ${
+      d.direccion &&
+      html`<p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+        ${d.direccion}
+      </p>`
+    }
+    ${
       suspendida &&
       html`<p class="font-body text-body-md text-attention font-semibold text-pretty">
         Hoy no salieron al cerro. La jornada es en el muro.
@@ -72,7 +78,7 @@ function tarjetaDia(d, estado) {
       d.mapa &&
       d.estado !== 'terminado' &&
       boton({
-        texto: 'Cómo llegar',
+        texto: d.tipo === 'muro' ? 'Cómo llegar' : 'Cómo llegar al encuentro',
         icono: 'location_on',
         tipo: 'secundario',
         href: d.mapa,

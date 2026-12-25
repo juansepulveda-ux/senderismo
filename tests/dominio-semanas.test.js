@@ -284,7 +284,7 @@ test('ajustes: valores de fábrica, y la clave del ERP nunca sale', async () => 
   assert.equal(a.tiempo.vientoFuerte, 40);
   assert.deepEqual(
     a.lugares.map(l => l.id),
-    ['mall-sport', 'morro-las-papas', 'jurassic']
+    ['mall-sport', 'morro-las-papas', 'cerro-las-varas', 'jurassic']
   );
   assert.ok(a.lugares.every(l => Number.isFinite(l.lat) && Number.isFinite(l.lon)));
   assert.equal(a.erp.conectado, false);
@@ -328,10 +328,19 @@ test('ajustes: cada sección se revisa y no pisa a las demás', async () => {
   assert.ok(a.contactos.whatsapp);
   await falla(guardarAjustes('tiempo', { vientoFuerte: 0 }, ADMIN), 'viento', 400);
   await falla(guardarAjustes('constructor', {}, ADMIN), 'seccion', 400);
+  assert.equal(a.ubicacion.cada, 5);
+  await guardarAjustes('ubicacion', { cada: 30 }, ADMIN);
+  assert.equal((await leerAjustes()).ubicacion.cada, 30);
+  await falla(guardarAjustes('ubicacion', { cada: 0 }, ADMIN), 'cada', 400);
   // Un lugar nuevo llega sin id: sale de su nombre.
   const nuevo = { nombre: 'Cerro Prueba', tipo: 'cerro', encuentro: 'Muro Mall Sport' };
   await guardarAjustes('lugares', [...a.lugares, nuevo], ADMIN);
   assert.equal((await leerAjustes()).lugares.at(-1).id, 'cerro-prueba');
+  // Un lugar del programa que se agregó después aparece igual, sin tocar los guardados.
+  await cambiar(k('ajustes'), d => {
+    d.lugares = d.lugares.filter(l => l.id !== 'cerro-las-varas');
+  });
+  assert.equal((await leerAjustes()).lugares.at(-1).id, 'cerro-las-varas');
   await falla(guardarAjustes('lugares', [a.lugares[0]], ADMIN), 'lugar', 400);
   await falla(
     guardarAjustes(

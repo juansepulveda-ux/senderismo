@@ -27,10 +27,11 @@ import {
   tema
 } from '../base/ui.js';
 import { escuchar, html, montar } from '../base/vista.js';
+import { emergenciasAbiertas } from '../comun/emergencias.js';
 import { fechaDe, fechaLarga, horaDe } from '../comun/fechas.js';
 import { locales as localesJornada, pantallas as pantallasJornada } from './pantallas/jornada.js';
 import { locales as localesResto, pantallas as pantallasResto } from './pantallas/resto.js';
-import { verEmergencia } from './pantallas/terreno-comun.js';
+import { ESPERA_AVISO, verEmergencia } from './pantallas/terreno-comun.js';
 import { locales as localesTerreno, pantallas as pantallasTerreno } from './pantallas/terreno.js';
 import { crearUbicacion } from './ubicacion.js';
 
@@ -78,6 +79,7 @@ const app = {
     dibujar();
     // Con la conexión lenta no pasa nada más que avise: así «se envía después» aparece a tiempo.
     setTimeout(dibujar, 5_000);
+    if (accion === 'emergencia') setTimeout(dibujar, ESPERA_AVISO + 100);
     return hecho;
   },
   /**
@@ -329,9 +331,14 @@ app.cola = await crearCola({
   nombre: 'equipo',
   guardado,
   quien: () => yo?.id ?? null,
+  // La ubicación sale cada tantos minutos (Ajustes); con una emergencia abierta, cada 20 segundos.
+  cadenciaGps: () =>
+    emergenciasAbiertas(app.estado?.dia?.emergencias).length
+      ? 20_000
+      : (app.estado?.ajustes?.ubicacionCada ?? 1) * 60_000,
   alEnviar(item, respuesta) {
     app.ubicacion?.alResponder(item, respuesta);
-    // Los puntos salen cada 15 segundos: el estado llega con la consulta normal.
+    // Los puntos salen solos cada cierto rato: el estado llega con la consulta normal.
     if (item.accion !== 'gps') sondeo?.ya();
     if (item.accion === 'tomar-jefatura' && respuesta?.tarde)
       avisar('Otra persona tomó la jefatura después que tú: sigue a cargo ella.', {
@@ -377,7 +384,14 @@ const textoFalla = falla =>
 
 const enRuta = () => app.estado?.dia?.fase === 'ruta';
 sondeo = consulta(cargar, {
-  ritmo: () => (enRuta() || app.rutas.actual()?.definicion.pestana === 'chat' ? 'rapido' : 'lento'),
+  // Cada consulta cuesta. Las emergencias llegan además como aviso al teléfono.
+  ritmo() {
+    const ruta = app.rutas.actual();
+    if (emergenciasAbiertas(app.estado?.dia?.emergencias).length) return 'rapido';
+    if (ruta?.definicion.pestana === 'chat' || ruta?.camino === '/ruta/conteo') return 'rapido';
+    return enRuta() ? 'medio' : 'lento';
+  },
+  tiempos: { rapido: 10_000, medio: 25_000, lento: 60_000 },
   alFallar(falla) {
     error = falla;
     dibujar();

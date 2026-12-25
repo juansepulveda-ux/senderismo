@@ -88,12 +88,12 @@ test('lo que cambia solo con el reloj también llega, sin que nadie haya escrito
   assert.equal(uno.dia.sinSenal, null);
   p.reloj(`${MIERCOLES}T12:03:00Z`);
   assert.equal((await estado({ rev: uno.rev })).igual, true);
-  p.reloj(`${MIERCOLES}T12:06:00Z`);
+  p.reloj(`${MIERCOLES}T12:11:00Z`);
   const dos = await estado({ rev: uno.rev });
-  assert.deepEqual(dos.dia.sinSenal, { desde: `${MIERCOLES}T12:00:30.000Z`, minutos: 5 });
+  assert.deepEqual(dos.dia.sinSenal, { desde: `${MIERCOLES}T12:00:30.000Z`, minutos: 10 });
   assert.equal(Math.floor(dos.rev), Math.floor(uno.rev), 'el contador es el mismo');
   // Otro minuto sin señal no obliga a bajar todo de nuevo.
-  p.reloj(`${MIERCOLES}T12:07:00Z`);
+  p.reloj(`${MIERCOLES}T12:12:00Z`);
   assert.equal((await estado({ rev: dos.rev })).igual, true);
   // Y al otro día, el día es otro.
   p.reloj('2027-01-14T11:00:00Z');
@@ -254,6 +254,11 @@ test('la ficha completa, paso a paso, con borrador, firma y corrección', async 
     parcial: true
   });
   assert.equal(medio.estado, 200);
+  // Lo que se acepta se lee antes de firmar. El RUT del guía no sale de acá.
+  assert.deepEqual(Object.keys(inicial.actividad.guia), ['nombre']);
+  const cerro = inicial.actividad.lugares.find(l => l.nombre === 'Morro las Papas');
+  assert.deepEqual([cerro.dias, cerro.encuentro], [[MIERCOLES], 'Muro Mall Sport']);
+  assert.match(cerro.direccion, /Las Condes 13451/);
   const borrador = (await ver(e.enlace, { ver: 'ficha', nid }, cookie)).cuerpo;
   assert.deepEqual(
     [borrador.estado, borrador.paso, borrador.datos.direccion],

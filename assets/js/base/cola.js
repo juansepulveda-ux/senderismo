@@ -8,13 +8,14 @@
 // - Sin señal o con el servidor caído, espera cada vez más y no pierde nada.
 // - Si la app responde que no (4xx), la acción pasa a «rechazadas» con el motivo, a la vista.
 // - 401: la cola se detiene completa y sigue al volver a entrar. Lo de otra persona no se envía.
-// - Los puntos de GPS van aparte, por lotes, y no estorban a las demás acciones.
+// - Los puntos de GPS van aparte, por lotes cada `cadenciaGps()` milisegundos, y no estorban a las
+//   demás acciones. Cada acción que se envía se lleva también los puntos que esperaban.
 import { enviar as enviarAlServidor, mensajeDe } from './api.js';
 import { guardadoEnMemoria } from './guardado.js';
 
 const ESPERAS = [2_000, 4_000, 8_000, 15_000, 30_000, 60_000];
 const LOTE_GPS = 300; // máximo que acepta el servidor por envío
-const CADENCIA_GPS = 15_000;
+const CADENCIA_GPS = 30_000;
 const DIA = 86_400_000;
 
 /** Identificador único de una acción: 24 letras y números. */
@@ -95,6 +96,7 @@ export async function crearCola({
   alRechazarPuntos,
   alSinSesion,
   comprobar,
+  cadenciaGps = () => CADENCIA_GPS,
   entorno: propio
 } = {}) {
   const entorno = { ...entornoNavegador(nombre), ...propio };
@@ -110,6 +112,7 @@ export async function crearCola({
   let reloj = null;
   let relojGps = null;
   let ultimoGps = 0;
+  let salenGps = 0; // cuándo le toca al próximo lote
   let corriendo = null;
   let repetir = false;
   let cortar = null; // AbortController del envío en curso
@@ -529,21 +532,27 @@ export async function crearCola({
       return { op, cuando: valor.cuando };
     },
 
-    /** Suma un punto [t, lat, lon, precisión, altura, batería]. Se envían juntos cada 15 segundos. */
+    /** Suma un punto [t, lat, lon, precisión, altura, batería]. Se envían juntos, por lotes. */
     async agregarPunto(punto) {
       const de = quien();
       if (!de) return;
       await guardado.agregar('gps', { p: punto, de, en: entorno.ahora() });
       puntos++;
       emitir();
-      if (relojGps) return;
-      const falta = Math.max(0, ultimoGps + CADENCIA_GPS - entorno.ahora());
+      const tocan = Math.max(entorno.ahora(), ultimoGps + cadenciaGps());
+      // Si ahora hay que mandar más seguido (una emergencia), no se espera el turno anterior.
+      if (relojGps && tocan >= salenGps) return;
+      entorno.quitar(relojGps);
+      salenGps = tocan;
       relojGps = entorno.poner(() => {
         relojGps = null;
         // Si se está esperando señal, los puntos salen con el próximo intento.
         if (!reloj) procesar();
-      }, falta);
+      }, tocan - entorno.ahora());
     },
+
+    /** Manda ahora los puntos que estaban esperando su turno. */
+    enviarPuntos: () => procesar(),
 
     /** Vuelve a poner una rechazada al final de la cola, con su mismo op y su hora original. */
     async reintentar(op) {

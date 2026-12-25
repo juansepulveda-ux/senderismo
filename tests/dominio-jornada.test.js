@@ -19,6 +19,7 @@ import {
   requisitosSalida,
   siguientePaso,
   sinSenal,
+  umbralSenal,
   textoDecision,
   textoEntrega,
   textoHito
@@ -361,6 +362,8 @@ test('hora estimada, avisos a Base, señal perdida y cierre', () => {
   );
   assert.equal(avisosBase(plan(), dia(ruta({ salida: iso('09:02') }))).falta, 'Cumbre');
   assert.equal(sinSenal({ t: H('10:00').getTime() }, H('10:04')), null);
+  // Si el teléfono manda cada tanto, el silencio entre un envío y otro es normal.
+  assert.deepEqual([1, 5, 30].map(umbralSenal), [5, 10, 35]);
   assert.deepEqual(sinSenal({ t: iso('10:00') }, H('10:07')), { desde: iso('10:00'), minutos: 7 });
   assert.equal(sinSenal(null, H('10:07')), null);
 

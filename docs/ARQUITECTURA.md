@@ -173,7 +173,10 @@ Las familias de una semana `proxima` pueden llenar la ficha y ver la semana.
 La familia entra con el RUT del niño **o** con el de cualquiera de sus apoderados registrados. Si ese
 RUT corresponde a hermanos de la misma semana, ve a todos.
 
-### 5.3 Ficha (la llena la familia, 4 pasos)
+### 5.3 Ficha (la llena la familia, 5 pasos en pantalla)
+
+Los pasos 4 y 5 de la pantalla (los riesgos de las salidas, y las autorizaciones con la firma) son un
+mismo paso 4 guardado: `riesgos`.
 
 ```js
 { v, paso: 1..4, estado: 'pendiente'|'borrador'|'firmada', docId, firmadaEn, firmadaPor,
@@ -303,7 +306,7 @@ no viene, o si el reloj del teléfono está adelantado, usa la hora actual. La r
   vivo: { ultimo: {...}, puntos: [[lat,lon,t],...], transmite },
   incidentes: [{ id, titulo, gravedad, estado: 'abierto'|'completo', vence, faltan: n }],
   documentos: [resumen…],
-  ajustes: { base: {nombre, telefono, radio}, correoResguardo, telefonos: [...], lugares: [...], vientoFuerte },
+  ajustes: { base: {nombre, telefono, radio}, correoResguardo, telefonos: [...], lugares: [...], vientoFuerte, ubicacionCada },
   yoDocs: { evaluacion: {porcentaje, aprobada, en}, certificados: [{ tipo, vence, dias }], revision: { hecha, fecha } } }
 ```
 

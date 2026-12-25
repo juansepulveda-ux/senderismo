@@ -392,7 +392,7 @@ export const PROTOCOLOS = [
 // necesita señal, por eso los puntos van escritos. El plan no trae vías para el Muro Mall Sport. `falta`
 // dice que no están y qué hacer.
 export const VIAS_EVACUACION = {
-  // El plan vigente (PRE 3.11) describe las del cerro Las Varas, que es otro. No se inventan: hasta que
+  // El plan vigente (PRE 3.11) describe solo las del cerro Las Varas. No se inventan: hasta que
   // el plan se actualice, la app lo dice.
   'morro-las-papas': {
     titulo: 'Morro las Papas',
@@ -402,6 +402,27 @@ export const VIAS_EVACUACION = {
     puntos: [],
     encuentro: null,
     fuente: null
+  },
+  'cerro-las-varas': {
+    titulo: 'Cerro Las Varas',
+    comuna: 'Las Condes',
+    puntos: [
+      {
+        titulo: 'Salida',
+        texto: 'Por el mismo sendero principal, que baja hacia la zona urbana.'
+      },
+      {
+        titulo: 'Acceso',
+        texto: 'Av. La Plaza 500, esquina San Carlos de Apoquindo.'
+      },
+      {
+        titulo: 'Zona segura',
+        texto:
+          'Áreas despejadas hacia Av. La Plaza o Camino Las Flores, lejos de la ladera, según indique la autoridad.'
+      }
+    ],
+    encuentro: 'https://maps.app.goo.gl/rrixz9zeBRFDxifA8',
+    fuente: 'PRE 3.11'
   },
   jurassic: {
     titulo: 'Jurassic',

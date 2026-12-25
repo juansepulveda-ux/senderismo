@@ -196,7 +196,7 @@ test('los pasos que inventó la maqueta no están', () => {
 
 test('cada lugar de cerro tiene vías de evacuación con su fuente, o dice que faltan', () => {
   const cerros = programa.LUGARES.filter(l => l.tipo === 'cerro');
-  assert.equal(cerros.length, 2);
+  assert.equal(cerros.length, 3);
   for (const l of cerros) {
     const vias = protocolos.viasEvacuacion(l.id);
     // Las del Morro no están en el plan vigente: se dice, y no se inventa ninguna.

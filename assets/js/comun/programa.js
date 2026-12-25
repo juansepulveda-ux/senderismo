@@ -11,7 +11,7 @@ export const LUGARES = [
     comuna: 'Las Condes',
     direccion: 'Av. Las Condes 13451, local AC01',
     encuentro: 'Muro Mall Sport',
-    mapa: null
+    mapa: 'https://maps.google.com/maps?q=Mall+Sport,+Av.+Las+Condes+13451,+Las+Condes'
   },
   {
     id: 'morro-las-papas',
@@ -21,6 +21,17 @@ export const LUGARES = [
     direccion: 'Parque Natural La Plaza Sur',
     encuentro: 'Muro Mall Sport',
     mapa: 'https://maps.google.com/maps?q=Parque+Natural+La+Plaza+Sur'
+  },
+  // El miércoles se va a uno de los dos cerros. Las Varas es el de los planes de 2026: su acceso y el
+  // enlace de encuentro son los del PRE 3.11.
+  {
+    id: 'cerro-las-varas',
+    nombre: 'Cerro Las Varas',
+    tipo: 'cerro',
+    comuna: 'Las Condes',
+    direccion: 'Av. La Plaza 500, San Carlos de Apoquindo',
+    encuentro: 'Muro Mall Sport',
+    mapa: 'https://maps.app.goo.gl/rrixz9zeBRFDxifA8'
   },
   {
     id: 'jurassic',
@@ -41,6 +52,12 @@ export function lugar(id) {
 // sector de escalada, y así hay que nombrarlo en la pantalla y en los avisos.
 export const NOMBRES_HITOS = {
   'morro-las-papas': {
+    salida: 'Salida al cerro',
+    cumbre: 'Cumbre',
+    bajada: 'Bajada',
+    llegada: 'Llegada a Mall Sport'
+  },
+  'cerro-las-varas': {
     salida: 'Salida al cerro',
     cumbre: 'Cumbre',
     bajada: 'Bajada',

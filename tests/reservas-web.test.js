@@ -426,6 +426,8 @@ describe('en pantalla', { skip: navegador ? false : 'Playwright no está instala
     await guardarPaso(e.sid, nid, 2, SALUD, familia);
     await guardarPaso(e.sid, nid, 3, RETIRO, familia);
     await f.goto(`${servidor.url}/s/${e.enlace}#/ficha/${nid}/4`);
+    await f.locator('input[name=acepta]').check();
+    await f.getByRole('button', { name: 'Seguir' }).click();
     await f.getByText('No tienes que firmar de nuevo').waitFor();
     assert.equal(await f.locator('canvas').count(), 0);
     await foto(f, 'familia-paso4');
@@ -436,7 +438,7 @@ describe('en pantalla', { skip: navegador ? false : 'Playwright no está instala
     await f.getByText('Como confirmas tú, firma acá').waitFor();
     await campoRut.fill(rut(12000001));
     await f.locator('canvas').waitFor({ state: 'detached' });
-    for (const c of ['acepta', 'ubicacion']) await f.locator(`input[name=${c}]`).check();
+    await f.locator('input[name=ubicacion]').check();
     await f.getByRole('button', { name: 'Confirmar y enviar' }).click();
     await f.getByText('Ficha confirmada y enviada').waitFor();
     assert.equal((await leer(k('ficha', e.sid, nid))).estado, 'firmada');

@@ -125,7 +125,7 @@ señal). Por eso basta con consultar cada 10 o 45 segundos con `consulta()`.
   emergencias: [],                  // las abiertas: { id, fecha, en, tipo, nid, nota, lat, lon, porNombre }
   incidentes: [/* como en ver=documentos */],           // de la semana, y los que quedaron abiertos de antes
   documentos: [/* resúmenes de los firmados hoy, sin las fichas */],
-  ajustes: { base, correoResguardo, telefonos, lugares, vientoFuerte },   // igual que en api/equipo
+  ajustes: { base, correoResguardo, telefonos, lugares, vientoFuerte, ubicacionCada },   // igual que en api/equipo
   avisosClave: 'BBJw…'              // para activarAvisos()
 }
 ```
@@ -428,6 +428,7 @@ firmada). Los tipos, los estados y los motivos de baja, con sus textos, están e
     plantilla: [/* cinco días */],
     llevar: { cerro: ['Agua: 2 litros o más'], muro: ['Agua: 1 litro o más'] },
     tiempo: { vientoFuerte: 40, contacto: '' },
+    ubicacion: { cada: 5 }, // minutos entre un envío y otro: 1, 5, 10, 15 o 30
     semana: { chat: { soloEquipo: true, fotos: true }, avisos: { asistencia: true, … } },   // para semanas nuevas
     seguro: 'Seguro de accidentes personales…',
     documentos: [/* como «programa» en ver=documentos */],

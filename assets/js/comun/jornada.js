@@ -702,8 +702,15 @@ function tramosRuta(plan, dia, horaActual, terminada) {
   ];
 }
 
+// Cada cuántos minutos manda su ubicación el teléfono del jefe. Se elige en Ajustes.
+export const CADA_UBICACION = [1, 5, 10, 15, 30];
+export const UBICACION_NORMAL = 5;
+// Desde cuántos minutos sin un punto nuevo se dice que no hay señal.
+export const umbralSenal = (cada = 1) => cada + (cada > 1 ? 5 : 4);
+
 // Cuánto lleva sin llegar un punto nuevo del teléfono del jefe. ultimo: { t } del último punto.
 // null si hay señal, si nunca hubo un punto o si nadie transmite.
+// umbral: umbralSenal(cada), porque entre un envío y otro el silencio es normal.
 export function sinSenal(ultimo, ahora = new Date(), umbral = 5) {
   const t = new Date(ultimo?.t ?? NaN).getTime();
   if (Number.isNaN(t)) return null;

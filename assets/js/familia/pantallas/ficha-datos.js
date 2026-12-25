@@ -57,7 +57,7 @@ export async function cargarFicha(app, nid) {
     sucias: new Set(),
     errores: {},
     riesgos: null,
-    tocada: false, // ya eligió algo del paso 4
+    tocada: false, // ya eligió algo de los pasos 4 y 5
     firma: null,
     op: nuevoOp(),
     version: { 1: 0, 2: 0, 3: 0 },
@@ -126,7 +126,7 @@ export async function guardarEnTelefono(app, f) {
 /** Algo cambió en un paso: al teléfono casi al tiro, al servidor cuando deja de escribir. */
 export function anotarCambio(app, f, paso) {
   f.op = nuevoOp();
-  if (paso === 4) f.tocada = true;
+  if (paso >= 4) f.tocada = true;
   else {
     f.sucias.add(paso);
     f.version[paso]++;
@@ -255,9 +255,10 @@ export function leerFormulario(f, paso, formulario) {
         )
       }))
     };
+  else if (paso === 4) f.riesgos = { ...f.riesgos, acepta: v.acepta === true };
   else
     f.riesgos = {
-      acepta: v.acepta === true,
+      ...f.riesgos,
       ubicacion: v.ubicacion === true,
       fotos: v.fotos === true,
       apoderado: v.apoderado ?? '',
@@ -325,10 +326,11 @@ export function revisar(f, paso, hoy) {
       vistos.add(rut);
       exigir(campo('telefono'), a.telefono && telefonoMalo(a.telefono), TELEFONO_MALO);
     }
+  } else if (paso === 4) {
+    exigir('acepta', !f.riesgos.acepta, 'Para seguir tienes que leer y aceptar los riesgos.');
   } else {
     const r = f.riesgos;
     const casilla = 'Para firmar tienes que marcar esta casilla.';
-    exigir('acepta', !r.acepta, casilla);
     exigir('ubicacion', !r.ubicacion, casilla);
     exigir('apoderado', letras(r.apoderado) < 2, 'Escribe tu nombre completo.');
     exigir('apoderadoRut', !esDocumento(r.apoderadoRut), RUT_MALO);
@@ -354,5 +356,7 @@ export function campoDeError(f, codigo) {
     };
   if (paso === '2' && PREGUNTAS.includes(campo) && !f.secciones[2][campo].si)
     return { paso: 2, campo: `${campo}.si` };
+  // Para el servidor, aceptar y firmar son un solo paso; en la pantalla son dos.
+  if (paso === '4') return { paso: campo === 'acepta' ? 4 : 5, campo };
   return { paso: Number(paso), campo };
 }

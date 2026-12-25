@@ -15,6 +15,7 @@ import {
 } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
 import { estadoConexion } from '../../base/api.js';
+import { emergenciasAbiertas } from '../../comun/emergencias.js';
 import { haceCuanto, horaDe } from '../../comun/fechas.js';
 import {
   esCerro,
@@ -24,7 +25,8 @@ import {
   sinSenal,
   suspendida,
   textoHito,
-  ultimaPausa
+  ultimaPausa,
+  umbralSenal
 } from '../../comun/jornada.js';
 import { enlaceLlamada } from '../../comun/telefonos.js';
 import {
@@ -132,6 +134,12 @@ const compartir = (texto, accion = 'compartir') =>
 const compartirClaro = (texto, accion = 'compartir') =>
   boton({ texto, icono: 'my_location', tipo: 'contraste', medida: 'ruta', ancho: true, accion });
 
+/** Cada cuánto les llega a los demás. En una emergencia no se espera. */
+const cadaCuanto = ({ estado, dia }) =>
+  emergenciasAbiertas(dia.emergencias).length || !(estado.ajustes.ubicacionCada > 1)
+    ? 'Les llega a todos cada menos de un minuto.'
+    : `Les llega a todos cada ${estado.ajustes.ubicacionCada} minutos, y al marcar algo.`;
+
 function bloqueUbicacion(app, c) {
   const { estado, esJefe, admin, dia } = c;
   const gps = app.ubicacion.estado();
@@ -192,7 +200,19 @@ function bloqueUbicacion(app, c) {
       detalle: gps.ultimo
         ? `Último punto ${haceCuanto(gps.ultimo.t, app.ahora())}`
         : 'Esperando el primer punto',
-      nivel
+      nivel,
+      accion: html`<div class="flex items-center justify-between gap-gutter-md">
+        <p class="flex-1 font-body text-body-sm text-dark-on-surface-variant text-pretty">
+          ${cadaCuanto(c)}
+        </p>
+        ${boton({
+          texto: 'Enviar ahora',
+          tipo: 'secundario',
+          medida: 'corto',
+          oscuro: true,
+          accion: 'enviar-ubicacion'
+        })}
+      </div>`
     });
   }
   // De acá en adelante, este teléfono no transmite.
@@ -206,7 +226,7 @@ function bloqueUbicacion(app, c) {
         : 'La comparte el teléfono de quien está a cargo. Si no puede, hazlo tú.',
       accion: relevo && compartirClaro(tomar)
     });
-  const muda = sinSenal(ultimo, app.ahora());
+  const muda = sinSenal(ultimo, app.ahora(), umbralSenal(estado.ajustes.ubicacionCada));
   if (transmite === app.yo.id && ultimo && !muda)
     return tarjetaUbicacion({
       nombre: 'phone_iphone',
@@ -301,7 +321,7 @@ export function cuidarMapa(app, raiz, { tema = 'oscuro', alto = 160 } = {}) {
     puntos,
     ultimo,
     planeado: 'referencia',
-    sinSenal: sinSenal(ultimo, app.ahora()),
+    sinSenal: sinSenal(ultimo, app.ahora(), umbralSenal(app.estado.ajustes.ubicacionCada)),
     sentido: dia.ruta.bajada ? 'bajando' : 'subiendo'
   });
 }
@@ -966,6 +986,11 @@ export const pantallaRuta = {
     },
     relevo: () => void pedirCompartir(app, { relevo: !contexto(app).esJefe }),
     dejar: () => void dejarDeCompartir(app),
+    async 'enviar-ubicacion'() {
+      await app.cola.enviarPuntos();
+      const { conectado } = estadoConexion();
+      avisar(conectado ? 'Ubicación enviada' : 'Sin señal: se envía apenas vuelva.');
+    },
     'ayuda-ubicacion': () => void abrirAyudaUbicacion(),
     oscurecer() {
       app.memoria.oscuro = true;

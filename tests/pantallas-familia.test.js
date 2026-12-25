@@ -220,11 +220,25 @@ describe('la app de las familias', { skip: motivo }, () => {
     await titulo(pagina, 'Quién retira');
     await seguir.click();
 
-    await titulo(pagina, 'Riesgos y firma');
+    // Los riesgos se leen completos, con las salidas, y se aceptan antes de llegar a la firma.
+    await titulo(pagina, 'Salidas y riesgos');
+    const lectura = await pagina.locator('main').innerText();
+    for (const texto of [
+      'Punto de encuentro: Camino Juan Pablo II',
+      'Punto de encuentro: Muro Mall Sport',
+      '500 UF',
+      'riesgos inherentes',
+      'autorizo primeros auxilios'
+    ])
+      assert.ok(lectura.includes(texto), texto);
+    await seguir.click();
+    await pagina.getByText('tienes que leer y aceptar').waitFor();
+    await pagina.locator('[name=acepta]').check();
+    await seguir.click();
+    await titulo(pagina, 'Autorizaciones y firma');
     const firmar = pagina.getByRole('button', { name: 'Firmar y enviar' });
     await firmar.click();
     await pagina.getByText('Falta tu firma').waitFor();
-    await pagina.locator('[name=acepta]').check();
     await pagina.locator('[name=ubicacion]').check();
     const cuadro = pagina.locator('canvas');
     await cuadro.scrollIntoViewIfNeeded();
@@ -249,7 +263,7 @@ describe('la app de las familias', { skip: motivo }, () => {
     await pagina.getByRole('link', { name: /^Salud/ }).click();
     await pagina.locator('[name=alergia]').fill('Frutos secos y maní');
     await pagina.getByRole('button', { name: 'Ir a firmar' }).click();
-    await titulo(pagina, 'Riesgos y firma');
+    await titulo(pagina, 'Salidas y riesgos');
     assert.equal(await pagina.locator('[name=acepta]').isChecked(), false);
     ficha = await pedir(pagina, consulta);
     assert.equal(ficha.corrigiendo, true);

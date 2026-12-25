@@ -16,9 +16,11 @@ import {
   nota,
   pares,
   progreso,
+  segmentos,
   tarjeta
 } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
+import { CADA_UBICACION } from '../../comun/jornada.js';
 import { TELEFONOS } from '../../comun/telefonos.js';
 import {
   abrirFormulario,
@@ -355,6 +357,30 @@ const abrirTiempo = app =>
     datos: d => ({ ...d, vientoFuerte: Number(d.vientoFuerte) })
   });
 
+const textoCada = cada => (cada === 1 ? 'Cada minuto' : `Cada ${cada} minutos`);
+
+const abrirUbicacion = app =>
+  abrirSeccion(app, {
+    seccion: 'ubicacion',
+    titulo: 'Ubicación del grupo',
+    leer: a => ({ cada: String(a.ubicacion.cada) }),
+    nombres: { cada: 'cada cuánto se actualiza' },
+    vista: d =>
+      html`${segmentos({
+        nombre: 'cada',
+        leyenda: 'Cada cuántos minutos se actualiza el mapa',
+        valor: d.cada,
+        opciones: CADA_UBICACION.map(n => ({ valor: String(n), texto: String(n) }))
+      })}
+      ${parrafo(
+        'Mientras más seguido, más usa la base de datos. El recorrido queda completo igual: el teléfono lo guarda y lo manda junto.'
+      )}
+      ${parrafo(
+        'Se manda al tiro al marcar una llegada, al contar a los niños y mientras haya una emergencia.'
+      )}`,
+    datos: d => ({ cada: Number(d.cada) })
+  });
+
 const lineas = texto =>
   texto
     .split('\n')
@@ -639,6 +665,11 @@ function vistaAjustes(app) {
       )
     })}
     ${caja({
+      titulo: 'Ubicación del grupo',
+      derecha: cambiar('ubicacion'),
+      contenido: pares([{ nombre: 'Se actualiza', valor: textoCada(a.ubicacion.cada) }])
+    })}
+    ${caja({
       titulo: 'Pronóstico del tiempo',
       derecha: cambiar('tiempo'),
       contenido: html`${pares([
@@ -832,6 +863,7 @@ const pantallaAjustes = {
       abrirTelefono(app, datos.indice === undefined ? null : Number(datos.indice)),
     lugar: ({ datos }) => abrirLugar(app, datos.id),
     tiempo: () => void abrirTiempo(app),
+    ubicacion: () => void abrirUbicacion(app),
     llevar: () => void abrirLlevar(app),
     seguro: () => void abrirSeguro(app),
     subir: ({ datos }) =>

@@ -11,7 +11,7 @@ import {
 } from '../base/api.js';
 import { apagarAvisos, renovarAvisos } from '../base/avisos.js';
 import { crearCola } from '../base/cola.js';
-import { sinSenal } from '../comun/jornada.js';
+import { sinSenal, umbralSenal } from '../comun/jornada.js';
 import { abrirGuardado, borrarOtros, pedirPersistencia } from '../base/guardado.js';
 import { registrarServicio } from '../base/instalar.js';
 import { crearRutas } from '../base/rutas.js';
@@ -62,7 +62,8 @@ const PANTALLAS = {
   ...pantallasAvisos
 };
 // Muchas familias leen con la app abierta: solo se pregunta seguido cuando algo está pasando.
-const TIEMPOS = { rapido: 20_000, lento: 60_000, quieto: 180_000 };
+// Cada consulta cuesta. El mapa cambia cada varios minutos y lo urgente llega como aviso al teléfono.
+const TIEMPOS = { rapido: 20_000, mapa: 45_000, lento: 90_000, quieto: 180_000 };
 
 if (enlace) {
   // El manifiesto lleva el enlace para que el ícono del teléfono abra esta semana. Tiene que estar
@@ -232,7 +233,10 @@ async function partir() {
   function conSenal(estado) {
     const { dia } = estado;
     if (!dia?.vivo?.activo) return estado;
-    return { ...estado, dia: { ...dia, sinSenal: sinSenal(dia.vivo.ultimo, app.ahora()) } };
+    return {
+      ...estado,
+      dia: { ...dia, sinSenal: sinSenal(dia.vivo.ultimo, app.ahora(), umbralSenal(dia.vivo.cada)) }
+    };
   }
 
   function calcular() {
@@ -391,7 +395,7 @@ async function partir() {
     const camino = app.rutas.actual()?.camino;
     if (!hayMovimiento()) return camino === '/chat' ? 'lento' : 'quieto';
     const enVivo = app.estado.dia.vivo && ['/ahora', '/mapa'].includes(camino);
-    return enVivo || camino === '/chat' ? 'rapido' : 'lento';
+    return camino === '/chat' ? 'rapido' : enVivo ? 'mapa' : 'lento';
   };
   sondeo = consulta(cargar, {
     ritmo,

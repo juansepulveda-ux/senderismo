@@ -54,7 +54,7 @@
 //     apoderadoRut },                                            // la firma va en doc.firma
 //     apoderados: [{ nombre, relacion, telefono, correo }],
 //     bloque: 'Semana 2', desde, hasta, actividad: 'Senderismo y escalada', horario: '09:00 a 16:30',
-//     lugares: [{ nombre, encuentro }], guia: { nombre, rut }, seguro: 'texto',
+//     lugares: [{ nombre, encuentro, direccion, dias: ['2027-01-06'] }], guia: { nombre, rut }, seguro: 'texto',
 //     textos: { acepta, ubicacion, fotos,                        // la frase de cada casilla
 //               version: VERSION_TEXTOS, inicio, puntos: [{ titulo, texto }], cierre, aceptacion } }
 //                                                              // RIESGOS de textos-legales.js
@@ -90,7 +90,7 @@
 import { GRUPOS_CHECKLIST, GRUPOS_SEGUIMIENTO, PUNTOS_CHECKLIST } from './checklist.js';
 import { MOTIVOS_BAJA, tipoEquipo } from './equipamiento-base.js';
 import { GRAVEDADES } from './registro.js';
-import { edad, esFecha, fechaDe, fechaLarga, horaDe, rangoFechas } from './fechas.js';
+import { edad, esFecha, fechaDe, fechaDia, fechaLarga, horaDe, rangoFechas } from './fechas.js';
 import { formatearRut, ocultarRut } from './rut.js';
 
 export const TIPOS_DOCUMENTO = {
@@ -646,10 +646,13 @@ function ficha(d, { dato, parrafo }, _, doc) {
         ...lista(d.lugares).map(l =>
           fila(
             nombreDe(l) || SIN,
-            '',
-            txt(objeto(l).encuentro)
-              ? `Punto de encuentro: ${txt(objeto(l).encuentro)}`
-              : 'Punto de encuentro sin registrar'
+            lista(objeto(l).dias).filter(esFecha).map(fechaDia).join(', '),
+            union([
+              txt(objeto(l).encuentro)
+                ? `Punto de encuentro: ${txt(objeto(l).encuentro)}`
+                : 'Punto de encuentro sin registrar',
+              txt(objeto(l).direccion)
+            ])
           )
         )
       ]),

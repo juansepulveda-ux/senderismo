@@ -125,7 +125,8 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
         "lugar": "Morro las Papas",
         "lugarId": "morro-las-papas",
         "encuentro": "Muro Mall Sport",
-        "mapa": null,
+        "direccion": "Av. Las Condes 13451, local AC01",
+        "mapa": "https://maps.google.com/maps?q=…",
         "inicio": "08:00",
         "termino": "16:30",
         "retiro": "16:00",
@@ -195,7 +196,8 @@ Todo lo que muestra la app. Se pide al abrir y cada pocos segundos mientras est�
       "salida": "2027-01-13T12:02:00.000Z",
       "eta": "11:00",
       "destino": "cumbre",
-      "lugarId": "morro-las-papas"
+      "lugarId": "morro-las-papas",
+      "cada": 5
     }
   },
   "chat": {
@@ -311,6 +313,25 @@ La ficha para llenarla. La primera vez viene con lo que ya se sabe de la inscrip
   "docId": null,
   "corrigiendo": false,
   "previo": null,
+  "actividad": {
+    "bloque": "Semana 2",
+    "desde": "2027-01-11",
+    "hasta": "2027-01-15",
+    "actividad": "Senderismo y escalada",
+    "horario": "08:30 a 16:00",
+    "lugares": [
+      {
+        "nombre": "Morro las Papas",
+        "encuentro": "Muro Mall Sport",
+        "actividad": "Senderismo",
+        "tipo": "cerro",
+        "direccion": "Av. Las Condes 13451, local AC01",
+        "dias": ["2027-01-13"]
+      }
+    ],
+    "guia": { "nombre": "Camila Rivas" },
+    "seguro": "Seguro de accidentes personales…"
+  },
   "datos": {
     "nombre": "Vicente Soto Pérez",
     "rut": "24123457-6",
@@ -352,6 +373,9 @@ La ficha para llenarla. La primera vez viene con lo que ya se sabe de la inscrip
   "porConfirmar": []
 }
 ```
+
+`actividad`: lo que se acepta, para leerlo antes de firmar: las salidas con su fecha, su encuentro y la
+dirección del encuentro.
 
 `previo`: `{ docId, en, nombre, rut, … }` si un apoderado ya firmó el documento de la reserva en la
 página web. Si confirma esa misma persona, `firmar-ficha` va con `firma: null`.

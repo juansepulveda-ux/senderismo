@@ -169,7 +169,7 @@ describe('administración en vivo', { skip: motivo }, () => {
       assert.equal(activar.estado, 200);
       // Sin tocar nada: llega con la consulta periódica.
       const panel = enInicio.locator('[data-clave^=emergencia-]');
-      await panel.waitFor({ timeout: 15_000 });
+      await panel.waitFor({ timeout: 20_000 });
       await panel.getByText('Emergencia: falta un niño').waitFor();
       await panel.getByText('Polera azul').waitFor();
       await panel.getByText('Martina Soto,').waitFor();

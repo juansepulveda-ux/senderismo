@@ -7,6 +7,8 @@
 
 const RADIO = 6371008.8;
 const ZONAS = ['morro-las-papas', 'jurassic'];
+// Un cerro que cabe en el mapa de otro usa el mismo terreno, pero no su cumbre ni su ruta.
+const TERRENO = { 'cerro-las-varas': 'morro-las-papas' };
 const ESCALA_MAX = 2;
 const LETRA = 'Inter, system-ui, -apple-system, sans-serif';
 
@@ -460,6 +462,12 @@ const cargadas = new Map();
 
 /** Capas de una zona, o `null` si el lugar no tiene mapa dibujado. */
 export function cargarZona(zona) {
+  if (Object.hasOwn(TERRENO, zona))
+    return cargarZona(TERRENO[zona]).then(capas => ({
+      ...capas,
+      referencias: capas.referencias.filter(r => r.tipo === 'inicio'),
+      ruta: []
+    }));
   if (!ZONAS.includes(zona)) return Promise.resolve(null);
   if (!cargadas.has(zona)) {
     const pedido = fetch(new URL(`../../mapas/${zona}.json`, import.meta.url))

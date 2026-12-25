@@ -1,11 +1,11 @@
-// Ficha de inscripción (A09 y A10): datos, salud, retiro y firma. Cuatro pasos cortos con borrador que
-// no se pierde. Firmar necesita señal, y se dice antes de que la persona lo intente.
+// Ficha de inscripción (A09 y A10): datos, salud, retiro, salidas y riesgos, y firma. Cinco pasos cortos
+// con borrador que no se pierde. La salud y la aceptación de riesgos son dos declaraciones distintas:
+// cada una tiene su paso, y la segunda se lee completa antes de aceptar. Firmar necesita señal, y se dice antes de que la persona lo intente.
 import { mensajeDe } from '../../base/api.js';
 import { nuevoOp } from '../../base/cola.js';
 import { activarFirma, cuadroFirma } from '../../base/firma-lienzo.js';
 import { icono } from '../../base/iconos.js';
 import {
-  abrirHoja,
   avisar,
   boton,
   campo,
@@ -17,13 +17,14 @@ import {
   fila,
   lista,
   nota,
+  pares,
   pasos,
   segmentos,
   tarjeta,
   vacio
 } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
-import { fechaDe } from '../../comun/fechas.js';
+import { fechaDe, fechaDia } from '../../comun/fechas.js';
 import { formatearRut } from '../../comun/rut.js';
 import { enLista } from '../../comun/semana.js';
 import {
@@ -50,13 +51,21 @@ import {
 
 export { soltarFichas } from './ficha-datos.js';
 
-const NOMBRES = { 1: 'Datos', 2: 'Salud', 3: 'Retiro y contactos', 4: 'Riesgos y firma' };
+const NOMBRES = {
+  1: 'Datos',
+  2: 'Salud',
+  3: 'Retiro y contactos',
+  4: 'Salidas y riesgos',
+  5: 'Firma'
+};
 const titulos = {
   1: corto => `Datos de ${corto}`,
   2: corto => `Salud de ${corto}`,
   3: corto => `Quién retira a ${corto}`,
-  4: () => 'Riesgos y firma'
+  4: () => 'Salidas y riesgos',
+  5: () => 'Autorizaciones y firma'
 };
+const PASOS = 5;
 const anotar = { 'data-al-escribir': 'anotar' };
 
 // --------------------------------------------------------------------------------------- paso 1
@@ -292,24 +301,70 @@ function paso3(f, hijo) {
 const parrafo = texto =>
   html`<p class="font-body text-body-md text-light-on-surface-variant text-pretty">${texto}</p>`;
 
-const textoCompleto = () =>
-  void abrirHoja({
-    titulo: RIESGOS.titulo,
-    contenido: html`<div class="flex flex-col gap-gutter-md">
-      ${parrafo(RIESGOS.inicio)}
-      ${RIESGOS.puntos.map(
-        p =>
-          html`<div class="flex flex-col gap-gutter-xs">
-            <h3 class="font-label text-label-lg text-light-on-surface">${p.titulo}</h3>
-            ${parrafo(p.texto)}
-          </div>`
+// La actividad que se acepta, como en la ficha oficial: fechas, lugares, encuentro, guía y seguro.
+function actividad(a) {
+  if (!a) return null;
+  return html`${tarjeta({
+    titulo: 'Las salidas de la semana',
+    medida: 'title-lg',
+    contenido: html`${pares([
+      { nombre: 'Actividad', valor: a.actividad },
+      { nombre: 'Horario', valor: a.horario },
+      { nombre: 'Guía', valor: a.guia.nombre },
+      { nombre: 'Seguro', valor: a.seguro }
+    ])}`
+  })}
+  ${a.lugares.map(l =>
+    tarjeta({
+      titulo: l.tipo === 'muro' ? l.nombre : `${l.actividad}, ${l.nombre}`,
+      medida: 'title-lg',
+      contenido: html`${parrafo(l.dias.map(fechaDia).join(', '))}
+      ${parrafo(
+        html`<strong class="text-light-on-surface">Punto de encuentro:</strong> ${l.encuentro}`
       )}
-      <p class="font-body text-body-md font-semibold text-light-on-surface text-pretty">
-        ${RIESGOS.aceptacion}
-      </p>
-      ${boton({ texto: 'Cerrar', tipo: 'secundario', extra: { 'data-cerrar': '' } })}
-    </div>`
+      ${l.direccion && parrafo(l.direccion)}`
+    })
+  )}`;
+}
+
+function paso4(f) {
+  const errores = f.errores[4] ?? {};
+  return html`${actividad(f.servidor.actividad)}
+  ${tarjeta({
+    titulo: 'En resumen',
+    medida: 'title-lg',
+    contenido: html`<ul
+      class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface"
+    >
+      ${RESUMEN_RIESGOS.map(t => html`<li class="text-pretty">${t}</li>`)}
+    </ul>`
+  })}
+  ${tarjeta({
+    titulo: RIESGOS.titulo,
+    medida: 'title-lg',
+    clase: '!gap-gutter-lg',
+    contenido: html`${parrafo(RIESGOS.inicio)}
+    ${RIESGOS.puntos.map(
+      p =>
+        html`<div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-label text-label-lg text-light-on-surface">${p.titulo}</h3>
+          ${parrafo(p.texto)}
+        </div>`
+    )}
+    ${casillaDe('acepta', f, errores)}`
+  })}`;
+}
+
+const casillaDe = (clave, f, errores) => {
+  const c = CASILLAS_FIRMA.find(x => x.clave === clave);
+  return casilla({
+    nombre: c.clave,
+    texto: c.obligatoria ? c.texto : `${c.texto} (Opcional)`,
+    marcada: f.riesgos[c.clave],
+    error: errores[c.clave],
+    accion: 'anotar'
   });
+};
 
 const firmaDeReserva = previo =>
   nota({
@@ -321,32 +376,14 @@ const firmaDeReserva = previo =>
       <a class="underline font-semibold" href="#/documento/${previo.docId}">Ver ese documento</a>`
   });
 
-function paso4(f, app) {
+function paso5(f, app) {
   const { previo } = f.servidor;
   const r = f.riesgos;
-  const errores = f.errores[4] ?? {};
+  const errores = f.errores[5] ?? {};
   return html`${tarjeta({
-    titulo: 'Lo que estás aceptando',
-    medida: 'title-lg',
-    contenido: html`${RESUMEN_RIESGOS.map(parrafo)}
-    ${boton({
-      texto: 'Leer el texto completo',
-      tipo: 'texto',
-      medida: 'corto',
-      accion: 'texto-completo',
-      clase: 'self-start -ml-gutter-md -my-gutter-xs'
-    })}`
-  })}
-  ${tarjeta({
     etiqueta: 'Autorizaciones',
-    contenido: CASILLAS_FIRMA.map(c =>
-      casilla({
-        nombre: c.clave,
-        texto: c.obligatoria ? c.texto : `${c.texto} (Opcional)`,
-        marcada: r[c.clave],
-        error: errores[c.clave],
-        accion: 'anotar'
-      })
+    contenido: CASILLAS_FIRMA.filter(c => c.clave !== 'acepta').map(c =>
+      casillaDe(c.clave, f, errores)
     )
   })}
   ${tarjeta({
@@ -459,7 +496,8 @@ function vistaPaso(app, { params }) {
     1: () => paso1(f, hijo, estado.hoy),
     2: () => paso2(f),
     3: () => paso3(f, hijo),
-    4: () => paso4(f, app)
+    4: () => paso4(f),
+    5: () => paso5(f, app)
   }[paso]();
   return {
     encabezado: encabezado({
@@ -469,9 +507,9 @@ function vistaPaso(app, { params }) {
           : correccion
             ? { href: `#/ficha/${hijo.id}`, texto: 'Ficha' }
             : { href: '#/ahora', texto: 'Ahora' },
-      sobre: `${correccion ? 'Corregir la ficha' : 'Ficha de inscripción'} · Paso ${paso} de 4`,
+      sobre: `${correccion ? 'Corregir la ficha' : 'Ficha de inscripción'} · Paso ${paso} de ${PASOS}`,
       titulo: titulos[paso](hijo.corto),
-      debajo: html`${pasos({ paso, total: 4 })}
+      debajo: html`${pasos({ paso, total: PASOS })}
         <p
           role="status"
           class="flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant"
@@ -480,14 +518,14 @@ function vistaPaso(app, { params }) {
         </p>`
     }),
     contenido: html`<form
-      data-accion="${paso === 4 ? 'firmar' : 'seguir'}"
+      data-accion="${paso === PASOS ? 'firmar' : 'seguir'}"
       data-clave="paso-${paso}"
       novalidate
       class="flex flex-col gap-gutter-lg pb-gutter-xl"
     >
       ${cuerpo}
       <div class="flex flex-col gap-gutter-sm">
-        ${boton({ texto: paso < 4 ? 'Seguir' : yaFirmo(f) ? 'Confirmar y enviar' : 'Firmar y enviar', envia: true })}
+        ${boton({ texto: paso < PASOS ? 'Seguir' : yaFirmo(f) ? 'Confirmar y enviar' : 'Firmar y enviar', envia: true })}
         ${
           correccion &&
           paso < 4 &&
@@ -664,12 +702,11 @@ function acciones(app, { params }) {
   };
   return {
     repetir: () => cargarFicha(app, nid),
-    'texto-completo': textoCompleto,
     anotar({ elemento, formulario }) {
-      const antes = paso === 4 && yaFirmo(f);
+      const antes = paso === PASOS && yaFirmo(f);
       leerFormulario(f, paso, formulario);
       anotarCambio(app, f, paso);
-      const otraFirma = paso === 4 && yaFirmo(f) !== antes;
+      const otraFirma = paso === PASOS && yaFirmo(f) !== antes;
       const grupo = elemento.closest('[data-campo]')?.dataset.campo;
       const tenia = f.errores[paso]?.[grupo];
       if (tenia) delete f.errores[paso][grupo];
@@ -678,6 +715,8 @@ function acciones(app, { params }) {
     },
     seguir({ formulario }) {
       leerFormulario(f, paso, formulario);
+      // Leer y aceptar los riesgos no se guarda aparte: va con la firma.
+      if (paso === 4) return revisarPaso() && app.rutas.ir(`#/ficha/${nid}/${PASOS}`);
       return avanzar(paso + 1);
     },
     'a-firmar'({ formulario }) {
@@ -722,9 +761,14 @@ function acciones(app, { params }) {
       avisar('Quedó la ficha que ya firmaste');
     },
     async firmar({ formulario }) {
-      leerFormulario(f, 4, formulario);
+      leerFormulario(f, PASOS, formulario);
       const confirma = yaFirmo(f);
       f.firma = f.lienzo?.valor() ?? f.firma;
+      if (!f.riesgos.acepta) {
+        // Volvió a abrir la ficha en este paso: los riesgos se leen y se aceptan de nuevo.
+        f.errores = { 4: revisar(f, 4, app.estado.hoy) };
+        return app.rutas.ir(`#/ficha/${nid}/4`);
+      }
       if (!revisarPaso()) return;
       if (navigator.onLine === false) return avisarSinSenal();
       try {
@@ -778,7 +822,7 @@ export const pantallas = {
     acciones,
     alEntrar(app, ruta) {
       const { nid, paso } = ruta.params;
-      if (!/^[1-4]$/.test(paso) || !fichaAbierta(app.estado))
+      if (!/^[1-5]$/.test(paso) || !fichaAbierta(app.estado))
         return app.rutas.ir(`#/ficha/${nid}`, { reemplazar: true });
       if (!fichaEn(nid)?.servidor) alEntrar(app, ruta);
     },
@@ -796,8 +840,8 @@ export const pantallas = {
         alCambiar(valor) {
           f.firma = valor;
           f.op = nuevoOp();
-          if (valor && f.errores[4]?.firma) {
-            delete f.errores[4].firma;
+          if (valor && f.errores[5]?.firma) {
+            delete f.errores[5].firma;
             app.dibujar();
           }
         }
