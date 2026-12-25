@@ -54,6 +54,11 @@ Solo lee. En Vercel, **Settings → Environment Variables**, agrega:
 
 Después **Redeploy**, y en la plataforma: **Semanas → la semana → Niños → Reservas de la web**.
 
+## Ensayar antes
+
+En Administración → Ajustes → Modo práctica se elige una fecha y una hora, y la plataforma funciona como
+si fuera ese día, con una copia de los datos. Nada de lo que se hace ahí es real, y al terminar se borra.
+
 ## Cómo funciona en terreno
 
 - **Ubicación:** la comparte el teléfono del jefe de salida, cuando lo activa, y se corta al llegar.

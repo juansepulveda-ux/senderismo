@@ -1,5 +1,6 @@
 // API de administración. GET ?ver=… para leer y POST { accion, … } para escribir.
 // Las respuestas, con ejemplos, están en docs/API-ADMIN.md.
+import { conPractica, estadoPractica, iniciar, moverHora, terminar } from '../lib/practica.js';
 import { resguardo } from '../lib/acciones-dia.js';
 import { verAuditoria } from '../lib/admin-auditoria.js';
 import { subirDocumento, verDocumentos, verIncidente } from '../lib/admin-documentos.js';
@@ -19,7 +20,14 @@ import {
   verSemana,
   verSemanas
 } from '../lib/admin-semanas.js';
-import { avisosAdmin, entrarAdmin, exigirAdmin, salirAdmin } from '../lib/admin-sesion.js';
+import { dentroDePractica } from '../lib/contexto.js';
+import {
+  abrirSesion,
+  avisosAdmin,
+  entrarAdmin,
+  exigirAdmin,
+  salirAdmin
+} from '../lib/admin-sesion.js';
 import {
   documentosPrograma,
   guardarAjustes,
@@ -102,6 +110,7 @@ const VER = {
       respaldo: '/api/archivo?tipo=respaldo'
     };
   },
+  practica: (q, { origen }) => estadoPractica(origen),
   auditoria: q => verAuditoria({ antes: q.antes, limite: q.limite })
 };
 
@@ -161,7 +170,7 @@ async function probar(c) {
   };
 }
 
-// c: el cuerpo. x: { actor, op, cuando, origen, req }.
+// c: el cuerpo. x: { actor, op, cuando, origen, req, res }.
 const ACCIONES = {
   // Semanas
   'crear-semana': crear,
@@ -274,6 +283,15 @@ const ACCIONES = {
   },
   foto: async (c, { actor, op }) => guardarFoto(await semanaDe(c.id), c.datos, actor, { op }),
 
+  // Práctica
+  'practica-iniciar': async (c, { actor, req, res }) => {
+    const { id, token, desfase } = await iniciar(c, actor);
+    await dentroDePractica({ id, desfase }, () => abrirSesion(req, res, actor.nombre));
+    return { enlace: `/practica/${token}` };
+  },
+  'practica-hora': (c, { actor }) => moverHora(c, actor),
+  'practica-terminar': (c, { actor }) => terminar(actor),
+
   // Este teléfono o computador
   avisos: (c, { req }) => avisosAdmin(req, c.suscripcion || null)
 };
@@ -298,11 +316,11 @@ async function escribir(req, res) {
   const { op, cuando } = cuerpo;
   if (op !== undefined)
     exigirTexto(op, 'el identificador', { minimo: 16, maximo: 40, codigo: 'op' });
-  const r = await ACCIONES[cuerpo.accion](cuerpo, { actor, op, cuando, origen, req });
+  const r = await ACCIONES[cuerpo.accion](cuerpo, { actor, op, cuando, origen, req, res });
   return { ok: true, ...r };
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   try {
     if (req.method === 'GET') return responder(res, 200, await ver(req, await exigirAdmin(req)));
     if (req.method !== 'POST') {
@@ -317,3 +335,5 @@ export default async function handler(req, res) {
     return errorRespuesta(res, e);
   }
 }
+
+export default conPractica(handler);

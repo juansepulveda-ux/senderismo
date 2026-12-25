@@ -1,5 +1,7 @@
 // Conversación con el servidor: leer, escribir, saber si hay señal y consultar cada cierto rato.
 
+import { PRACTICA, atender, fijarDesfase } from './practica.js';
+
 const ajustes = {
   ruta: '/api/equipo',
   // Datos que van en todas las llamadas (la app de familias manda s=<enlace>). Objeto o función.
@@ -81,8 +83,10 @@ async function llamar(direccion, opciones, { espera = ajustes.espera, senal } = 
       cache: 'no-store',
       credentials: 'same-origin',
       ...opciones,
+      headers: { ...opciones.headers, ...(PRACTICA && { 'X-Practica': PRACTICA }) },
       signal: control.signal
     });
+    fijarDesfase(respuesta.headers.get('x-practica-desfase') ?? NaN);
     const texto = await respuesta.text();
     let datos = null;
     try {
@@ -102,6 +106,7 @@ async function llamar(direccion, opciones, { espera = ajustes.espera, senal } = 
       anotarConexion(true, { falla: true });
       throw new ErrorApi(TEXTO_RARO, { estado, codigo: 'respuesta-rara' });
     }
+    atender(datos.codigo);
     anotarConexion(true, { falla: respuesta.status >= 500 });
     const pausa = Number(respuesta.headers.get('retry-after'));
     throw new ErrorApi(datos.error || TEXTO_RARO, {

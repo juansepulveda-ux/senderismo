@@ -3,6 +3,8 @@
 // Todo pasa por exigirFamilia(): en cada llamada se comprueba que el enlace siga vigente y que los
 // niños de la sesión sigan en la semana. Lo que no es de esa familia responde lo mismo que lo que no
 // existe.
+import { practica } from '../lib/contexto.js';
+import { conPractica } from '../lib/practica.js';
 import {
   actorFamilia,
   agregarHijo,
@@ -37,10 +39,22 @@ import {
   responder
 } from '../lib/http.js';
 import { k } from '../lib/redis.js';
+import { ahora } from '../lib/reloj.js';
+import { semanaActiva } from '../lib/semanas.js';
 
 // ---- Leer ----------------------------------------------------------------------------------------
 
 const VISTAS = {
+  // La página /practica: a dónde se puede entrar. Fuera de una práctica no dice nada.
+  async practica() {
+    if (!practica()) fallar(404, 'No hay ninguna práctica abierta acá.', 'sin-practica');
+    const semana = await semanaActiva();
+    return {
+      ahora: ahora().toISOString(),
+      semana: semana && { nombre: semana.nombre, enlace: `/s/${semana.enlace}` }
+    };
+  },
+
   portada: ({ req, s, query }) => portada(req, s, query.codigo),
 
   async estado({ req, s, query }) {
@@ -143,7 +157,7 @@ async function escribir(req, res) {
   });
 }
 
-export default async function familia(req, res) {
+async function familia(req, res) {
   try {
     if (req.method === 'POST') return responder(res, 200, await escribir(req, res));
     if (req.method !== 'GET') {
@@ -160,3 +174,5 @@ export default async function familia(req, res) {
     return errorRespuesta(res, e);
   }
 }
+
+export default conPractica(familia);

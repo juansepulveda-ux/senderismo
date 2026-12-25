@@ -438,7 +438,23 @@ esa clave, y después la puede cambiar. La API también admite una invitación
 (enlace con código de un solo uso), que hoy no usa ninguna pantalla. Con el código entra con su RUT y su clave de Monitores; si no
 tiene clave en Monitores, crea una acá. Desde ahí, RUT y clave.
 
-## 10. Demostración y pruebas
+## 10. Modo práctica
+
+Desde Ajustes, administración abre una copia de los datos con otra fecha y hora para ensayar un día. Está
+en `lib/practica.js` (servidor) y `assets/js/base/practica.js` (navegador).
+
+- La copia vive en `<prefijo>-practica:<id>:…`. Cada solicitud corre en un espacio (`lib/contexto.js`) que
+  `prefijo()` y `ahora()` consultan; el resto del código no se entera. `lib/redis.js` impide escribir en
+  el otro espacio.
+- Hay una a la vez, en el documento real `practica: { id, token, desfase, creadaEn, por }`. Empezar otra o
+  terminar borra la copia: es lo único que se borra completo.
+- No se copian avisos, sesiones, límites, auditoría ni ubicaciones. Las fotos y archivos se leen de lo real.
+- El navegador entra con `/practica/<token>` (cookie `cc_practica`) y manda `X-Practica`. Si no calza con
+  la cookie: 425 `practica-cambio`, que la cola reintenta. Con un token viejo: 410 `practica-terminada`.
+- El servidor contesta `X-Practica-Desfase` y la página corre su reloj. La hora solo avanza.
+- Las sesiones (`cc_…_practica`) y las firmas de los avisos usan `ahoraReal()`.
+
+## 11. Demostración y pruebas
 
 `npm run dev` abre todo con una base en memoria y vacía. `npm run dev -- --demo --momento=ruta` la
 llena con personas inventadas, usando las mismas acciones que las pantallas, y muestra en la consola

@@ -1,7 +1,8 @@
 // Avisos del teléfono (notificaciones). En iPhone solo existen dentro de la app instalada.
 import { plataforma } from './instalar.js';
+import { PRACTICA, apartado } from './practica.js';
 
-const MARCA = 'avisos-del-telefono';
+const MARCA = apartado('avisos-del-telefono');
 const leerMarca = () => {
   try {
     return JSON.parse(localStorage.getItem(MARCA));
@@ -126,7 +127,8 @@ export async function apagarAvisos({ enviar }) {
   const registro = await navigator.serviceWorker?.getRegistration();
   const suscripcion = await registro?.pushManager?.getSubscription();
   await enviar(null);
-  await suscripcion?.unsubscribe();
+  // Es una sola por navegador: apagarla practicando no puede dejar sin avisos de verdad.
+  if (!PRACTICA) await suscripcion?.unsubscribe();
   return 'apagados';
 }
 

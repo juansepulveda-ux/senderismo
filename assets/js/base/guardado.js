@@ -4,7 +4,9 @@
 // Si el navegador no deja usar IndexedDB (modo privado, almacenamiento bloqueado), todo funciona en
 // memoria y `permanente` es false: la app avisa que al cerrar se pierde lo que no se envió.
 
-export // Respuestas que usa una acción que sigue en la cola, y el lote de puntos a medio enviar: sin eso, lo
+import { apartado } from './practica.js';
+
+// Respuestas que usa una acción que sigue en la cola, y el lote de puntos a medio enviar: sin eso, lo
 // que otra persona dejó pendiente se rechazaría al volver.
 const DE_LA_COLA = /^(resultado|lote-gps):/;
 const LISTAS = ['cola', 'gps', 'rechazadas'];
@@ -91,7 +93,7 @@ function abrirBase(nombre) {
  */
 export async function abrirGuardado(app) {
   if (typeof indexedDB === 'undefined') return guardadoEnMemoria();
-  const nombre = `climbing-camp-${app}`;
+  const nombre = `climbing-camp-${apartado(app)}`;
   let base = null;
   try {
     base = await abrirBase(nombre);

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Climbing Camp</title>
+    <meta name="description" content="Ensayo de Climbing Camp." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#FAF6F2" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Climbing Camp" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/assets/img/icono-180.png" />
+    <link
+      rel="preload"
+      href="/assets/fonts/montserrat.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/app.css" />
+    <script type="module" src="/assets/js/practica/app.js"></script>
+    <noscript>
+      <style>
+        #app {
+          display: none;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <!-- Pantalla de carga: la app la reemplaza al partir. Misma maqueta que pantallaCarga() en ui.js. -->
+    <div id="app">
+      <main
+        class="min-h-screen max-w-[430px] mx-auto flex flex-col items-center justify-between bg-light-surface px-page-margin pt-safe-top pb-safe-bottom"
+      >
+        <div aria-hidden="true"></div>
+        <div class="flex flex-col items-center gap-gutter-lg text-center">
+          <img
+            src="/assets/img/icono-192.png"
+            alt=""
+            width="112"
+            height="112"
+            class="w-28 h-28 rounded-3xl shadow-md border border-light-outline-variant"
+          />
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-display text-display-lg-mobile text-light-on-surface">Climbing Camp</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Salidas a cerro, en vivo y sin papel
+            </p>
+          </div>
+        </div>
+        <div class="w-full flex flex-col items-center gap-gutter-md pb-gutter-lg text-center">
+          <div class="w-10 h-1.5 rounded-full bg-brand-orange" aria-hidden="true"></div>
+          <span class="font-label text-label-sm text-light-on-surface-variant"
+            >Abriendo la práctica…</span
+          >
+          <p class="si-demora font-body text-body-sm text-light-on-surface-variant">
+            Está demorando. Revisa tu conexión, cierra esta página y ábrela de nuevo.
+          </p>
+        </div>
+      </main>
+    </div>
+    <noscript>
+      <main class="max-w-[430px] mx-auto px-page-margin py-section flex flex-col gap-gutter-md">
+        <h1 class="font-headline text-headline-lg">Climbing Camp</h1>
+        <p class="text-body-lg">
+          Esta app necesita JavaScript para funcionar. Actívalo en los ajustes de tu navegador y
+          vuelve a abrirla.
+        </p>
+      </main>
+    </noscript>
+  </body>
+</html>

@@ -12,6 +12,7 @@
 //
 // Con «s» se responde como a esa familia, aunque en el mismo navegador haya una sesión del equipo: así
 // administración, al mirar la app de las familias, ve justo lo que ellas ven.
+import { conPractica } from '../lib/practica.js';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { DOCUMENTOS_PROGRAMA } from '../assets/js/comun/documentos-programa.js';
@@ -228,7 +229,7 @@ const TIPOS = {
   }
 };
 
-export default async function archivo(req, res) {
+async function archivo(req, res) {
   try {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
@@ -247,3 +248,5 @@ export default async function archivo(req, res) {
     return errorRespuesta(res, e);
   }
 }
+
+export default conPractica(archivo, { pagina: false });

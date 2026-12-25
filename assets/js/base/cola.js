@@ -10,6 +10,7 @@
 // - 401: la cola se detiene completa y sigue al volver a entrar. Lo de otra persona no se envía.
 // - Los puntos de GPS van aparte, por lotes cada `cadenciaGps()` milisegundos, y no estorban a las
 //   demás acciones. Cada acción que se envía se lleva también los puntos que esperaban.
+import { apartado } from './practica.js';
 import { enviar as enviarAlServidor, mensajeDe } from './api.js';
 import { guardadoEnMemoria } from './guardado.js';
 
@@ -56,10 +57,10 @@ const entornoNavegador = nombre => ({
   // Web Locks: si otra pestaña está enviando, esta espera su turno. Sin soporte, cada pestaña se
   // cuida sola y el `op` evita que el servidor repita.
   conCandado: tarea =>
-    navigator.locks ? navigator.locks.request(`cola-${nombre}`, tarea) : tarea(),
+    navigator.locks ? navigator.locks.request(`cola-${apartado(nombre)}`, tarea) : tarea(),
   canal(alAvisar) {
     if (typeof BroadcastChannel === 'undefined') return { avisar() {}, cerrar() {} };
-    const canal = new BroadcastChannel(`cola-${nombre}`);
+    const canal = new BroadcastChannel(`cola-${apartado(nombre)}`);
     canal.onmessage = alAvisar;
     return { avisar: () => canal.postMessage('cambio'), cerrar: () => canal.close() };
   }

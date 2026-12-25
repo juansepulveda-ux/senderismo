@@ -18,7 +18,7 @@ test(
 
 test('la lista incluye las apps y todo lo que cada página pide, y nada que no exista', async () => {
   const { archivos } = await calcular();
-  for (const pagina of ['/', '/equipo', '/familia', '/admin', '/privacidad'])
+  for (const pagina of ['/', '/equipo', '/familia', '/admin', '/practica', '/privacidad'])
     assert.ok(archivos[pagina]);
   const paginas = ['index', 'equipo', 'familia', 'admin', 'privacidad', '404'];
   const pedidos = new Set();

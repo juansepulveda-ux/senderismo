@@ -5,6 +5,7 @@ import { pantallasDia } from './gestion-dia.js';
 import { pantallasEquipamiento } from './gestion-equipamiento.js';
 import { pantallasEquipo } from './gestion-equipo.js';
 import { pantallasNinos } from './gestion-ninos.js';
+import { pantallasPractica } from './gestion-practica.js';
 import { pantallasSemanas } from './gestion-semanas.js';
 
 export const pantallas = {
@@ -13,5 +14,6 @@ export const pantallas = {
   ...pantallasNinos,
   ...pantallasEquipo,
   ...pantallasEquipamiento,
-  ...pantallasAjustes
+  ...pantallasAjustes,
+  ...pantallasPractica
 };

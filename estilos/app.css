@@ -73,6 +73,32 @@
 }
 
 @layer components {
+  /* Franja del modo práctica: siempre a la vista, sobre cualquier pantalla. */
+  #practica {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: calc(44px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 16px 0;
+    background: #4a2c7a;
+    color: #fff;
+    font:
+      600 14px/1.25 Inter,
+      system-ui,
+      sans-serif;
+  }
+  .practica-opciones {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .en-practica .sticky.top-0,
+  .en-practica .lg\:top-0 {
+    top: calc(44px + env(safe-area-inset-top));
+  }
   /* Reemplaza a .material-symbols-outlined: mismo comportamiento, pero en SVG. */
   .icono {
     display: inline-block;

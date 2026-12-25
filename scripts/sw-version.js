@@ -12,6 +12,7 @@ const PAGINAS = {
   '/equipo': 'equipo.html',
   '/familia': 'familia.html',
   '/admin': 'admin.html',
+  '/practica': 'practica.html',
   '/privacidad': 'privacidad.html'
 };
 const SUELTOS = ['equipo.webmanifest', 'admin.webmanifest'];

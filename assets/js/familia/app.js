@@ -1,5 +1,6 @@
 // Arranque de la app de familias: enlace de la semana, sesión con el RUT, estado, cola sin señal y
 // navegación. Cada pantalla vive en pantallas/ y recibe `app`, el objeto de más abajo.
+import '../base/practica.js'; // Primero: corre la hora antes de que nadie la lea.
 import {
   alCambiarConexion,
   configurarApi,

@@ -7,6 +7,7 @@
 //
 // Cada acción trae «op» y «cuando»: la cola del teléfono la puede repetir o mandar horas después. Se
 // aplica una sola vez y en el día en que se tocó el botón.
+import { conPractica } from '../lib/practica.js';
 import { esFecha, fechaDe } from '../assets/js/comun/fechas.js';
 import { asignado, diaDe } from '../assets/js/comun/semana.js';
 import * as dia from '../lib/acciones-dia.js';
@@ -285,7 +286,7 @@ async function escribir(req, res) {
   return DEL_DIA[accion](sid, fecha, cuerpo, actor, { op, cuando, origen: x.origen });
 }
 
-export default async function equipo(req, res) {
+async function equipo(req, res) {
   try {
     if (req.method === 'POST') return responder(res, 200, await escribir(req, res));
     if (req.method !== 'GET') {
@@ -300,3 +301,5 @@ export default async function equipo(req, res) {
     return errorRespuesta(res, e);
   }
 }
+
+export default conPractica(equipo);

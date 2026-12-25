@@ -778,6 +778,13 @@ function vistaAjustes(app) {
   ${grupo(
     'La plataforma',
     html`${caja({
+      titulo: 'Modo práctica',
+      contenido: html`${parrafo('Haz como si hoy fuera otro día y ensaya con el equipo. No toca nada real.')}
+        <div>
+          ${boton({ texto: 'Practicar', tipo: 'secundario', medida: 'admin', href: '#/practica' })}
+        </div>`
+    })}
+    ${caja({
       titulo: 'Conexión con SACRA',
       derecha: insignia(
         erp.conectado

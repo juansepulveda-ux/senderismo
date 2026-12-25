@@ -1,6 +1,7 @@
 // Arranque de la app de administración: sesión, base en vivo y navegación. Cada pantalla vive en
 // pantallas/ y recibe `app`. La forma de una pantalla está en docs/COMPONENTES.md, «Las pantallas
 // del equipo y de administración». No guarda datos de niños en el computador: todo se pide en línea.
+import '../base/practica.js'; // Primero: corre la hora antes de que nadie la lea.
 import {
   alCambiarConexion,
   configurarApi,

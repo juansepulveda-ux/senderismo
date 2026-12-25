@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "redirects": [{ "source": "/lib/:ruta*", "destination": "/", "permanent": false }],
-  "rewrites": [{ "source": "/s/:enlace", "destination": "/familia" }],
+  "rewrites": [
+    { "source": "/s/:enlace", "destination": "/familia" },
+    { "source": "/practica/:token", "destination": "/practica" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

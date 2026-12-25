@@ -645,6 +645,14 @@ base la achica y le quita los datos de ubicación.
   `op`. Con la última (`listo: true`) queda publicado. `documento` es el `id` de la lista. La versión
   anterior no se borra.
 
+### Práctica
+
+- `practica-iniciar` `{ fecha, hora }` → `{ enlace: '/practica/<token>' }`. Copia los datos, borra la
+  práctica anterior y deja la sesión abierta adentro.
+- `practica-hora` `{ fecha, hora }`: solo hacia adelante (409 `atras`).
+- `practica-terminar`: borra la copia.
+- `GET ?ver=practica` → `{ fecha, hora, dentro, abierta: { fecha, hora, enlace, creadaEn, por } | null }`.
+
 ## Errores
 
 Comunes a todas las acciones:

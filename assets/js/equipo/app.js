@@ -1,6 +1,7 @@
 // Arranque de la app del equipo: sesión, estado, cola sin señal y navegación. Cada pantalla vive en
 // pantallas/ y recibe `app`, el objeto de más abajo. La forma de una pantalla está en
 // docs/COMPONENTES.md, «Las pantallas del equipo y de administración».
+import '../base/practica.js'; // Primero: corre la hora antes de que nadie la lea.
 import {
   alCambiarConexion,
   configurarApi,
