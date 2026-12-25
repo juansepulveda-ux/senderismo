@@ -380,7 +380,7 @@ minutos y 600 por enlace cada hora (alto, para que nadie de afuera deje sin entr
 alertas), `semanas`, `semana&id=`, `ninos&id=`, `reservas-web&id=`, `documentos&id=<sid|todas>`, `equipo`,
 `equipamiento`, `ajustes`, `auditoria`, `incidente&id=`, `sesion`. `POST`: `crear-semana`, `guardar-semana`, `guardar-dia`,
 `activar-semana`, `terminar-semana`, `renovar-enlace`, `sacra-clases`, `sacra-actualizar`,
-`guardar-nino`, `anotar-envio`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `invitar-persona`,
+`guardar-nino`, `anotar-envio`, `importar-lista`, `traer-reserva`, `retirar-nino`, `reponer-nino`, `guardar-persona`, `sacra-equipo`, `sacra-agregar-equipo`, `poner-clave`, `invitar-persona`,
 `restablecer-clave`, `guardar-certificado`, `guardar-item`, `revisar-item`,
 `firmar-revision`, `guardar-ajustes`, `probar-erp`, `quitar-erp`, `subir-documento`, `resguardo`,
 `compartir-incidente`, `familia-avisada`, `responder`, `leido`, `mensaje`, `foto`, `avisos`, `salir`.
@@ -429,8 +429,9 @@ vence el enlace. La sesión de administración muere si cambia `ADMIN_PASSWORD`.
 cambia la clave, si la persona queda inactiva o si se le quita el acceso. La de una familia, si se renueva el enlace, si
 el niño se retira de la semana o si cambia su RUT.
 
-Primer ingreso de un instructor: administración lo agrega en Equipo y le manda una invitación
-(enlace con código de un solo uso). Con el código entra con su RUT y su clave de Monitores; si no
+Ingreso de un instructor: administración lo agrega en Equipo y le elige una clave; entra con su RUT y
+esa clave, y después la puede cambiar. La API también admite una invitación
+(enlace con código de un solo uso), que hoy no usa ninguna pantalla. Con el código entra con su RUT y su clave de Monitores; si no
 tiene clave en Monitores, crea una acá. Desde ahí, RUT y clave.
 
 ## 10. Demostración y pruebas

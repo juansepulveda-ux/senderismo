@@ -40,7 +40,7 @@ reconocerlas todas:
 | `#/semanas/:id`                      | Configurar una semana (D02)                      |
 | `#/semanas/:id/ninos`                | Niños de esa semana                              |
 | `#/documentos` y `#/documentos/:sid` | Documentos y archivo (D04); sin `sid`, la activa |
-| `#/equipo`                           | Personas, invitaciones y certificados            |
+| `#/equipo`                           | Personas, claves y certificados                  |
 | `#/equipamiento`                     | Inventario y revisión semanal                    |
 | `#/ajustes`                          | Ajustes, SACRA, documentos del programa          |
 
@@ -554,9 +554,14 @@ Los repetidos y las filas con errores no se agregan.
 | `guardar-persona`      | `tid` y lo que cambia, también `activo`                          | `tid`                                                                                   | 409 `confirmar` con `dias: ['2027-01-13']` si se desactiva a alguien asignado: repite con `confirmar: true` |
 | `sacra-equipo`         | nada                                                             | `personas: [{ nombre, rut, conTelefono, ya: { tid, activo } o null }], completo, aviso` | los de SACRA                                                                                                |
 | `sacra-agregar-equipo` | `ruts: ['12345678-5']` (hasta 60)                                | `agregadas: [{ tid, nombre }], yaEstaban`                                               | 400 `falta`; 409 `lista-cambio`; los de SACRA                                                               |
+| `guardar-persona`      | sin `tid`, con `clave`                                           | `tid`                                                                                   | la persona queda lista para entrar; 400 `clave-corta`, `clave-larga`, `clave-facil`                         |
+| `poner-clave`          | `tid, clave`                                                     | `tid`                                                                                   | cierra sus sesiones; 400 como arriba; 409 `inactiva`                                                        |
 | `invitar-persona`      | `tid`                                                            | `codigo, vence, enlace, texto, telefono`                                                | 409 `ya-activa`, `inactiva`                                                                                 |
 | `restablecer-clave`    | `tid`                                                            | igual                                                                                   | 409 `inactiva`                                                                                              |
 | `guardar-certificado`  | `tid, tipo, vence`; con `id` lo corrige; `anulado: true` lo saca | `id`                                                                                    |                                                                                                             |
+
+La pantalla Equipo usa `poner-clave`: administración elige la clave y la persona entra con su RUT. Las
+invitaciones siguen en la API, pero ninguna pantalla las ofrece.
 
 El código **se ve una sola vez**: no queda escrito en ninguna parte. Si se pierde, se pide otro.
 `enlace` abre la app del equipo con el código puesto (`/equipo#/entrar?codigo=…`) y `texto` es el

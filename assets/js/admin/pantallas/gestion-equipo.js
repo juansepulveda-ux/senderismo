@@ -1,5 +1,5 @@
-// El equipo de instructores: quién puede entrar a la app, sus certificados y sus datos. El código de
-// invitación se ve una sola vez: el servidor guarda solo su huella.
+// El equipo de instructores: quién puede entrar a la app, sus certificados y sus datos. Cada persona entra
+// con su RUT y la clave que le pone administración: el servidor guarda solo su huella.
 import { mensajeDe } from '../../base/api.js';
 import { copiar, enlaceWhatsApp } from '../../base/compartir.js';
 import {
@@ -21,7 +21,7 @@ import {
 import { html } from '../../base/vista.js';
 import { fechaCorta, fechaDe } from '../../comun/fechas.js';
 import { formatearRut, validarRut } from '../../comun/rut.js';
-import { claveNombre, cuantos, enLista } from '../../comun/semana.js';
+import { claveNombre, cuantos, enLista, nombrePila } from '../../comun/semana.js';
 import {
   abrirFormulario,
   campoDe,
@@ -32,6 +32,7 @@ import {
   hojaAdmin,
   hoy,
   minuscula,
+  olvidar,
   parrafo,
   tabla,
   TARJETA,
@@ -42,8 +43,8 @@ import { explicarSacra } from './gestion-sacra.js';
 const ACCESO = {
   activo: { texto: 'Ya entra', tono: 'bien' },
   invitado: { texto: 'Invitación enviada', tono: 'neutro' },
-  'invitacion-vencida': { texto: 'Invitación vencida', tono: 'atencion' },
-  'sin-invitar': { texto: 'Falta invitar', tono: 'atencion' },
+  'invitacion-vencida': { texto: 'Falta la clave', tono: 'atencion' },
+  'sin-invitar': { texto: 'Falta la clave', tono: 'atencion' },
   inactivo: { texto: 'Inactivo', tono: 'apagado' }
 };
 const CERTIFICADO = {
@@ -75,7 +76,7 @@ const formaDe = p => ({
   telefono: telefonoLegible(p.telefono),
   correo: p.correo ?? ''
 });
-const vistaPersona = d =>
+const vistaPersona = (d, nueva) =>
   html`${campoDe(d, {
     nombre: 'nombre',
     etiqueta: 'Nombre y apellidos',
@@ -90,13 +91,14 @@ const vistaPersona = d =>
     ayuda: 'Con su RUT entra a la app del equipo.',
     extra: { maxlength: 15 }
   })}
+  ${nueva && campoClave(d, { opcional: true })}
   ${campoDe(d, {
     nombre: 'telefono',
     etiqueta: 'Teléfono',
     tipo: 'tel',
     opcional: true,
     ejemplo: 'Ej.: 9 1234 5678',
-    ayuda: 'Para mandarle la invitación y llamarle en una emergencia.',
+    ayuda: 'Para mandarle su acceso y llamarle en una emergencia.',
     extra: { maxlength: 20 }
   })}
   ${campoDe(d, {
@@ -115,12 +117,14 @@ const vistaPersona = d =>
     ayuda: 'Solo para tenerlo a mano: la app no le escribe.'
   })}`;
 
-const abrirPersona = (app, p) =>
-  abrirFormulario(app, {
-    clave: `persona-${p?.id ?? 'nueva'}`,
+function abrirPersona(app, p) {
+  const clave = `persona-${p?.id ?? 'nueva'}`;
+  let puesta = null;
+  const hoja = abrirFormulario(app, {
+    clave,
     titulo: p ? `Datos de ${p.corto}` : 'Agregar persona',
     si: p ? 'Guardar' : 'Agregar',
-    base: p ? formaDe(p) : { nombre: '', rut: '', cargo: '', telefono: '', correo: '' },
+    base: p ? formaDe(p) : { nombre: '', rut: '', cargo: '', telefono: '', correo: '', clave: '' },
     leer:
       p &&
       (async () => formaDe((await app.pedir({ ver: 'equipo' })).personas.find(x => x.id === p.id))),
@@ -132,21 +136,41 @@ const abrirPersona = (app, p) =>
       correo: 'el correo'
     },
     vista: d =>
-      html`${vistaPersona(d)}
+      html`${vistaPersona(d, !p)}
       ${
         p &&
         p.acceso !== 'sin-invitar' &&
-        parrafo('Si le cambias el RUT, tendrá que entrar de nuevo con el RUT nuevo.')
+        parrafo('Si le cambias el RUT, tendrás que ponerle una clave de nuevo.')
       }`,
     revisar: d => ({
       ...(!d.nombre.trim() && { nombre: 'Escribe el nombre y los apellidos.' }),
-      ...(!validarRut(d.rut) && { rut: 'Revisa el RUT, incluido su dígito verificador.' })
+      ...(!validarRut(d.rut) && { rut: 'Revisa el RUT, incluido su dígito verificador.' }),
+      ...(d.clave && claveCorta(d.clave))
     }),
-    campos: { 'rut-repetido': 'rut' },
-    pedido: (cambios, d) => ['guardar-persona', p ? { tid: p.id, ...cambios } : d],
-    listo: p ? 'Datos guardados' : 'Agregado al equipo. Ahora mándale su invitación',
-    alGuardar: r => !p && app.rutas.ir(`#/equipo/${r.tid}`)
+    campos: { 'rut-repetido': 'rut', ...ERRORES_CLAVE },
+    pedido: (cambios, d) => {
+      puesta = d;
+      return ['guardar-persona', p ? { tid: p.id, ...cambios } : d];
+    },
+    listo: p ? 'Datos guardados' : 'Agregado al equipo',
+    alGuardar(r) {
+      if (p) return;
+      if (!puesta.clave) app.rutas.ir(`#/equipo/${r.tid}`);
+      else
+        mostrarAcceso({
+          corto: nombrePila(puesta.nombre),
+          rut: puesta.rut,
+          telefono: puesta.telefono,
+          clave: puesta.clave
+        });
+    }
   });
+  if (!p)
+    hoja.cerrada.then(() => {
+      const guardado = app.memoria.borradores?.[clave];
+      if (guardado) guardado.datos.clave = '';
+    });
+}
 
 const abrirCertificado = (app, p, c) =>
   abrirFormulario(app, {
@@ -318,7 +342,7 @@ function abrirElegir(app) {
           await hoja.cerrar();
           avisar(
             agregadas.length
-              ? `${cuantos(agregadas.length, 'persona agregada', 'personas agregadas')}. Ahora mándales su invitación`
+              ? `${cuantos(agregadas.length, 'persona agregada', 'personas agregadas')}. Ahora ponles su clave`
               : 'Ya estaban en el equipo'
           );
         } catch (falla) {
@@ -346,98 +370,103 @@ function abrirElegir(app) {
   cargar();
 }
 
-// ---- Invitación ----------------------------------------------------------------------------------
+// ---- Clave ---------------------------------------------------------------------------------------
 
-const conEspacio = codigo => codigo.replace(/^(.{4})(.{4})$/, '$1 $2');
+const enlaceEquipo = () => `${location.origin}/equipo`;
+const LARGO_CLAVE = 8;
 
-async function abrirInvitacion(app, p) {
-  const { acceso } = p;
-  if (acceso === 'activo' || acceso === 'invitado') {
-    const activo = acceso === 'activo';
-    const si = await confirmar({
-      titulo: activo ? `¿Dar un acceso nuevo a ${p.corto}?` : '¿Hacer un código nuevo?',
-      texto: activo
-        ? 'Úsalo si olvidó su clave o perdió el teléfono. Se cierra su sesión en todos sus aparatos y entra de nuevo con el código que le mandes.'
-        : `El código que ya le mandaste a ${p.corto} deja de servir.`,
-      si: activo ? 'Dar un acceso nuevo' : 'Hacer otro código'
-    });
-    if (!si) return;
-  }
-  let r = null;
-  let error = null;
-  const vista = () =>
-    error
-      ? html`${nota({ icono: 'warning', tono: 'atencion', alerta: true, texto: error })}
-        ${boton({ texto: 'Intentar de nuevo', icono: 'refresh', accion: 'pedir' })}`
-      : !r
-        ? esqueleto({ filas: 2, texto: 'Creando el código…' })
-        : html`${parrafo(
-              `Mándale este mensaje a ${p.corto}. Con el enlace y su RUT crea su acceso.`
-            )}
-            <div
-              class="${TARJETA} p-gutter-lg flex flex-col items-center gap-gutter-xs text-center"
-            >
-              <span class="font-label text-label-md text-light-on-surface-variant"
-                >Código de ${p.corto}</span
-              >
-              <span
-                class="font-mono text-headline-lg text-light-on-surface select-all"
-                data-codigo="${r.codigo}"
-                >${conEspacio(r.codigo)}</span
-              >
-              <span class="font-body text-body-sm text-light-on-surface-variant"
-                >Sirve una vez, hasta el ${fechaConAnio(fechaDe(r.vence))}.</span
-              >
-            </div>
-            <div class="flex flex-col gap-gutter-sm">
-              ${boton({
-                texto: r.telefono ? `Mandar por WhatsApp a ${p.corto}` : 'Mandar por WhatsApp',
-                icono: 'share',
-                href: enlaceWhatsApp(r.texto, r.telefono),
-                extra: enOtraPestana
-              })}
-              ${boton({
-                texto: 'Copiar el mensaje',
-                icono: 'content_copy',
-                tipo: 'secundario',
-                accion: 'copiar'
-              })}
-            </div>
-            ${nota({
-              icono: 'lock',
-              texto:
-                'El código se ve solo ahora. Si se pierde, haces otro. No lo publiques en un grupo: es personal.'
-            })}`;
-  const hoja = hojaAdmin({
-    titulo: `Invitación para ${p.corto}`,
-    contenido: vista(),
+const campoClave = (d, opciones) =>
+  campoDe(d, {
+    nombre: 'clave',
+    etiqueta: 'Clave',
+    ayuda: `La eliges tú: ${LARGO_CLAVE} caracteres como mínimo, sin su RUT.`,
+    ...opciones,
+    // A la vista: la elige administración para dársela a otra persona, no es la suya.
+    extra: { maxlength: 100, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' }
+  });
+const claveCorta = clave =>
+  [...clave].length < LARGO_CLAVE && {
+    clave: `La clave debe tener al menos ${LARGO_CLAVE} caracteres.`
+  };
+const ERRORES_CLAVE = { 'clave-corta': 'clave', 'clave-larga': 'clave', 'clave-facil': 'clave' };
+
+/** Después de guardar: qué pasarle a la persona. La clave se ve solo acá; no queda escrita. */
+function mostrarAcceso({ corto, rut, telefono, clave }) {
+  const texto =
+    `Hola ${corto}. Entra a Climbing Camp acá: ${enlaceEquipo()}\n` +
+    `Tu RUT: ${formatearRut(rut)}\nTu clave: ${clave}\nEs personal: no la compartas.`;
+  hojaAdmin({
+    titulo: `${corto} ya puede entrar`,
+    contenido: html`${pares([
+        { nombre: 'Link', valor: enlaceEquipo() },
+        { nombre: 'RUT', valor: formatearRut(rut) },
+        { nombre: 'Clave', valor: clave }
+      ])}
+      <div class="flex flex-col gap-gutter-sm">
+        ${boton({
+          texto: 'Mandar por WhatsApp',
+          icono: 'share',
+          href: enlaceWhatsApp(texto, telefono),
+          extra: enOtraPestana
+        })}
+        ${boton({
+          texto: 'Copiar el mensaje',
+          icono: 'content_copy',
+          tipo: 'secundario',
+          accion: 'copiar'
+        })}
+      </div>
+      ${nota({
+        icono: 'lock',
+        texto:
+          'La clave se ve solo ahora. Si se olvida, le pones otra. La persona también la puede cambiar en su app.'
+      })}`,
     acciones: {
-      pedir,
       async copiar() {
-        if (await copiar(r.texto)) avisar('Mensaje copiado');
-        else avisar('No se pudo copiar. Anota el código.', { tono: 'atencion' });
+        if (await copiar(texto)) avisar('Mensaje copiado');
+        else avisar('No se pudo copiar. Anota la clave.', { tono: 'atencion' });
       }
     }
   });
-  async function pedir() {
-    error = null;
-    hoja.actualizar(vista());
-    try {
-      r = await app.enviar(acceso === 'activo' ? 'restablecer-clave' : 'invitar-persona', {
-        tid: p.id
-      });
-    } catch (falla) {
-      if (falla.estado === 401) return void hoja.cerrar();
-      error = mensajeDe(falla);
-    }
-    hoja.actualizar(vista());
-  }
-  await pedir();
+}
+
+/** Una clave escrita y no guardada no se deja en la memoria de la app. */
+const sinRastro = (app, clave, hoja) => hoja.cerrada.then(() => olvidar(app, clave));
+const copiarEnlace = async () =>
+  (await copiar(enlaceEquipo()))
+    ? avisar('Link copiado')
+    : avisar('No se pudo copiar.', { tono: 'atencion' });
+
+function abrirClave(app, p) {
+  const clave = `clave-${p.id}`;
+  let puesta = '';
+  const hoja = abrirFormulario(app, {
+    clave,
+    titulo: `Clave de ${p.corto}`,
+    si: 'Guardar la clave',
+    base: { clave: '' },
+    vista: d =>
+      html`${parrafo(
+        p.acceso === 'activo'
+          ? 'La clave anterior deja de servir y su sesión se cierra en todos sus aparatos.'
+          : `${p.corto} entra con su RUT, ${formatearRut(p.rut)}, y esta clave.`
+      )}
+      ${campoClave(d)}`,
+    revisar: d => claveCorta(d.clave) || {},
+    campos: ERRORES_CLAVE,
+    pedido: (_, d) => {
+      puesta = d.clave;
+      return ['poner-clave', { tid: p.id, clave: d.clave }];
+    },
+    listo: 'Clave guardada',
+    alGuardar: () => mostrarAcceso({ ...p, clave: puesta })
+  });
+  sinRastro(app, clave, hoja);
 }
 
 // ---- Lista ---------------------------------------------------------------------------------------
 
-const puedeInvitar = p => ['sin-invitar', 'invitacion-vencida'].includes(p.acceso);
+const sinClave = p => ['sin-invitar', 'invitacion-vencida'].includes(p.acceso);
 
 const listaPersonas = (app, personas) =>
   tabla({
@@ -472,13 +501,13 @@ const listaPersonas = (app, personas) =>
         app.datos.semana
           ? enLista(p.dias.map(f => fechaCorta(f).split(' ')[0].toLowerCase())) || 'Ninguno'
           : telefonoLegible(p.telefono) || 'Sin teléfono',
-        puedeInvitar(p)
+        sinClave(p)
           ? boton({
-              texto: 'Invitar',
-              etiqueta: `Invitar a ${p.nombre}`,
+              texto: 'Poner clave',
+              etiqueta: `Poner la clave de ${p.nombre}`,
               tipo: 'contraste',
               medida: 'corto',
-              accion: 'invitar',
+              accion: 'clave',
               datos: { id: p.id }
             })
           : boton({
@@ -537,6 +566,18 @@ function vistaEquipo(app) {
     botones: personas.length > 0 && agregar('admin')
   })}
   ${
+    personas.length > 0 &&
+    tarjeta({
+      titulo: 'Link para los instructores',
+      derecha: enlaceEsquina({ texto: 'Copiar', icono: 'content_copy', accion: 'copiar-enlace' }),
+      contenido: html`<span
+          class="font-mono text-mono-md text-light-on-surface break-all select-all"
+          >${enlaceEquipo()}</span
+        >
+        ${parrafo('Es el mismo para todos. Cada uno entra con su RUT y su clave.')}`
+    })
+  }
+  ${
     personas.length
       ? listaPersonas(app, activas)
       : html`<div class="${TARJETA}">
@@ -544,7 +585,7 @@ function vistaEquipo(app) {
             icono: 'group',
             titulo: 'Agrega a los instructores',
             texto:
-              'Elígelos de SACRA y sus datos se copian solos. Después le mandas a cada uno un código para entrar a la app del equipo, y lo asignas a sus días.',
+              'Elígelos de SACRA y sus datos se copian solos. Después le pones una clave a cada uno para que entre a la app del equipo, y lo asignas a sus días.',
             accion: html`<div class="flex flex-wrap justify-center gap-gutter-sm">
               ${agregar()}
             </div>`
@@ -575,20 +616,20 @@ function vistaEquipo(app) {
 
 const EXPLICA_ACCESO = {
   activo: p =>
-    `${p.clave === 'monitores' ? 'Entra con su RUT y la clave que ya usa en Monitores.' : 'Entra con su RUT y la clave que creó.'}${
+    `${p.clave === 'monitores' ? 'Entra con su RUT y la clave que ya usa en Monitores.' : 'Entra con su RUT y su clave.'}${
       p.ultimoIngreso ? ` La última vez fue el ${fechaConAnio(fechaDe(p.ultimoIngreso))}.` : ''
     }`,
   invitado: p =>
     `Tiene un código que sirve hasta el ${fechaConAnio(fechaDe(p.invitacionVence))}. Todavía no lo usa.`,
-  'invitacion-vencida': () => 'No alcanzó a usar su código. Mándale uno nuevo.',
-  'sin-invitar': () => 'Todavía no puede entrar. Mándale un código para que cree su acceso.',
+  'invitacion-vencida': () => 'Todavía no puede entrar. Ponle una clave.',
+  'sin-invitar': () => 'Todavía no puede entrar. Ponle una clave y entra con su RUT.',
   inactivo: () => 'No puede entrar. Lo que hizo y firmó se conserva.'
 };
 const BOTON_ACCESO = {
-  activo: 'Olvidó su clave',
-  invitado: 'Hacer otro código',
-  'invitacion-vencida': 'Mandar otro código',
-  'sin-invitar': 'Mandar la invitación'
+  activo: 'Cambiar la clave',
+  invitado: 'Ponerle una clave',
+  'invitacion-vencida': 'Ponerle una clave',
+  'sin-invitar': 'Ponerle una clave'
 };
 
 function vistaPersonaSola(app, ruta) {
@@ -615,8 +656,8 @@ function vistaPersonaSola(app, ruta) {
             ${boton({
               texto: BOTON_ACCESO[p.acceso],
               medida: 'admin',
-              tipo: puedeInvitar(p) ? 'primario' : 'secundario',
-              accion: 'invitar',
+              tipo: sinClave(p) ? 'primario' : 'secundario',
+              accion: 'clave',
               datos: { id: p.id }
             })}
           </div>`
@@ -690,7 +731,7 @@ function vistaPersonaSola(app, ruta) {
       contenido: html`${parrafo(
           p.activo
             ? 'Al desactivarla, no puede entrar más y no aparece para asignar días. No se borra nada de lo que hizo.'
-            : 'Al activarla, la puedes asignar de nuevo. Para que entre, puede que tengas que mandarle un código.'
+            : 'Al activarla, la puedes asignar de nuevo. Para que entre, tienes que ponerle una clave.'
         )}
         <div>
           ${boton({
@@ -739,7 +780,8 @@ export const pantallasEquipo = {
     acciones: app => ({
       elegir: () => abrirElegir(app),
       agregar: () => void abrirPersona(app, null),
-      invitar: ({ datos }) => abrirInvitacion(app, persona(app, datos.id))
+      clave: ({ datos }) => abrirClave(app, persona(app, datos.id)),
+      'copiar-enlace': copiarEnlace
     })
   },
   '/equipo/:tid': {
@@ -749,7 +791,7 @@ export const pantallasEquipo = {
     acciones(app, { params: { tid } }) {
       const p = app.datos && persona(app, tid);
       return {
-        invitar: () => abrirInvitacion(app, p),
+        clave: () => abrirClave(app, p),
         editar: () => void abrirPersona(app, p),
         certificado: ({ datos }) =>
           void abrirCertificado(

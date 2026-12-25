@@ -13,6 +13,7 @@ import {
   guardarPersona,
   ingresar,
   invitar,
+  ponerClave,
   leerPersonas,
   nombresCortos,
   personaDeSesion,
@@ -49,8 +50,9 @@ const activar = async (clave = CLAVE) => {
 };
 
 test('primer ingreso con código y clave propia; después, RUT y clave', async () => {
-  assert.deepEqual(await ingresar({ rut: RUT }, DESDE), { paso: 'codigo', nombre: null });
+  assert.equal((await ingresar({ rut: RUT }, DESDE)).paso, 'clave');
   const { codigo, vence } = await invitar(tid, ADMIN);
+  assert.deepEqual(await ingresar({ rut: RUT }, DESDE), { paso: 'codigo', nombre: null });
   assert.match(codigo, /^[A-HJKMNP-Z2-9]{8}$/);
   assert.equal(vence, '2027-01-15T12:00:00.000Z');
   // El código no queda escrito en ninguna parte de la base.
@@ -132,7 +134,7 @@ test('con clave de Monitores: se usa esa y no se escribe nada allá', async () =
       p.memoria.comando('GET', `${prefijoModulos()}:${c}`)
     );
   const antes = foto();
-  await falla(ingresar({ rut: RUT, clave: 'mi clave monitores' }, DESDE), 'falta-codigo', 403);
+  await falla(ingresar({ rut: RUT, clave: 'mi clave monitores' }, DESDE), 'sin-clave', 403);
   const { codigo } = await invitar(tid, ADMIN);
   assert.equal((await ingresar({ rut: RUT, codigo }, DESDE)).paso, 'clave');
   await falla(ingresar({ rut: RUT, codigo, clave: 'cualquier otra' }, DESDE), 'credenciales', 401);
@@ -142,11 +144,11 @@ test('con clave de Monitores: se usa esa y no se escribe nada allá', async () =
   await falla(cambiarClave({ actual: 'x', nueva: CLAVE }, sesion), 'de-monitores', 409);
   assert.deepEqual(foto(), antes);
 
-  // Si cambia su clave allá, se cierra acá y necesita un código nuevo.
+  // Si cambia su clave allá, se cierra acá y hay que darle acceso de nuevo.
   enMonitores(RUT, 'clave cambiada', { version: 'v2' });
   assert.equal(await personaDeSesion(sesion), null);
   await falla(ingresar({ rut: RUT, clave: 'mi clave monitores' }, DESDE), 'credenciales', 401);
-  await falla(ingresar({ rut: RUT, clave: 'clave cambiada' }, DESDE), 'falta-codigo', 403);
+  await falla(ingresar({ rut: RUT, clave: 'clave cambiada' }, DESDE), 'sin-clave', 403);
 });
 
 test('crear una clave en Monitores con el RUT de otro no abre esta plataforma', async () => {
@@ -162,6 +164,60 @@ test('una clave de Monitores creada con otro RUT no vale', async () => {
   enMonitores(RUT, 'mi clave monitores', { digest: huella(rut(15000002)) });
   const { codigo } = await invitar(tid, ADMIN);
   assert.equal((await ingresar({ rut: RUT, codigo }, DESDE)).paso, 'crear');
+});
+
+test('la clave que elige administración sirve de inmediato, sin invitación', async () => {
+  const entrar = clave => ingresar({ rut: RUT, clave }, DESDE);
+  await falla(entrar('cumbre alta 27'), 'sin-clave', 403);
+  for (const [mala, codigo] of [
+    ['corta', 'clave-corta'],
+    [RUT, 'clave-facil'],
+    ['12345678', 'clave-facil'],
+    [undefined, 'clave-corta']
+  ])
+    await falla(ponerClave(tid, mala, ADMIN), codigo, 400);
+  await falla(
+    ponerClave(tid, 'cumbre alta 27', { tipo: 'equipo', id: tid, nombre: 'x' }),
+    'permiso'
+  );
+
+  // Un código que ya se había mandado deja de servir.
+  const { codigo } = await invitar(tid, ADMIN);
+  await ponerClave(tid, 'cumbre alta 27', ADMIN);
+  await falla(ingresar({ rut: RUT, codigo, clave: CLAVE }, DESDE), 'codigo', 401);
+  assert.equal(personaParaAdmin(await exigirPersona(tid)).acceso, 'activo');
+  assert.deepEqual(await ingresar({ rut: RUT }, DESDE), { paso: 'clave', nombre: null });
+  const { sesion } = await entrar('cumbre alta 27');
+  assert.ok(await personaDeSesion(sesion));
+
+  // Otra clave: la anterior no sirve y se cierran las sesiones abiertas.
+  await ponerClave(tid, 'cumbre baja 28', ADMIN);
+  assert.equal(await personaDeSesion(sesion), null);
+  await falla(entrar('cumbre alta 27'), 'credenciales', 401);
+  // La persona la puede cambiar después por una suya.
+  const { sesion: nueva } = await entrar('cumbre baja 28');
+  await cambiarClave({ actual: 'cumbre baja 28', nueva: CLAVE }, nueva);
+  assert.ok((await entrar(CLAVE)).sesion);
+
+  for (const [clave, { valor }] of p.memoria.datos)
+    assert.doesNotMatch(JSON.stringify(valor), /cumbre (alta|baja)/, clave);
+  await guardarPersona({ tid, activo: false }, ADMIN);
+  await falla(ponerClave(tid, 'cumbre alta 27', ADMIN), 'inactiva', 409);
+});
+
+test('al agregar a alguien se le puede dejar la clave puesta', async () => {
+  const otro = rut(15000002);
+  await falla(
+    guardarPersona({ nombre: 'Pedro Salas', rut: otro, clave: 'corta' }, ADMIN),
+    'clave-corta',
+    400
+  );
+  await guardarPersona({ nombre: 'Pedro Salas', rut: otro, clave: 'cumbre alta 27' }, ADMIN);
+  const { sesion } = await ingresar({ rut: otro, clave: 'cumbre alta 27' }, DESDE);
+  assert.ok(await personaDeSesion(sesion));
+  // Al corregir sus datos la clave no se toca.
+  await guardarPersona({ tid: sesion.tid, cargo: 'Guía', clave: 'otra clave 2027' }, ADMIN);
+  assert.ok(await personaDeSesion(sesion));
 });
 
 test('la sesión muere si la persona queda inactiva, le cambian el RUT o se restablece', async () => {

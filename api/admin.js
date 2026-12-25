@@ -44,7 +44,7 @@ import {
   reponerNino,
   retirarNino
 } from '../lib/ninos.js';
-import { guardarCertificado } from '../lib/personas.js';
+import { guardarCertificado, ponerClave } from '../lib/personas.js';
 import { ponerAlDia } from '../lib/programa-2027.js';
 import { k } from '../lib/redis.js';
 import { traerReserva, verReservas } from '../lib/reservas-web.js';
@@ -207,6 +207,7 @@ const ACCIONES = {
         correo: c.correo,
         cargo: c.cargo,
         activo: c.activo,
+        clave: c.clave,
         confirmar: c.confirmar
       },
       actor,
@@ -214,6 +215,7 @@ const ACCIONES = {
     ),
   'sacra-equipo': () => equipoDeSacra(),
   'sacra-agregar-equipo': (c, { actor, op }) => agregarDeSacra(c.ruts, actor, { op }),
+  'poner-clave': (c, { actor, op }) => ponerClave(c.tid, c.clave, actor, { op }),
   'invitar-persona': (c, { actor, origen }) => darAcceso(c.tid, { nueva: true }, actor, origen),
   'restablecer-clave': (c, { actor, origen }) => darAcceso(c.tid, { nueva: false }, actor, origen),
   'guardar-certificado': (c, { actor, op }) =>

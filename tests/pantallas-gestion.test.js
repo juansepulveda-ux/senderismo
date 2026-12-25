@@ -78,14 +78,38 @@ describe('administración, configuración', { skip: saltar }, () => {
     await p.hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
     await p.hoja.getByText('incluido su dígito verificador').waitFor();
     await p.hoja.locator('[name=rut]').fill(rut(15000001));
+    await p.hoja.locator('[name=clave]').fill('corta');
     await p.hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
-    await p.boton('Mandar la invitación').click();
-    const codigo = await p.hoja.locator('[data-codigo]').getAttribute('data-codigo');
-    assert.match(codigo, /^[A-Z0-9]{8}$/);
-    // El código se ve una vez: al cerrar no queda en la página.
+    await p.hoja.getByText('al menos 8 caracteres').waitFor();
+    await p.hoja.locator('[name=clave]').fill('cumbre alta 27');
+    await p.hoja.getByRole('button', { name: 'Agregar', exact: true }).click();
+    await p.hoja.getByRole('heading', { name: 'Ana ya puede entrar' }).waitFor();
+    const mensaje = decodeURIComponent(
+      await p.hoja.getByRole('link', { name: 'Mandar por WhatsApp' }).getAttribute('href')
+    );
+    assert.ok(mensaje.includes(`${servidor.url}/equipo`) && mensaje.includes('cumbre alta 27'));
+    // La clave se ve una vez: al cerrar no queda en la página.
     await p.keyboard.press('Escape');
     await p.hoja.waitFor({ state: 'detached' });
-    assert.ok(!(await p.content()).includes(codigo));
+    assert.ok(!(await p.content()).includes('cumbre alta'));
+
+    await p
+      .getByRole('link', { name: /Ana Prueba Uno/ })
+      .first()
+      .click();
+    await p.boton('Cambiar la clave').click();
+    await p.hoja.locator('[name=clave]').fill('cumbre baja 28');
+    await p.hoja.getByRole('button', { name: 'Guardar la clave' }).click();
+    await p.hoja.getByRole('heading', { name: 'Ana ya puede entrar' }).waitFor();
+    await p.keyboard.press('Escape');
+    const ana = await abrir(t, servidor, { viewport: TELEFONO });
+    await ana.goto(`${servidor.url}/equipo`);
+    await ana.locator('input[name=rut]').fill(rut(15000001));
+    await ana.boton('Seguir').click();
+    await ana.locator('input[name=clave]').fill('cumbre baja 28');
+    await ana.boton('Entrar').click();
+    await ana.waitForURL(u => !u.hash.includes('entrar'));
+    await ana.locator('input[name=clave]').waitFor({ state: 'detached' });
 
     await p.ir('/semanas', 'Semanas');
     await p.boton('Crear semana').first().click();

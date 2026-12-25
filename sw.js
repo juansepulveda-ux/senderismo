@@ -9,7 +9,7 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = '3e76c2636b26ae3f';
+const VERSION = '31e8613a42117461';
 const ARCHIVOS = {
   '/': 'dd97612c97e7f0df',
   '/admin': '61b5acecc7bf8a75',
@@ -27,7 +27,7 @@ const ARCHIVOS = {
   '/assets/js/admin/pantallas/gestion-comun.js': '61d8ad1895436be4',
   '/assets/js/admin/pantallas/gestion-dia.js': 'd63693482314acd8',
   '/assets/js/admin/pantallas/gestion-equipamiento.js': '3cd64c4b43be44a2',
-  '/assets/js/admin/pantallas/gestion-equipo.js': 'a2662d9062b549f1',
+  '/assets/js/admin/pantallas/gestion-equipo.js': 'ef3989e70b4eed13',
   '/assets/js/admin/pantallas/gestion-inventario.js': '8b166090b4de0bbb',
   '/assets/js/admin/pantallas/gestion-ninos.js': 'c04853332cb9f6af',
   '/assets/js/admin/pantallas/gestion-reservas.js': 'd6783e79fbe0f796',
@@ -95,7 +95,7 @@ const ARCHIVOS = {
   '/assets/js/equipo/pantallas/terreno-comun.js': 'd17bf817b7830010',
   '/assets/js/equipo/pantallas/terreno-conteo.js': '892c1a4068f969cb',
   '/assets/js/equipo/pantallas/terreno-emergencia.js': 'b44d9a4fddfd057f',
-  '/assets/js/equipo/pantallas/terreno-entrar.js': 'c72b3e8f28bf3cc6',
+  '/assets/js/equipo/pantallas/terreno-entrar.js': '10b8f2fd32df077f',
   '/assets/js/equipo/pantallas/terreno-hoy.js': '2438dc369963966c',
   '/assets/js/equipo/pantallas/terreno-locales.js': 'a580addb92818cfb',
   '/assets/js/equipo/pantallas/terreno-ruta.js': '259e5f898484ac50',

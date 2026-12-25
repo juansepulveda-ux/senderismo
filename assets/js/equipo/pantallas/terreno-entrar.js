@@ -1,5 +1,5 @@
-// I01 Ingreso: el RUT y después la clave. La primera vez, el código que mandó administración y, si no
-// tiene cuenta en Monitores, una clave nueva.
+// I01 Ingreso: el RUT y después la clave que le puso administración. A quien tiene un código de invitación
+// sin usar se le pide ese código y, si no tiene cuenta en Monitores, crea su clave.
 import { enviar, mensajeDe } from '../../base/api.js';
 import { boton, campo, mostrarErrores, nota } from '../../base/ui.js';
 import { html } from '../../base/vista.js';
@@ -105,8 +105,7 @@ function campos(ingreso) {
 }
 
 const NOTAS = {
-  rut: 'Es el mismo RUT y la misma clave de la app Monitores.',
-  clave: 'Si usas la app Monitores, es la misma clave.',
+  rut: 'Entras con tu RUT y la clave que te dio administración.',
   crear: 'Es solo para ti: no se la prestes a nadie del equipo.'
 };
 
@@ -163,7 +162,7 @@ function vista(app, ruta) {
           ${
             paso === 'codigo'
               ? '¿No te llegó el código? Pídeselo a administración.'
-              : '¿Olvidaste tu clave? Pide a administración que la restablezca.'
+              : '¿Olvidaste tu clave? Pide a administración que te ponga otra.'
           }
         </p>
         ${

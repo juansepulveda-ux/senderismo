@@ -29,10 +29,10 @@ evaluación de guías.
 ## Antes de la primera semana
 
 1. **Ajustes:** revisa teléfonos, correo de resguardo, lugares y límite de viento.
-2. **Equipo:** elige a los instructores desde SACRA (o agrégalos a mano con su RUT) y mándale a cada uno el código de invitación. Sirve una vez.
+2. **Equipo:** elige a los instructores desde SACRA (o agrégalos a mano con su RUT) y ponle una clave a cada uno. Entran en `/equipo` con su RUT y esa clave.
 3. **Semanas:** crea la semana y asigna un jefe de salida y los asistentes de cada día.
-4. **Niños:** tráelos de SACRA o pega la lista. Cada niño necesita su RUT, o el de un apoderado, para
-   que su familia pueda entrar.
+4. **Niños:** tráelos de SACRA o pega la lista. Con **Enviar para firmar** cada
+   familia recibe su enlace personal.
 5. **Activa la semana** y comparte el enlace con las familias. Las semanas anteriores se conservan.
 
 ### Conectar SACRA
