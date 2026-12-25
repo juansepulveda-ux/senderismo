@@ -23,8 +23,8 @@ import {
   nombrePila
 } from './semana.js';
 
-// PPMR 2.7 y ficha técnica: 1 guía cada 6 participantes. En roca, SERNATUR fija un máximo de 5 (NCh3018:2025,
-// 6.1.2, obligatoria por la Res. Ex. 271 de 2026). Si ese día se queda en el muro, vuelve a ser 6.
+// PPMR 2.7 y ficha técnica: 1 guía cada 6 participantes. En Jurassic se hace solo boulder y la
+// norma no le fija un número: por seguridad se adoptó el de escalada con cuerda, 5 (NCh3018:2025, 6.1.2). Si ese día se queda en el muro, vuelve a ser 6.
 const NINOS_POR_GUIA = 6;
 const NINOS_POR_GUIA_ROCA = 5;
 const LUGARES_ROCA = ['jurassic'];

@@ -63,8 +63,8 @@ prevención de riesgos firme los nuevos.** Al publicarlos: PDF y páginas en `as
 Qué cambia frente a 2026, además de quitar fechas y nombres:
 
 - **1 guía cada 5 niños en roca.** Lo fija la NCh3018:2025, 6.1.2, obligatoria desde la Res. Ex. 271 de
-  SERNATUR (Diario Oficial, 28-07-2026). La app ya lo exige en Jurassic. La norma no nombra el boulder: se
-  aplicó el límite de escalada deportiva de un largo, que es lo más prudente.
+  SERNATUR (Diario Oficial, 28-07-2026). La app ya lo exige en Jurassic. Esos límites son para escalada con
+  cuerda y en Jurassic se hace solo boulder, que la norma no nombra: la persona dueña decidió dejar 5.
 - La NCh2975:2025, de senderismo, quedó excluida por ahora (Res. Ex. 340, Diario Oficial, 25-09-2026).
 - Cada punto del PPMR cita la letra correcta del artículo 34 del D.S. 19, y hay riesgos de escalada (2.13).
 - Medicamentos, 30 minutos de búsqueda, 5 mm, 35 °C y revisión semanal: una sola regla en todos.

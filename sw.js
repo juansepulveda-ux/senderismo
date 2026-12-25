@@ -9,7 +9,7 @@
 // La parte entre las marcas la escribe scripts/sw-version.js («npm run sw»). No la edites a mano.
 
 // <generado>
-const VERSION = '4f57400615770c35';
+const VERSION = '173e26fa03a56bee';
 const ARCHIVOS = {
   '/': 'a01b99d205a784f4',
   '/admin': 'aad6cae3663b46dd',
@@ -70,7 +70,7 @@ const ARCHIVOS = {
   '/assets/js/comun/equipamiento-base.js': '6b03492ea9ddfc21',
   '/assets/js/comun/fechas.js': '73aa808b43dbc458',
   '/assets/js/comun/firma.js': 'e3e24f8cd480c25f',
-  '/assets/js/comun/jornada.js': '6f3db80fc8c33c0d',
+  '/assets/js/comun/jornada.js': 'b8d073878343128e',
   '/assets/js/comun/programa.js': 'b9143b329cd859f6',
   '/assets/js/comun/protocolos.js': 'a64830738bba2513',
   '/assets/js/comun/registro.js': '0aa92d8f5022547f',
